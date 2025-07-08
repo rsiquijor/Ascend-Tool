@@ -1,0 +1,264 @@
+import { useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
+import { Target, Plus, Calendar, DollarSign, Users, TrendingUp } from "lucide-react";
+import RoadmapBuilder from "@/components/roadmap/roadmap-builder";
+
+export default function Strategize() {
+  const [activeSection, setActiveSection] = useState<"overview" | "roadmap" | "goals">("overview");
+
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="flex items-center space-x-4">
+        <div className="flex items-center justify-center w-12 h-12 bg-secondary text-white rounded-lg">
+          <Target className="h-6 w-6" />
+        </div>
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Strategize Phase</h1>
+          <p className="text-gray-600 dark:text-gray-300">
+            Develop your digital evolution roadmap with clear vision and objectives
+          </p>
+        </div>
+      </div>
+
+      {/* Progress Indicator */}
+      <Card>
+        <CardContent className="pt-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Phase Progress</h2>
+            <span className="text-sm text-gray-500">Step 2 of 6</span>
+          </div>
+          <Progress value={33.33} className="mb-2" />
+          <div className="flex justify-between text-xs text-gray-500">
+            <span>Assess</span>
+            <span className="font-semibold text-secondary">Strategize</span>
+            <span>Cascade</span>
+            <span>Execute</span>
+            <span>Navigate</span>
+            <span>Deliver</span>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Navigation */}
+      <div className="flex space-x-4">
+        <Button
+          variant={activeSection === "overview" ? "default" : "outline"}
+          onClick={() => setActiveSection("overview")}
+        >
+          Overview
+        </Button>
+        <Button
+          variant={activeSection === "roadmap" ? "default" : "outline"}
+          onClick={() => setActiveSection("roadmap")}
+        >
+          Roadmap Builder
+        </Button>
+        <Button
+          variant={activeSection === "goals" ? "default" : "outline"}
+          onClick={() => setActiveSection("goals")}
+        >
+          Goals & Objectives
+        </Button>
+      </div>
+
+      {/* Overview Section */}
+      {activeSection === "overview" && (
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Target className="h-5 w-5 mr-2" />
+                Digital Evolution Strategy
+              </CardTitle>
+              <CardDescription>
+                Create your organization's digital transformation roadmap
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <h3 className="font-semibold text-lg">Vision & Goals</h3>
+                  <div className="space-y-3">
+                    <div className="flex items-start space-x-3">
+                      <div className="flex items-center justify-center w-8 h-8 bg-secondary text-white rounded-full text-sm font-semibold">
+                        1
+                      </div>
+                      <div>
+                        <h4 className="font-semibold">Define Vision</h4>
+                        <p className="text-sm text-gray-600 dark:text-gray-300">
+                          Establish clear digital transformation vision
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-start space-x-3">
+                      <div className="flex items-center justify-center w-8 h-8 bg-secondary text-white rounded-full text-sm font-semibold">
+                        2
+                      </div>
+                      <div>
+                        <h4 className="font-semibold">Set Goals</h4>
+                        <p className="text-sm text-gray-600 dark:text-gray-300">
+                          Create measurable transformation goals
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-start space-x-3">
+                      <div className="flex items-center justify-center w-8 h-8 bg-secondary text-white rounded-full text-sm font-semibold">
+                        3
+                      </div>
+                      <div>
+                        <h4 className="font-semibold">Rank Objectives</h4>
+                        <p className="text-sm text-gray-600 dark:text-gray-300">
+                          Force-rank objectives by priority
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-4">
+                  <h3 className="font-semibold text-lg">Interactive Roadmap</h3>
+                  <div className="space-y-3">
+                    <div className="flex items-start space-x-3">
+                      <div className="flex items-center justify-center w-8 h-8 bg-secondary text-white rounded-full text-sm font-semibold">
+                        4
+                      </div>
+                      <div>
+                        <h4 className="font-semibold">Timeline Planning</h4>
+                        <p className="text-sm text-gray-600 dark:text-gray-300">
+                          Create visual timeline with milestones
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-start space-x-3">
+                      <div className="flex items-center justify-center w-8 h-8 bg-secondary text-white rounded-full text-sm font-semibold">
+                        5
+                      </div>
+                      <div>
+                        <h4 className="font-semibold">Resource Allocation</h4>
+                        <p className="text-sm text-gray-600 dark:text-gray-300">
+                          Assign resources and dependencies
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-start space-x-3">
+                      <div className="flex items-center justify-center w-8 h-8 bg-secondary text-white rounded-full text-sm font-semibold">
+                        6
+                      </div>
+                      <div>
+                        <h4 className="font-semibold">Track Progress</h4>
+                        <p className="text-sm text-gray-600 dark:text-gray-300">
+                          Monitor roadmap execution
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center text-lg">
+                  <Calendar className="h-5 w-5 mr-2" />
+                  Timeline View
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
+                  Visualize your transformation timeline with drag-and-drop milestone management
+                </p>
+                <Button size="sm" className="w-full">
+                  Build Timeline
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center text-lg">
+                  <DollarSign className="h-5 w-5 mr-2" />
+                  Budget Planning
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
+                  Allocate budgets across initiatives and track spending
+                </p>
+                <Button size="sm" className="w-full">
+                  Set Budget
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center text-lg">
+                  <Users className="h-5 w-5 mr-2" />
+                  Team Assignment
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
+                  Assign team members and define roles for each initiative
+                </p>
+                <Button size="sm" className="w-full">
+                  Manage Teams
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="flex justify-center">
+            <Button 
+              size="lg" 
+              className="bg-secondary text-white hover:bg-green-700"
+              onClick={() => setActiveSection("roadmap")}
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Build Roadmap
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Roadmap Builder Section */}
+      {activeSection === "roadmap" && (
+        <RoadmapBuilder />
+      )}
+
+      {/* Goals & Objectives Section */}
+      {activeSection === "goals" && (
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <TrendingUp className="h-5 w-5 mr-2" />
+                Goals & Objectives
+              </CardTitle>
+              <CardDescription>
+                Define and prioritize your digital transformation objectives
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-8">
+                <div className="text-gray-500 dark:text-gray-400 mb-4">
+                  <Target className="h-12 w-12 mx-auto mb-2" />
+                  <p>Define your goals and objectives</p>
+                </div>
+                <Button className="bg-secondary text-white hover:bg-green-700">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Goal
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+}

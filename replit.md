@@ -1,0 +1,125 @@
+# ASCEND Digital Transformation Platform
+
+## Overview
+
+ASCEND is a comprehensive digital transformation management platform that implements the ASCEND framework for organizational digital evolution. The platform guides organizations through a structured 6-phase approach: Assess, Strategize, Cascade, Execute, Navigate, and Deliver. Built as a full-stack web application with React frontend and Express backend, it provides tools for digital maturity assessment, strategic planning, stakeholder communication, project execution, issue resolution, and value tracking.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Build Tool**: Vite for development and build processes
+- **UI Framework**: Shadcn/UI components with Radix UI primitives
+- **Styling**: Tailwind CSS with custom design tokens
+- **State Management**: TanStack Query for server state management
+- **Routing**: Wouter for client-side routing
+- **Form Handling**: React Hook Form with Zod validation
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js framework
+- **Language**: TypeScript with ES modules
+- **Database**: PostgreSQL with Drizzle ORM
+- **Database Provider**: Neon serverless PostgreSQL
+- **Authentication**: Replit Auth with OpenID Connect
+- **Session Management**: Express sessions with PostgreSQL store
+
+### Database Architecture
+- **ORM**: Drizzle ORM with PostgreSQL dialect
+- **Schema Location**: `shared/schema.ts` for type-safe sharing
+- **Migrations**: Drizzle Kit for schema management
+- **Connection**: Neon serverless with connection pooling
+
+## Key Components
+
+### Authentication System
+- **Provider**: Replit Auth with OIDC integration
+- **Session Storage**: PostgreSQL-backed sessions table
+- **User Management**: Automatic user creation and profile management
+- **Authorization**: Route-level protection with middleware
+
+### Core Data Models
+- **Users**: Profile management with Replit integration
+- **Organizations**: Multi-tenant organizational structure
+- **Projects**: Digital transformation project containers
+- **Assessments**: Digital maturity evaluation data
+- **Roadmaps**: Strategic planning and milestone tracking
+- **Business Cases**: ROI and value proposition management
+- **OKRs**: Objectives and Key Results tracking
+- **Tasks**: Project execution and task management
+- **Issues**: Problem identification and resolution tracking
+- **Process Maps**: Workflow visualization and optimization
+- **Value Metrics**: Success measurement and ROI calculation
+
+### Phase-Specific Components
+1. **Assess Phase**: Digital maturity assessment forms and scoring
+2. **Strategize Phase**: Roadmap builder and goal setting
+3. **Cascade Phase**: Stakeholder communication and engagement
+4. **Execute Phase**: Project charter, solution design, and task management
+5. **Navigate Phase**: Issue tracking and resolution workflows
+6. **Deliver Phase**: Value dashboards and ROI measurement
+
+## Data Flow
+
+### Authentication Flow
+1. User accesses protected route
+2. Replit Auth middleware validates session
+3. User profile retrieved from database
+4. Session maintained with PostgreSQL store
+
+### Project Management Flow
+1. User creates project through authenticated API
+2. Project data stored with owner relationship
+3. Phase-specific data linked to project
+4. Real-time updates through TanStack Query
+5. Progress tracking across all phases
+
+### Assessment Flow
+1. User selects assessment category (People, Process, Technology)
+2. Form data validated with Zod schemas
+3. Scores calculated and stored
+4. Results displayed with actionable insights
+
+## External Dependencies
+
+### Core Dependencies
+- **Database**: Neon PostgreSQL serverless
+- **Authentication**: Replit Auth service
+- **UI Components**: Radix UI primitives
+- **Styling**: Tailwind CSS framework
+- **State Management**: TanStack Query
+- **Validation**: Zod schema validation
+- **ORM**: Drizzle with PostgreSQL driver
+
+### Development Dependencies
+- **Build Tools**: Vite, TypeScript, ESBuild
+- **Development**: TSX for TypeScript execution
+- **Code Quality**: PostCSS, Autoprefixer
+
+## Deployment Strategy
+
+### Development Environment
+- **Runtime**: Node.js with TSX for TypeScript execution
+- **Database**: Neon PostgreSQL with environment variables
+- **Hot Reload**: Vite development server with HMR
+- **Session Secret**: Environment-based configuration
+
+### Production Build
+- **Frontend**: Vite build to `dist/public`
+- **Backend**: ESBuild bundle to `dist/index.js`
+- **Database**: Drizzle schema push for migrations
+- **Static Assets**: Served from Express in production
+
+### Environment Configuration
+- `DATABASE_URL`: Neon PostgreSQL connection string
+- `SESSION_SECRET`: Session encryption key
+- `REPLIT_DOMAINS`: Authentication domain configuration
+- `ISSUER_URL`: OIDC issuer endpoint
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## Changelog
+
+Changelog:
+- July 08, 2025. Initial setup

@@ -1,0 +1,397 @@
+import {
+  users,
+  organizations,
+  projects,
+  assessments,
+  roadmapItems,
+  businessCases,
+  solutionOptions,
+  okrs,
+  tasks,
+  issues,
+  processMaps,
+  valueMetrics,
+  type User,
+  type UpsertUser,
+  type Organization,
+  type InsertOrganization,
+  type Project,
+  type InsertProject,
+  type Assessment,
+  type InsertAssessment,
+  type RoadmapItem,
+  type InsertRoadmapItem,
+  type BusinessCase,
+  type InsertBusinessCase,
+  type SolutionOption,
+  type InsertSolutionOption,
+  type OKR,
+  type InsertOKR,
+  type Task,
+  type InsertTask,
+  type Issue,
+  type InsertIssue,
+  type ProcessMap,
+  type InsertProcessMap,
+  type ValueMetric,
+  type InsertValueMetric,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, and, desc, asc } from "drizzle-orm";
+
+// Interface for storage operations
+export interface IStorage {
+  // User operations - mandatory for Replit Auth
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  
+  // Organization operations
+  createOrganization(organization: InsertOrganization): Promise<Organization>;
+  getOrganization(id: number): Promise<Organization | undefined>;
+  getUserOrganizations(userId: string): Promise<Organization[]>;
+  
+  // Project operations
+  createProject(project: InsertProject): Promise<Project>;
+  getProject(id: number): Promise<Project | undefined>;
+  getUserProjects(userId: string): Promise<Project[]>;
+  getOrganizationProjects(organizationId: number): Promise<Project[]>;
+  updateProject(id: number, updates: Partial<InsertProject>): Promise<Project>;
+  
+  // Assessment operations
+  createAssessment(assessment: InsertAssessment): Promise<Assessment>;
+  getAssessment(id: number): Promise<Assessment | undefined>;
+  getProjectAssessments(projectId: number): Promise<Assessment[]>;
+  updateAssessment(id: number, updates: Partial<InsertAssessment>): Promise<Assessment>;
+  
+  // Roadmap operations
+  createRoadmapItem(item: InsertRoadmapItem): Promise<RoadmapItem>;
+  getRoadmapItem(id: number): Promise<RoadmapItem | undefined>;
+  getProjectRoadmapItems(projectId: number): Promise<RoadmapItem[]>;
+  updateRoadmapItem(id: number, updates: Partial<InsertRoadmapItem>): Promise<RoadmapItem>;
+  deleteRoadmapItem(id: number): Promise<void>;
+  
+  // Business Case operations
+  createBusinessCase(businessCase: InsertBusinessCase): Promise<BusinessCase>;
+  getBusinessCase(id: number): Promise<BusinessCase | undefined>;
+  getProjectBusinessCases(projectId: number): Promise<BusinessCase[]>;
+  updateBusinessCase(id: number, updates: Partial<InsertBusinessCase>): Promise<BusinessCase>;
+  
+  // Solution Option operations
+  createSolutionOption(option: InsertSolutionOption): Promise<SolutionOption>;
+  getSolutionOption(id: number): Promise<SolutionOption | undefined>;
+  getProjectSolutionOptions(projectId: number): Promise<SolutionOption[]>;
+  updateSolutionOption(id: number, updates: Partial<InsertSolutionOption>): Promise<SolutionOption>;
+  deleteSolutionOption(id: number): Promise<void>;
+  
+  // OKR operations
+  createOKR(okr: InsertOKR): Promise<OKR>;
+  getOKR(id: number): Promise<OKR | undefined>;
+  getProjectOKRs(projectId: number): Promise<OKR[]>;
+  updateOKR(id: number, updates: Partial<InsertOKR>): Promise<OKR>;
+  deleteOKR(id: number): Promise<void>;
+  
+  // Task operations
+  createTask(task: InsertTask): Promise<Task>;
+  getTask(id: number): Promise<Task | undefined>;
+  getProjectTasks(projectId: number): Promise<Task[]>;
+  getUserTasks(userId: string): Promise<Task[]>;
+  updateTask(id: number, updates: Partial<InsertTask>): Promise<Task>;
+  deleteTask(id: number): Promise<void>;
+  
+  // Issue operations
+  createIssue(issue: InsertIssue): Promise<Issue>;
+  getIssue(id: number): Promise<Issue | undefined>;
+  getProjectIssues(projectId: number): Promise<Issue[]>;
+  updateIssue(id: number, updates: Partial<InsertIssue>): Promise<Issue>;
+  deleteIssue(id: number): Promise<void>;
+  
+  // Process Map operations
+  createProcessMap(processMap: InsertProcessMap): Promise<ProcessMap>;
+  getProcessMap(id: number): Promise<ProcessMap | undefined>;
+  getProjectProcessMaps(projectId: number): Promise<ProcessMap[]>;
+  updateProcessMap(id: number, updates: Partial<InsertProcessMap>): Promise<ProcessMap>;
+  deleteProcessMap(id: number): Promise<void>;
+  
+  // Value Metrics operations
+  createValueMetric(metric: InsertValueMetric): Promise<ValueMetric>;
+  getValueMetric(id: number): Promise<ValueMetric | undefined>;
+  getProjectValueMetrics(projectId: number): Promise<ValueMetric[]>;
+  updateValueMetric(id: number, updates: Partial<InsertValueMetric>): Promise<ValueMetric>;
+  deleteValueMetric(id: number): Promise<void>;
+}
+
+export class DatabaseStorage implements IStorage {
+  // User operations - mandatory for Replit Auth
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  // Organization operations
+  async createOrganization(organization: InsertOrganization): Promise<Organization> {
+    const [org] = await db.insert(organizations).values(organization).returning();
+    return org;
+  }
+
+  async getOrganization(id: number): Promise<Organization | undefined> {
+    const [org] = await db.select().from(organizations).where(eq(organizations.id, id));
+    return org;
+  }
+
+  async getUserOrganizations(userId: string): Promise<Organization[]> {
+    return await db.select().from(organizations).where(eq(organizations.ownerId, userId));
+  }
+
+  // Project operations
+  async createProject(project: InsertProject): Promise<Project> {
+    const [proj] = await db.insert(projects).values(project).returning();
+    return proj;
+  }
+
+  async getProject(id: number): Promise<Project | undefined> {
+    const [project] = await db.select().from(projects).where(eq(projects.id, id));
+    return project;
+  }
+
+  async getUserProjects(userId: string): Promise<Project[]> {
+    return await db.select().from(projects).where(eq(projects.ownerId, userId)).orderBy(desc(projects.createdAt));
+  }
+
+  async getOrganizationProjects(organizationId: number): Promise<Project[]> {
+    return await db.select().from(projects).where(eq(projects.organizationId, organizationId)).orderBy(desc(projects.createdAt));
+  }
+
+  async updateProject(id: number, updates: Partial<InsertProject>): Promise<Project> {
+    const [project] = await db.update(projects).set({ ...updates, updatedAt: new Date() }).where(eq(projects.id, id)).returning();
+    return project;
+  }
+
+  // Assessment operations
+  async createAssessment(assessment: InsertAssessment): Promise<Assessment> {
+    const [assess] = await db.insert(assessments).values(assessment).returning();
+    return assess;
+  }
+
+  async getAssessment(id: number): Promise<Assessment | undefined> {
+    const [assessment] = await db.select().from(assessments).where(eq(assessments.id, id));
+    return assessment;
+  }
+
+  async getProjectAssessments(projectId: number): Promise<Assessment[]> {
+    return await db.select().from(assessments).where(eq(assessments.projectId, projectId)).orderBy(desc(assessments.completedAt));
+  }
+
+  async updateAssessment(id: number, updates: Partial<InsertAssessment>): Promise<Assessment> {
+    const [assessment] = await db.update(assessments).set(updates).where(eq(assessments.id, id)).returning();
+    return assessment;
+  }
+
+  // Roadmap operations
+  async createRoadmapItem(item: InsertRoadmapItem): Promise<RoadmapItem> {
+    const [roadmapItem] = await db.insert(roadmapItems).values(item).returning();
+    return roadmapItem;
+  }
+
+  async getRoadmapItem(id: number): Promise<RoadmapItem | undefined> {
+    const [item] = await db.select().from(roadmapItems).where(eq(roadmapItems.id, id));
+    return item;
+  }
+
+  async getProjectRoadmapItems(projectId: number): Promise<RoadmapItem[]> {
+    return await db.select().from(roadmapItems).where(eq(roadmapItems.projectId, projectId)).orderBy(asc(roadmapItems.startDate));
+  }
+
+  async updateRoadmapItem(id: number, updates: Partial<InsertRoadmapItem>): Promise<RoadmapItem> {
+    const [item] = await db.update(roadmapItems).set({ ...updates, updatedAt: new Date() }).where(eq(roadmapItems.id, id)).returning();
+    return item;
+  }
+
+  async deleteRoadmapItem(id: number): Promise<void> {
+    await db.delete(roadmapItems).where(eq(roadmapItems.id, id));
+  }
+
+  // Business Case operations
+  async createBusinessCase(businessCase: InsertBusinessCase): Promise<BusinessCase> {
+    const [bCase] = await db.insert(businessCases).values(businessCase).returning();
+    return bCase;
+  }
+
+  async getBusinessCase(id: number): Promise<BusinessCase | undefined> {
+    const [businessCase] = await db.select().from(businessCases).where(eq(businessCases.id, id));
+    return businessCase;
+  }
+
+  async getProjectBusinessCases(projectId: number): Promise<BusinessCase[]> {
+    return await db.select().from(businessCases).where(eq(businessCases.projectId, projectId)).orderBy(desc(businessCases.createdAt));
+  }
+
+  async updateBusinessCase(id: number, updates: Partial<InsertBusinessCase>): Promise<BusinessCase> {
+    const [businessCase] = await db.update(businessCases).set({ ...updates, updatedAt: new Date() }).where(eq(businessCases.id, id)).returning();
+    return businessCase;
+  }
+
+  // Solution Option operations
+  async createSolutionOption(option: InsertSolutionOption): Promise<SolutionOption> {
+    const [solutionOption] = await db.insert(solutionOptions).values(option).returning();
+    return solutionOption;
+  }
+
+  async getSolutionOption(id: number): Promise<SolutionOption | undefined> {
+    const [option] = await db.select().from(solutionOptions).where(eq(solutionOptions.id, id));
+    return option;
+  }
+
+  async getProjectSolutionOptions(projectId: number): Promise<SolutionOption[]> {
+    return await db.select().from(solutionOptions).where(eq(solutionOptions.projectId, projectId)).orderBy(desc(solutionOptions.createdAt));
+  }
+
+  async updateSolutionOption(id: number, updates: Partial<InsertSolutionOption>): Promise<SolutionOption> {
+    const [option] = await db.update(solutionOptions).set({ ...updates, updatedAt: new Date() }).where(eq(solutionOptions.id, id)).returning();
+    return option;
+  }
+
+  async deleteSolutionOption(id: number): Promise<void> {
+    await db.delete(solutionOptions).where(eq(solutionOptions.id, id));
+  }
+
+  // OKR operations
+  async createOKR(okr: InsertOKR): Promise<OKR> {
+    const [newOkr] = await db.insert(okrs).values(okr).returning();
+    return newOkr;
+  }
+
+  async getOKR(id: number): Promise<OKR | undefined> {
+    const [okr] = await db.select().from(okrs).where(eq(okrs.id, id));
+    return okr;
+  }
+
+  async getProjectOKRs(projectId: number): Promise<OKR[]> {
+    return await db.select().from(okrs).where(eq(okrs.projectId, projectId)).orderBy(desc(okrs.createdAt));
+  }
+
+  async updateOKR(id: number, updates: Partial<InsertOKR>): Promise<OKR> {
+    const [okr] = await db.update(okrs).set({ ...updates, updatedAt: new Date() }).where(eq(okrs.id, id)).returning();
+    return okr;
+  }
+
+  async deleteOKR(id: number): Promise<void> {
+    await db.delete(okrs).where(eq(okrs.id, id));
+  }
+
+  // Task operations
+  async createTask(task: InsertTask): Promise<Task> {
+    const [newTask] = await db.insert(tasks).values(task).returning();
+    return newTask;
+  }
+
+  async getTask(id: number): Promise<Task | undefined> {
+    const [task] = await db.select().from(tasks).where(eq(tasks.id, id));
+    return task;
+  }
+
+  async getProjectTasks(projectId: number): Promise<Task[]> {
+    return await db.select().from(tasks).where(eq(tasks.projectId, projectId)).orderBy(desc(tasks.createdAt));
+  }
+
+  async getUserTasks(userId: string): Promise<Task[]> {
+    return await db.select().from(tasks).where(eq(tasks.assigneeId, userId)).orderBy(desc(tasks.createdAt));
+  }
+
+  async updateTask(id: number, updates: Partial<InsertTask>): Promise<Task> {
+    const [task] = await db.update(tasks).set({ ...updates, updatedAt: new Date() }).where(eq(tasks.id, id)).returning();
+    return task;
+  }
+
+  async deleteTask(id: number): Promise<void> {
+    await db.delete(tasks).where(eq(tasks.id, id));
+  }
+
+  // Issue operations
+  async createIssue(issue: InsertIssue): Promise<Issue> {
+    const [newIssue] = await db.insert(issues).values(issue).returning();
+    return newIssue;
+  }
+
+  async getIssue(id: number): Promise<Issue | undefined> {
+    const [issue] = await db.select().from(issues).where(eq(issues.id, id));
+    return issue;
+  }
+
+  async getProjectIssues(projectId: number): Promise<Issue[]> {
+    return await db.select().from(issues).where(eq(issues.projectId, projectId)).orderBy(desc(issues.createdAt));
+  }
+
+  async updateIssue(id: number, updates: Partial<InsertIssue>): Promise<Issue> {
+    const [issue] = await db.update(issues).set({ ...updates, updatedAt: new Date() }).where(eq(issues.id, id)).returning();
+    return issue;
+  }
+
+  async deleteIssue(id: number): Promise<void> {
+    await db.delete(issues).where(eq(issues.id, id));
+  }
+
+  // Process Map operations
+  async createProcessMap(processMap: InsertProcessMap): Promise<ProcessMap> {
+    const [newProcessMap] = await db.insert(processMaps).values(processMap).returning();
+    return newProcessMap;
+  }
+
+  async getProcessMap(id: number): Promise<ProcessMap | undefined> {
+    const [processMap] = await db.select().from(processMaps).where(eq(processMaps.id, id));
+    return processMap;
+  }
+
+  async getProjectProcessMaps(projectId: number): Promise<ProcessMap[]> {
+    return await db.select().from(processMaps).where(eq(processMaps.projectId, projectId)).orderBy(desc(processMaps.createdAt));
+  }
+
+  async updateProcessMap(id: number, updates: Partial<InsertProcessMap>): Promise<ProcessMap> {
+    const [processMap] = await db.update(processMaps).set({ ...updates, updatedAt: new Date() }).where(eq(processMaps.id, id)).returning();
+    return processMap;
+  }
+
+  async deleteProcessMap(id: number): Promise<void> {
+    await db.delete(processMaps).where(eq(processMaps.id, id));
+  }
+
+  // Value Metrics operations
+  async createValueMetric(metric: InsertValueMetric): Promise<ValueMetric> {
+    const [newMetric] = await db.insert(valueMetrics).values(metric).returning();
+    return newMetric;
+  }
+
+  async getValueMetric(id: number): Promise<ValueMetric | undefined> {
+    const [metric] = await db.select().from(valueMetrics).where(eq(valueMetrics.id, id));
+    return metric;
+  }
+
+  async getProjectValueMetrics(projectId: number): Promise<ValueMetric[]> {
+    return await db.select().from(valueMetrics).where(eq(valueMetrics.projectId, projectId)).orderBy(desc(valueMetrics.createdAt));
+  }
+
+  async updateValueMetric(id: number, updates: Partial<InsertValueMetric>): Promise<ValueMetric> {
+    const [metric] = await db.update(valueMetrics).set({ ...updates, updatedAt: new Date() }).where(eq(valueMetrics.id, id)).returning();
+    return metric;
+  }
+
+  async deleteValueMetric(id: number): Promise<void> {
+    await db.delete(valueMetrics).where(eq(valueMetrics.id, id));
+  }
+}
+
+export const storage = new DatabaseStorage();

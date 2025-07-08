@@ -1,0 +1,217 @@
+import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
+import { CheckCircle2, Users, Settings, Monitor, BarChart3 } from "lucide-react";
+import AssessmentForm from "@/components/assessment/assessment-form";
+
+export default function Assess() {
+  const { user } = useAuth();
+  const [activeSection, setActiveSection] = useState<"overview" | "assessment" | "results">("overview");
+
+  const sections = [
+    {
+      id: "people",
+      title: "People",
+      icon: Users,
+      description: "Digital skills, training, and cultural readiness",
+      color: "text-blue-600",
+      bgColor: "bg-blue-50",
+    },
+    {
+      id: "processes",
+      title: "Processes",
+      icon: Settings,
+      description: "Workflow automation and optimization",
+      color: "text-green-600",
+      bgColor: "bg-green-50",
+    },
+    {
+      id: "technology",
+      title: "Technology",
+      icon: Monitor,
+      description: "Infrastructure, systems, and digital tools",
+      color: "text-purple-600",
+      bgColor: "bg-purple-50",
+    },
+  ];
+
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="flex items-center space-x-4">
+        <div className="flex items-center justify-center w-12 h-12 bg-primary text-white rounded-lg">
+          <CheckCircle2 className="h-6 w-6" />
+        </div>
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Assess Phase</h1>
+          <p className="text-gray-600 dark:text-gray-300">
+            Evaluate your organization's current digital maturity level
+          </p>
+        </div>
+      </div>
+
+      {/* Progress Indicator */}
+      <Card>
+        <CardContent className="pt-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Phase Progress</h2>
+            <span className="text-sm text-gray-500">Step 1 of 6</span>
+          </div>
+          <Progress value={16.67} className="mb-2" />
+          <div className="flex justify-between text-xs text-gray-500">
+            <span className="font-semibold text-primary">Assess</span>
+            <span>Strategize</span>
+            <span>Cascade</span>
+            <span>Execute</span>
+            <span>Navigate</span>
+            <span>Deliver</span>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Navigation */}
+      <div className="flex space-x-4">
+        <Button
+          variant={activeSection === "overview" ? "default" : "outline"}
+          onClick={() => setActiveSection("overview")}
+        >
+          Overview
+        </Button>
+        <Button
+          variant={activeSection === "assessment" ? "default" : "outline"}
+          onClick={() => setActiveSection("assessment")}
+        >
+          Assessment
+        </Button>
+        <Button
+          variant={activeSection === "results" ? "default" : "outline"}
+          onClick={() => setActiveSection("results")}
+        >
+          Results
+        </Button>
+      </div>
+
+      {/* Overview Section */}
+      {activeSection === "overview" && (
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <BarChart3 className="h-5 w-5 mr-2" />
+                Digital Maturity Assessment
+              </CardTitle>
+              <CardDescription>
+                Evaluate your organization's digital readiness across three key dimensions
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {sections.map((section) => {
+                  const Icon = section.icon;
+                  return (
+                    <div key={section.id} className="border rounded-lg p-6 hover:shadow-md transition-shadow">
+                      <div className={`rounded-full p-3 w-12 h-12 ${section.bgColor} mb-4`}>
+                        <Icon className={`h-6 w-6 ${section.color}`} />
+                      </div>
+                      <h3 className="font-semibold text-lg mb-2">{section.title}</h3>
+                      <p className="text-gray-600 dark:text-gray-300 text-sm">
+                        {section.description}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Assessment Process</CardTitle>
+              <CardDescription>
+                How the digital maturity assessment works
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="flex items-start space-x-3">
+                  <div className="flex items-center justify-center w-8 h-8 bg-primary text-white rounded-full text-sm font-semibold">
+                    1
+                  </div>
+                  <div>
+                    <h4 className="font-semibold">Complete Questionnaire</h4>
+                    <p className="text-sm text-gray-600 dark:text-gray-300">
+                      Answer questions about your current digital capabilities across People, Processes, and Technology
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start space-x-3">
+                  <div className="flex items-center justify-center w-8 h-8 bg-primary text-white rounded-full text-sm font-semibold">
+                    2
+                  </div>
+                  <div>
+                    <h4 className="font-semibold">Weighted Scoring</h4>
+                    <p className="text-sm text-gray-600 dark:text-gray-300">
+                      Responses are scored using weighted algorithms to calculate maturity levels
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start space-x-3">
+                  <div className="flex items-center justify-center w-8 h-8 bg-primary text-white rounded-full text-sm font-semibold">
+                    3
+                  </div>
+                  <div>
+                    <h4 className="font-semibold">DMI Synthesis</h4>
+                    <p className="text-sm text-gray-600 dark:text-gray-300">
+                      Receive your Digital Maturity Index with detailed recommendations
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="flex justify-center">
+            <Button 
+              size="lg" 
+              className="bg-primary text-white hover:bg-blue-700"
+              onClick={() => setActiveSection("assessment")}
+            >
+              Start Assessment
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Assessment Section */}
+      {activeSection === "assessment" && (
+        <AssessmentForm onComplete={() => setActiveSection("results")} />
+      )}
+
+      {/* Results Section */}
+      {activeSection === "results" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Assessment Results</CardTitle>
+            <CardDescription>
+              Your Digital Maturity Index (DMI) results
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="text-center py-8">
+              <div className="text-gray-500 dark:text-gray-400 mb-4">
+                <BarChart3 className="h-12 w-12 mx-auto mb-2" />
+                <p>Complete the assessment to view your results</p>
+              </div>
+              <Button onClick={() => setActiveSection("assessment")}>
+                Take Assessment
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

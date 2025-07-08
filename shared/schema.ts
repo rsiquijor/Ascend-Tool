@@ -1,0 +1,360 @@
+import {
+  pgTable,
+  text,
+  varchar,
+  timestamp,
+  jsonb,
+  index,
+  serial,
+  integer,
+  boolean,
+  decimal,
+  primaryKey,
+} from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+// Session storage table - mandatory for Replit Auth
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// User storage table - mandatory for Replit Auth
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().notNull(),
+  email: varchar("email").unique(),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Organizations table
+export const organizations = pgTable("organizations", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  ownerId: varchar("owner_id").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Projects table
+export const projects = pgTable("projects", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  objective: text("objective"),
+  organizationId: integer("organization_id").references(() => organizations.id),
+  ownerId: varchar("owner_id").notNull().references(() => users.id),
+  startDate: timestamp("start_date"),
+  endDate: timestamp("end_date"),
+  budget: decimal("budget", { precision: 15, scale: 2 }),
+  expectedRoi: decimal("expected_roi", { precision: 5, scale: 2 }),
+  teamSize: integer("team_size"),
+  currentPhase: varchar("current_phase", { length: 50 }).default("assess"),
+  status: varchar("status", { length: 50 }).default("active"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Digital Maturity Assessments
+export const assessments = pgTable("assessments", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id),
+  peopleScore: integer("people_score"),
+  processScore: integer("process_score"),
+  technologyScore: integer("technology_score"),
+  overallScore: integer("overall_score"),
+  peopleNotes: text("people_notes"),
+  processNotes: text("process_notes"),
+  technologyNotes: text("technology_notes"),
+  recommendations: text("recommendations"),
+  completedAt: timestamp("completed_at").defaultNow(),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+});
+
+// Roadmap Items
+export const roadmapItems = pgTable("roadmap_items", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  category: varchar("category", { length: 100 }),
+  priority: varchar("priority", { length: 50 }).default("medium"),
+  startDate: timestamp("start_date"),
+  endDate: timestamp("end_date"),
+  status: varchar("status", { length: 50 }).default("planned"),
+  dependencies: jsonb("dependencies"),
+  assigneeId: varchar("assignee_id").references(() => users.id),
+  estimatedCost: decimal("estimated_cost", { precision: 12, scale: 2 }),
+  actualCost: decimal("actual_cost", { precision: 12, scale: 2 }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Business Cases
+export const businessCases = pgTable("business_cases", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  currentSituation: text("current_situation"),
+  proposedSolution: text("proposed_solution"),
+  expectedBenefits: text("expected_benefits"),
+  investmentRequired: decimal("investment_required", { precision: 15, scale: 2 }),
+  expectedSavings: decimal("expected_savings", { precision: 15, scale: 2 }),
+  roi: decimal("roi", { precision: 5, scale: 2 }),
+  paybackPeriod: integer("payback_period"),
+  risks: text("risks"),
+  assumptions: text("assumptions"),
+  approvalStatus: varchar("approval_status", { length: 50 }).default("pending"),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Solution Options
+export const solutionOptions = pgTable("solution_options", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  tco: decimal("tco", { precision: 15, scale: 2 }),
+  roi: decimal("roi", { precision: 5, scale: 2 }),
+  integrationLevel: varchar("integration_level", { length: 50 }),
+  scalability: varchar("scalability", { length: 50 }),
+  features: jsonb("features"),
+  pros: jsonb("pros"),
+  cons: jsonb("cons"),
+  recommendation: varchar("recommendation", { length: 50 }),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// OKRs (Objectives and Key Results)
+export const okrs = pgTable("okrs", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id),
+  department: varchar("department", { length: 100 }),
+  objective: text("objective").notNull(),
+  keyResults: jsonb("key_results"),
+  progress: integer("progress").default(0),
+  ownerId: varchar("owner_id").references(() => users.id),
+  quarter: varchar("quarter", { length: 10 }),
+  year: integer("year"),
+  status: varchar("status", { length: 50 }).default("active"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Tasks
+export const tasks = pgTable("tasks", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  priority: varchar("priority", { length: 50 }).default("medium"),
+  status: varchar("status", { length: 50 }).default("todo"),
+  assigneeId: varchar("assignee_id").references(() => users.id),
+  dueDate: timestamp("due_date"),
+  estimatedHours: integer("estimated_hours"),
+  actualHours: integer("actual_hours"),
+  tags: jsonb("tags"),
+  parentTaskId: integer("parent_task_id"),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Issues and Constraints
+export const issues = pgTable("issues", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  type: varchar("type", { length: 50 }).notNull(), // bottleneck, constraint, blocker, showstopper
+  severity: varchar("severity", { length: 50 }).default("medium"),
+  status: varchar("status", { length: 50 }).default("open"),
+  affectedArea: varchar("affected_area", { length: 100 }),
+  rootCause: text("root_cause"),
+  resolution: text("resolution"),
+  assigneeId: varchar("assignee_id").references(() => users.id),
+  reportedBy: varchar("reported_by").notNull().references(() => users.id),
+  resolvedAt: timestamp("resolved_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Process Maps
+export const processMaps = pgTable("process_maps", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  currentState: jsonb("current_state"),
+  futureState: jsonb("future_state"),
+  problemAreas: jsonb("problem_areas"),
+  kaizen: text("kaizen"),
+  gemba: text("gemba"),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Value Tracking
+export const valueMetrics = pgTable("value_metrics", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id),
+  metricName: varchar("metric_name", { length: 255 }).notNull(),
+  category: varchar("category", { length: 100 }),
+  baselineValue: decimal("baseline_value", { precision: 15, scale: 2 }),
+  currentValue: decimal("current_value", { precision: 15, scale: 2 }),
+  targetValue: decimal("target_value", { precision: 15, scale: 2 }),
+  unit: varchar("unit", { length: 50 }),
+  measurementDate: timestamp("measurement_date"),
+  notes: text("notes"),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Relations
+export const usersRelations = relations(users, ({ many }) => ({
+  ownedOrganizations: many(organizations),
+  projects: many(projects),
+  assessments: many(assessments),
+  businessCases: many(businessCases),
+  solutionOptions: many(solutionOptions),
+  okrs: many(okrs),
+  assignedTasks: many(tasks),
+  createdTasks: many(tasks),
+  issues: many(issues),
+  processMaps: many(processMaps),
+  valueMetrics: many(valueMetrics),
+}));
+
+export const organizationsRelations = relations(organizations, ({ one, many }) => ({
+  owner: one(users, { fields: [organizations.ownerId], references: [users.id] }),
+  projects: many(projects),
+}));
+
+export const projectsRelations = relations(projects, ({ one, many }) => ({
+  organization: one(organizations, { fields: [projects.organizationId], references: [organizations.id] }),
+  owner: one(users, { fields: [projects.ownerId], references: [users.id] }),
+  assessments: many(assessments),
+  roadmapItems: many(roadmapItems),
+  businessCases: many(businessCases),
+  solutionOptions: many(solutionOptions),
+  okrs: many(okrs),
+  tasks: many(tasks),
+  issues: many(issues),
+  processMaps: many(processMaps),
+  valueMetrics: many(valueMetrics),
+}));
+
+export const assessmentsRelations = relations(assessments, ({ one }) => ({
+  project: one(projects, { fields: [assessments.projectId], references: [projects.id] }),
+  creator: one(users, { fields: [assessments.createdBy], references: [users.id] }),
+}));
+
+export const roadmapItemsRelations = relations(roadmapItems, ({ one }) => ({
+  project: one(projects, { fields: [roadmapItems.projectId], references: [projects.id] }),
+  assignee: one(users, { fields: [roadmapItems.assigneeId], references: [users.id] }),
+}));
+
+export const businessCasesRelations = relations(businessCases, ({ one }) => ({
+  project: one(projects, { fields: [businessCases.projectId], references: [projects.id] }),
+  creator: one(users, { fields: [businessCases.createdBy], references: [users.id] }),
+}));
+
+export const solutionOptionsRelations = relations(solutionOptions, ({ one }) => ({
+  project: one(projects, { fields: [solutionOptions.projectId], references: [projects.id] }),
+  creator: one(users, { fields: [solutionOptions.createdBy], references: [users.id] }),
+}));
+
+export const okrsRelations = relations(okrs, ({ one }) => ({
+  project: one(projects, { fields: [okrs.projectId], references: [projects.id] }),
+  owner: one(users, { fields: [okrs.ownerId], references: [users.id] }),
+}));
+
+export const tasksRelations = relations(tasks, ({ one }) => ({
+  project: one(projects, { fields: [tasks.projectId], references: [projects.id] }),
+  assignee: one(users, { fields: [tasks.assigneeId], references: [users.id] }),
+  creator: one(users, { fields: [tasks.createdBy], references: [users.id] }),
+}));
+
+export const issuesRelations = relations(issues, ({ one }) => ({
+  project: one(projects, { fields: [issues.projectId], references: [projects.id] }),
+  assignee: one(users, { fields: [issues.assigneeId], references: [users.id] }),
+  reporter: one(users, { fields: [issues.reportedBy], references: [users.id] }),
+}));
+
+export const processMapsRelations = relations(processMaps, ({ one }) => ({
+  project: one(projects, { fields: [processMaps.projectId], references: [projects.id] }),
+  creator: one(users, { fields: [processMaps.createdBy], references: [users.id] }),
+}));
+
+export const valueMetricsRelations = relations(valueMetrics, ({ one }) => ({
+  project: one(projects, { fields: [valueMetrics.projectId], references: [projects.id] }),
+  creator: one(users, { fields: [valueMetrics.createdBy], references: [users.id] }),
+}));
+
+// Types
+export type UpsertUser = typeof users.$inferInsert;
+export type User = typeof users.$inferSelect;
+
+export type Organization = typeof organizations.$inferSelect;
+export type InsertOrganization = typeof organizations.$inferInsert;
+
+export type Project = typeof projects.$inferSelect;
+export type InsertProject = typeof projects.$inferInsert;
+
+export type Assessment = typeof assessments.$inferSelect;
+export type InsertAssessment = typeof assessments.$inferInsert;
+
+export type RoadmapItem = typeof roadmapItems.$inferSelect;
+export type InsertRoadmapItem = typeof roadmapItems.$inferInsert;
+
+export type BusinessCase = typeof businessCases.$inferSelect;
+export type InsertBusinessCase = typeof businessCases.$inferInsert;
+
+export type SolutionOption = typeof solutionOptions.$inferSelect;
+export type InsertSolutionOption = typeof solutionOptions.$inferInsert;
+
+export type OKR = typeof okrs.$inferSelect;
+export type InsertOKR = typeof okrs.$inferInsert;
+
+export type Task = typeof tasks.$inferSelect;
+export type InsertTask = typeof tasks.$inferInsert;
+
+export type Issue = typeof issues.$inferSelect;
+export type InsertIssue = typeof issues.$inferInsert;
+
+export type ProcessMap = typeof processMaps.$inferSelect;
+export type InsertProcessMap = typeof processMaps.$inferInsert;
+
+export type ValueMetric = typeof valueMetrics.$inferSelect;
+export type InsertValueMetric = typeof valueMetrics.$inferInsert;
+
+// Zod schemas
+export const insertOrganizationSchema = createInsertSchema(organizations).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertProjectSchema = createInsertSchema(projects).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertAssessmentSchema = createInsertSchema(assessments).omit({ id: true, completedAt: true });
+export const insertRoadmapItemSchema = createInsertSchema(roadmapItems).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertBusinessCaseSchema = createInsertSchema(businessCases).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertSolutionOptionSchema = createInsertSchema(solutionOptions).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertOKRSchema = createInsertSchema(okrs).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertTaskSchema = createInsertSchema(tasks).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertIssueSchema = createInsertSchema(issues).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertProcessMapSchema = createInsertSchema(processMaps).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertValueMetricSchema = createInsertSchema(valueMetrics).omit({ id: true, createdAt: true, updatedAt: true });

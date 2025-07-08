@@ -1,0 +1,457 @@
+import { useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { 
+  Share2, 
+  Users, 
+  FileText, 
+  Mail, 
+  MessageSquare, 
+  Video, 
+  Podcast,
+  DollarSign,
+  TrendingUp,
+  Target,
+  Plus,
+  Download,
+  Send
+} from "lucide-react";
+
+export default function Cascade() {
+  const [activeTab, setActiveTab] = useState("overview");
+
+  const communicationChannels = [
+    {
+      icon: Mail,
+      title: "Email Campaign",
+      description: "Reach all stakeholders with detailed roadmap information",
+      status: "draft",
+      color: "bg-blue-50 text-blue-600"
+    },
+    {
+      icon: MessageSquare,
+      title: "Newsletter",
+      description: "Monthly updates on transformation progress",
+      status: "scheduled",
+      color: "bg-green-50 text-green-600"
+    },
+    {
+      icon: Video,
+      title: "Explainer Video",
+      description: "Visual presentation of the digital evolution roadmap",
+      status: "in-progress",
+      color: "bg-yellow-50 text-yellow-600"
+    },
+    {
+      icon: Podcast,
+      title: "Leadership Podcast",
+      description: "Executive interviews about transformation vision",
+      status: "planned",
+      color: "bg-purple-50 text-purple-600"
+    }
+  ];
+
+  const stakeholderGroups = [
+    {
+      name: "Executive Leadership",
+      count: 12,
+      engagement: 85,
+      lastUpdate: "2 days ago"
+    },
+    {
+      name: "Department Heads",
+      count: 24,
+      engagement: 78,
+      lastUpdate: "1 week ago"
+    },
+    {
+      name: "Project Teams",
+      count: 156,
+      engagement: 92,
+      lastUpdate: "Yesterday"
+    },
+    {
+      name: "End Users",
+      count: 1240,
+      engagement: 65,
+      lastUpdate: "3 days ago"
+    }
+  ];
+
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="flex items-center space-x-4">
+        <div className="flex items-center justify-center w-12 h-12 bg-accent text-white rounded-lg">
+          <Share2 className="h-6 w-6" />
+        </div>
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Cascade Phase</h1>
+          <p className="text-gray-600 dark:text-gray-300">
+            Communicate the Digital Evolution Roadmap to all stakeholders
+          </p>
+        </div>
+      </div>
+
+      {/* Progress Indicator */}
+      <Card>
+        <CardContent className="pt-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Phase Progress</h2>
+            <span className="text-sm text-gray-500">Step 3 of 6</span>
+          </div>
+          <Progress value={50} className="mb-2" />
+          <div className="flex justify-between text-xs text-gray-500">
+            <span>Assess</span>
+            <span>Strategize</span>
+            <span className="font-semibold text-accent">Cascade</span>
+            <span>Execute</span>
+            <span>Navigate</span>
+            <span>Deliver</span>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="business-cases">Business Cases</TabsTrigger>
+          <TabsTrigger value="communication">Communication</TabsTrigger>
+          <TabsTrigger value="stakeholders">Stakeholders</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="overview" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Share2 className="h-5 w-5 mr-2" />
+                Cascade Strategy
+              </CardTitle>
+              <CardDescription>
+                Develop and execute comprehensive stakeholder communication strategy
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <h3 className="font-semibold text-lg">Communication Objectives</h3>
+                  <div className="space-y-3">
+                    <div className="flex items-start space-x-3">
+                      <div className="flex items-center justify-center w-8 h-8 bg-accent text-white rounded-full text-sm font-semibold">
+                        1
+                      </div>
+                      <div>
+                        <h4 className="font-semibold">Explain the Why</h4>
+                        <p className="text-sm text-gray-600 dark:text-gray-300">
+                          Help stakeholders understand the rationale behind the digital transformation
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-start space-x-3">
+                      <div className="flex items-center justify-center w-8 h-8 bg-accent text-white rounded-full text-sm font-semibold">
+                        2
+                      </div>
+                      <div>
+                        <h4 className="font-semibold">Present Business Value</h4>
+                        <p className="text-sm text-gray-600 dark:text-gray-300">
+                          Demonstrate clear TCO and ROI calculations with compelling business cases
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-start space-x-3">
+                      <div className="flex items-center justify-center w-8 h-8 bg-accent text-white rounded-full text-sm font-semibold">
+                        3
+                      </div>
+                      <div>
+                        <h4 className="font-semibold">Enable Articulation</h4>
+                        <p className="text-sm text-gray-600 dark:text-gray-300">
+                          Ensure everyone can understand and communicate the roadmap
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-4">
+                  <h3 className="font-semibold text-lg">Communication Channels</h3>
+                  <div className="space-y-3">
+                    {communicationChannels.map((channel) => {
+                      const Icon = channel.icon;
+                      return (
+                        <div key={channel.title} className="flex items-center space-x-3 p-3 border rounded-lg">
+                          <div className={`rounded-full p-2 ${channel.color}`}>
+                            <Icon className="h-4 w-4" />
+                          </div>
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-sm">{channel.title}</h4>
+                            <p className="text-xs text-gray-500">{channel.description}</p>
+                          </div>
+                          <Badge variant="outline" className="text-xs">
+                            {channel.status}
+                          </Badge>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center text-lg">
+                  <FileText className="h-5 w-5 mr-2" />
+                  Documentation
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
+                  Create comprehensive documentation for the transformation roadmap
+                </p>
+                <Button size="sm" className="w-full">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create Docs
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center text-lg">
+                  <Users className="h-5 w-5 mr-2" />
+                  Training Materials
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
+                  Develop training content for different stakeholder groups
+                </p>
+                <Button size="sm" className="w-full">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create Training
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center text-lg">
+                  <Target className="h-5 w-5 mr-2" />
+                  Feedback System
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
+                  Set up feedback collection from all stakeholder groups
+                </p>
+                <Button size="sm" className="w-full">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Setup Feedback
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="business-cases" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <div className="flex justify-between items-center">
+                <div>
+                  <CardTitle className="flex items-center">
+                    <DollarSign className="h-5 w-5 mr-2" />
+                    Business Cases
+                  </CardTitle>
+                  <CardDescription>
+                    Well-crafted business cases with clear business value
+                  </CardDescription>
+                </div>
+                <Button className="bg-accent text-white hover:bg-orange-600">
+                  <Plus className="h-4 w-4 mr-2" />
+                  New Business Case
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="border rounded-lg p-4">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-semibold">Cloud Migration Initiative</h3>
+                    <Badge className="bg-success text-white">Approved</Badge>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+                    <div>
+                      <div className="text-gray-500">Investment</div>
+                      <div className="font-semibold text-lg">$450K</div>
+                    </div>
+                    <div>
+                      <div className="text-gray-500">Annual Savings</div>
+                      <div className="font-semibold text-lg text-success">$200K</div>
+                    </div>
+                    <div>
+                      <div className="text-gray-500">ROI</div>
+                      <div className="font-semibold text-lg text-success">240%</div>
+                    </div>
+                    <div>
+                      <div className="text-gray-500">Payback</div>
+                      <div className="font-semibold text-lg">18 months</div>
+                    </div>
+                  </div>
+                  <div className="mt-4 flex space-x-2">
+                    <Button size="sm" variant="outline">
+                      <Download className="h-4 w-4 mr-2" />
+                      Download
+                    </Button>
+                    <Button size="sm" variant="outline">
+                      <Send className="h-4 w-4 mr-2" />
+                      Share
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="border rounded-lg p-4">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-semibold">Process Automation Platform</h3>
+                    <Badge variant="outline">Under Review</Badge>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+                    <div>
+                      <div className="text-gray-500">Investment</div>
+                      <div className="font-semibold text-lg">$680K</div>
+                    </div>
+                    <div>
+                      <div className="text-gray-500">Annual Savings</div>
+                      <div className="font-semibold text-lg text-success">$280K</div>
+                    </div>
+                    <div>
+                      <div className="text-gray-500">ROI</div>
+                      <div className="font-semibold text-lg text-success">185%</div>
+                    </div>
+                    <div>
+                      <div className="text-gray-500">Payback</div>
+                      <div className="font-semibold text-lg">24 months</div>
+                    </div>
+                  </div>
+                  <div className="mt-4 flex space-x-2">
+                    <Button size="sm" variant="outline">
+                      <Download className="h-4 w-4 mr-2" />
+                      Download
+                    </Button>
+                    <Button size="sm" variant="outline">
+                      <Send className="h-4 w-4 mr-2" />
+                      Share
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="communication" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <MessageSquare className="h-5 w-5 mr-2" />
+                Communication Campaign
+              </CardTitle>
+              <CardDescription>
+                Manage multi-channel communication strategy
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <Label htmlFor="campaign-title">Campaign Title</Label>
+                    <Input id="campaign-title" placeholder="Enter campaign title" />
+                  </div>
+                  <div>
+                    <Label htmlFor="campaign-audience">Target Audience</Label>
+                    <Input id="campaign-audience" placeholder="Select audience groups" />
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="campaign-message">Key Message</Label>
+                  <Textarea 
+                    id="campaign-message"
+                    placeholder="Craft your key message about the digital transformation..."
+                    rows={4}
+                  />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <Label htmlFor="launch-date">Launch Date</Label>
+                    <Input id="launch-date" type="date" />
+                  </div>
+                  <div>
+                    <Label htmlFor="campaign-type">Campaign Type</Label>
+                    <Input id="campaign-type" placeholder="Email, Newsletter, Video, etc." />
+                  </div>
+                </div>
+                <div className="flex justify-end space-x-2">
+                  <Button variant="outline">Save Draft</Button>
+                  <Button className="bg-accent text-white hover:bg-orange-600">
+                    Launch Campaign
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="stakeholders" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Users className="h-5 w-5 mr-2" />
+                Stakeholder Engagement
+              </CardTitle>
+              <CardDescription>
+                Monitor and manage stakeholder communication effectiveness
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {stakeholderGroups.map((group) => (
+                  <div key={group.name} className="border rounded-lg p-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="font-semibold">{group.name}</h3>
+                      <Badge variant="outline">{group.count} members</Badge>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                      <div>
+                        <div className="text-gray-500 mb-1">Engagement Rate</div>
+                        <div className="flex items-center space-x-2">
+                          <Progress value={group.engagement} className="flex-1" />
+                          <span className="font-semibold">{group.engagement}%</span>
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-gray-500 mb-1">Last Communication</div>
+                        <div className="font-semibold">{group.lastUpdate}</div>
+                      </div>
+                      <div>
+                        <div className="text-gray-500 mb-1">Status</div>
+                        <Badge className={group.engagement > 80 ? "bg-success text-white" : "bg-warning text-white"}>
+                          {group.engagement > 80 ? "Engaged" : "Needs Attention"}
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
