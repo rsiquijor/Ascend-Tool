@@ -120,32 +120,32 @@ export function CreateVisionDialog({ children }: CreateVisionDialogProps) {
 
   const createVisionMutation = useMutation({
     mutationFn: async (data: CreateVisionForm) => {
+      // Send only the essential fields that are required
       const projectData = {
         name: data.name,
         description: data.description,
         objective: data.objective,
-        currentPhase: "assess",
-        status: "planning",
-        organizationId: 1, // Default organization
       };
 
-      const response = await apiRequest("/api/projects", {
-        method: "POST",
-        body: JSON.stringify(projectData),
-      });
+      console.log("Sending project data:", projectData);
 
-      return response;
+      const response = await apiRequest("POST", "/api/projects", projectData);
+      const newProject = await response.json();
+
+      return newProject;
     },
     onSuccess: (newProject) => {
+      console.log("Project created successfully:", newProject);
       toast({
         title: "Vision Created Successfully",
-        description: `"${newProject.name}" has been created and is ready for the ASCEND journey.`,
+        description: `"${newProject?.name || 'Your vision'}" has been created and is ready for the ASCEND journey.`,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
       setIsOpen(false);
       form.reset();
     },
     onError: (error) => {
+      console.error("Create vision error:", error);
       toast({
         title: "Error Creating Vision",
         description: error.message || "Failed to create vision. Please try again.",
