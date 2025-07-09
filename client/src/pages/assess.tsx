@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, Users, Settings, Monitor, BarChart3 } from "lucide-react";
+import { CheckCircle2, Users, Settings, Monitor, BarChart3, Star } from "lucide-react";
 import AssessmentForm from "@/components/assessment/assessment-form";
 import { AssessmentHeatmap } from "@/components/assessment/assessment-heatmap";
 
@@ -23,6 +23,39 @@ export default function Assess() {
   const handleAssessmentComplete = (results: AssessmentScores) => {
     setAssessmentResults(results);
     setActiveSection("results");
+  };
+
+  // Convert percentage score to star rating (1-5 stars)
+  const getStarRating = (score: number) => {
+    return Math.round((score / 100) * 5);
+  };
+
+  // Render star rating component
+  const StarRating = ({ score }: { score: number }) => {
+    const starCount = getStarRating(score);
+    const stars = [];
+    
+    for (let i = 0; i < 5; i++) {
+      stars.push(
+        <Star
+          key={i}
+          className={`h-6 w-6 ${
+            i < starCount 
+              ? "text-yellow-400 fill-yellow-400" 
+              : "text-gray-300 dark:text-gray-600"
+          }`}
+        />
+      );
+    }
+    
+    return (
+      <div className="flex items-center space-x-1">
+        {stars}
+        <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">
+          ({starCount}/5 stars)
+        </span>
+      </div>
+    );
   };
 
   const sections = [
@@ -223,7 +256,31 @@ export default function Assess() {
           </div>
           
           {assessmentResults ? (
-            <AssessmentHeatmap scores={assessmentResults} />
+            <div className="space-y-6">
+              {/* DMI Score Header */}
+              <Card className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20">
+                <CardContent className="pt-6">
+                  <div className="text-center">
+                    <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                      Digital Maturity Index (DMI) Score
+                    </h3>
+                    <div className="flex justify-center items-center space-x-4 mb-4">
+                      <div className="text-4xl font-bold text-primary">
+                        {assessmentResults.overall}%
+                      </div>
+                      <StarRating score={assessmentResults.overall} />
+                    </div>
+                    <p className="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+                      Your overall digital maturity based on the average of People ({assessmentResults.people}%), 
+                      Processes ({assessmentResults.processes}%), and Technology ({assessmentResults.technology}%) assessments
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              {/* Heatmap Visualization */}
+              <AssessmentHeatmap scores={assessmentResults} />
+            </div>
           ) : (
             <Card>
               <CardContent className="py-8">
