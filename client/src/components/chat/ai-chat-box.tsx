@@ -30,8 +30,30 @@ export function AiChatBox() {
 
   const chatMutation = useMutation({
     mutationFn: async (message: string) => {
-      const response = await apiRequest("POST", "/api/chat", { message });
-      return await response.json();
+      console.log("Sending chat message:", message);
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({ message }),
+        });
+        
+        console.log("Chat response status:", response.status);
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error("Chat response error:", errorText);
+          throw new Error(`${response.status}: ${errorText}`);
+        }
+        
+        return await response.json();
+      } catch (error) {
+        console.error("Chat fetch error:", error);
+        throw error;
+      }
     },
     onSuccess: (data) => {
       const assistantMessage: ChatMessage = {
@@ -200,6 +222,20 @@ export function AiChatBox() {
                   className="px-3"
                 >
                   <Send className="h-4 w-4" />
+                </Button>
+              </div>
+              <div className="mt-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    console.log("Testing chat connection...");
+                    chatMutation.mutate("Hello, can you help me with digital transformation?");
+                  }}
+                  disabled={chatMutation.isPending}
+                  className="w-full text-xs"
+                >
+                  Test Connection
                 </Button>
               </div>
             </div>
