@@ -43,14 +43,22 @@ export function AiChatBox() {
       setMessages(prev => [...prev, assistantMessage]);
     },
     onError: (error) => {
+      console.error('Chat error:', error);
+      let errorContent = 'Sorry, I encountered an error. Please try again.';
+      
+      if (error.message.includes('Unauthorized')) {
+        errorContent = 'Please make sure you are logged in to use the AI assistant.';
+      } else if (error.message.includes('Failed to fetch')) {
+        errorContent = 'Connection error. Please check your internet connection and try again.';
+      }
+      
       const errorMessage: ChatMessage = {
         id: Date.now().toString() + '-error',
         role: 'assistant',
-        content: 'Sorry, I encountered an error. Please try again.',
+        content: errorContent,
         timestamp: new Date()
       };
       setMessages(prev => [...prev, errorMessage]);
-      console.error('Chat error:', error);
     }
   });
 
@@ -107,7 +115,9 @@ export function AiChatBox() {
 
       {/* Chat Window */}
       {isOpen && (
-        <Card className="absolute top-12 right-0 w-80 h-96 shadow-xl border z-50 bg-white dark:bg-gray-800">
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-16">
+          <div className="absolute inset-0 bg-black/10" onClick={() => setIsOpen(false)} />
+          <Card className="relative w-80 h-96 shadow-xl border bg-white dark:bg-gray-800 mx-4">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-medium flex items-center">
@@ -195,6 +205,7 @@ export function AiChatBox() {
             </div>
           </CardContent>
         </Card>
+        </div>
       )}
     </div>
   );
