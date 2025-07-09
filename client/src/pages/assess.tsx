@@ -220,13 +220,29 @@ export default function Assess() {
             </CardContent>
           </Card>
 
-          <div className="flex justify-center">
+          <div className="flex justify-center space-x-4">
             <Button 
               size="lg" 
               className="bg-primary text-white hover:bg-blue-700"
               onClick={() => setActiveSection("assessment")}
             >
               Start Assessment
+            </Button>
+            <Button 
+              size="lg" 
+              variant="outline"
+              onClick={() => {
+                // Test with sample data
+                const testResults = {
+                  people: 75,
+                  processes: 68,
+                  technology: 82,
+                  overall: 75
+                };
+                handleAssessmentComplete(testResults);
+              }}
+            >
+              Preview Results
             </Button>
           </div>
         </div>
