@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
+import { AiChatBox } from "@/components/chat/ai-chat-box";
 import { useAuth } from "@/hooks/useAuth";
 import { Plus, LogOut, Settings, User } from "lucide-react";
 
@@ -22,6 +23,11 @@ export default function Header() {
               <h1 className="text-2xl font-bold text-primary">ASCEND</h1>
               <p className="text-xs text-gray-500">Digital Transformation Framework</p>
             </div>
+          </div>
+          
+          {/* Center section with AI Chat */}
+          <div className="flex-1 flex justify-center px-8">
+            <AiChatBox />
           </div>
           
           <div className="flex items-center space-x-4">

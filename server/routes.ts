@@ -14,6 +14,7 @@ import {
   insertProcessMapSchema,
   insertValueMetricSchema,
 } from "@shared/schema";
+import { getChatResponse } from "./openai";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -104,6 +105,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating project:", error);
       res.status(400).json({ message: "Failed to update project" });
+    }
+  });
+
+  // Chat AI routes
+  app.post('/api/chat', isAuthenticated, async (req: any, res) => {
+    try {
+      const { message } = req.body;
+      
+      if (!message || typeof message !== 'string') {
+        return res.status(400).json({ message: "Message is required" });
+      }
+
+      const response = await getChatResponse(message);
+      res.json({ response });
+    } catch (error) {
+      console.error("Error getting chat response:", error);
+      res.status(500).json({ message: "Failed to get AI response" });
     }
   });
 
