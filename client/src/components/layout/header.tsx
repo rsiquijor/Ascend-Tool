@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
-import { AiChatBox } from "@/components/chat/ai-chat-box";
+import { MinimalChat } from "@/components/chat/minimal-chat";
 import { useAuth } from "@/hooks/useAuth";
 import { Plus, LogOut, Settings, User } from "lucide-react";
 
@@ -27,7 +27,7 @@ export default function Header() {
           
           {/* Center section with AI Chat */}
           <div className="flex-1 flex justify-center px-8">
-            <AiChatBox />
+            <MinimalChat />
           </div>
           
           <div className="flex items-center space-x-4">

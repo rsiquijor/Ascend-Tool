@@ -108,20 +108,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Simple test endpoint
+  app.get('/api/test', isAuthenticated, async (req: any, res) => {
+    res.json({ message: "API is working", timestamp: new Date().toISOString() });
+  });
+
   // Chat AI routes
   app.post('/api/chat', isAuthenticated, async (req: any, res) => {
     try {
+      console.log("Chat endpoint called with body:", req.body);
       const { message } = req.body;
       
       if (!message || typeof message !== 'string') {
         return res.status(400).json({ message: "Message is required" });
       }
 
+      console.log("Calling OpenAI with message:", message);
       const response = await getChatResponse(message);
+      console.log("OpenAI response:", response);
+      
       res.json({ response });
     } catch (error) {
       console.error("Error getting chat response:", error);
-      res.status(500).json({ message: "Failed to get AI response" });
+      res.status(500).json({ message: "Failed to get AI response", error: error.message });
     }
   });
 
