@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
 import { useAuth } from "@/hooks/useAuth";
 import { Plus, LogOut, Settings, User } from "lucide-react";
 
@@ -24,10 +25,12 @@ export default function Header() {
           </div>
           
           <div className="flex items-center space-x-4">
-            <Button className="bg-primary text-white hover:bg-blue-700">
-              <Plus className="h-4 w-4 mr-2" />
-              Create New Vision
-            </Button>
+            <CreateVisionDialog>
+              <Button className="bg-primary text-white hover:bg-blue-700">
+                <Plus className="h-4 w-4 mr-2" />
+                Create New Vision
+              </Button>
+            </CreateVisionDialog>
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

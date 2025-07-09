@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
 import { Link } from "wouter";
 import { 
   CheckCircle2, 
@@ -85,10 +86,12 @@ export default function Home() {
             Manage your digital transformation projects using the ASCEND framework
           </p>
         </div>
-        <Button className="bg-primary text-white hover:bg-blue-700">
-          <Plus className="h-4 w-4 mr-2" />
-          New Vision
-        </Button>
+        <CreateVisionDialog>
+          <Button className="bg-primary text-white hover:bg-blue-700">
+            <Plus className="h-4 w-4 mr-2" />
+            New Vision
+          </Button>
+        </CreateVisionDialog>
       </div>
 
       {/* ASCEND Framework Overview */}
@@ -164,10 +167,12 @@ export default function Home() {
                 <Target className="h-12 w-12 mx-auto mb-2" />
                 <p>No projects yet</p>
               </div>
-              <Button className="bg-primary text-white hover:bg-blue-700">
-                <Plus className="h-4 w-4 mr-2" />
-                Create Your First Project
-              </Button>
+              <CreateVisionDialog>
+                <Button className="bg-primary text-white hover:bg-blue-700">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create Your First Vision
+                </Button>
+              </CreateVisionDialog>
             </div>
           )}
         </CardContent>
