@@ -87,7 +87,7 @@ export default function Home() {
         </div>
         <Button className="bg-primary text-white hover:bg-blue-700">
           <Plus className="h-4 w-4 mr-2" />
-          New Project
+          New Vision
         </Button>
       </div>
 
