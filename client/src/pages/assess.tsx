@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, Users, Settings, Monitor, BarChart3, Star } from "lucide-react";
 import AssessmentForm from "@/components/assessment/assessment-form";
 import { AssessmentHeatmap } from "@/components/assessment/assessment-heatmap";
+import { AIRecommendations } from "@/components/recommendations/ai-recommendations";
 
 interface AssessmentScores {
   people: number;
@@ -232,17 +233,33 @@ export default function Assess() {
               size="lg" 
               variant="outline"
               onClick={() => {
-                // Test with sample data
+                // Test with low maturity scores - shows comprehensive recommendations
                 const testResults = {
-                  people: 75,
-                  processes: 68,
-                  technology: 82,
-                  overall: 75
+                  people: 45,    // Low - will trigger people-focused recommendations
+                  processes: 65, // Medium - will trigger some process recommendations
+                  technology: 35, // Low - will trigger technology recommendations
+                  overall: 48    // Low overall - will trigger strategic recommendations
                 };
                 handleAssessmentComplete(testResults);
               }}
             >
-              Preview Results
+              Preview Low Maturity
+            </Button>
+            <Button 
+              size="lg" 
+              variant="outline"
+              onClick={() => {
+                // Test with high maturity scores - shows advanced recommendations
+                const testResults = {
+                  people: 85,    // High - fewer people recommendations
+                  processes: 78, // High - fewer process recommendations
+                  technology: 82, // High - fewer technology recommendations
+                  overall: 82    // High overall - innovation-focused recommendations
+                };
+                handleAssessmentComplete(testResults);
+              }}
+            >
+              Preview High Maturity
             </Button>
           </div>
         </div>
@@ -296,6 +313,9 @@ export default function Assess() {
               
               {/* Heatmap Visualization */}
               <AssessmentHeatmap scores={assessmentResults} />
+              
+              {/* AI-Powered Recommendations */}
+              <AIRecommendations scores={assessmentResults} />
             </div>
           ) : (
             <Card>
