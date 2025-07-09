@@ -7,8 +7,15 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Users, Settings, Monitor, ChevronRight, ChevronLeft } from "lucide-react";
 
+interface AssessmentScores {
+  people: number;
+  processes: number;
+  technology: number;
+  overall: number;
+}
+
 interface AssessmentFormProps {
-  onComplete: () => void;
+  onComplete: (results: AssessmentScores) => void;
 }
 
 interface Question {
@@ -186,7 +193,13 @@ export default function AssessmentForm({ onComplete }: AssessmentFormProps) {
       // Calculate scores and complete assessment
       const scores = calculateScores();
       console.log("Assessment completed with scores:", scores);
-      onComplete();
+      const assessmentResults: AssessmentScores = {
+        people: scores.people || 0,
+        processes: scores.processes || 0,
+        technology: scores.technology || 0,
+        overall: scores.overall || 0
+      };
+      onComplete(assessmentResults);
     }
   };
 

@@ -6,10 +6,24 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, Users, Settings, Monitor, BarChart3 } from "lucide-react";
 import AssessmentForm from "@/components/assessment/assessment-form";
+import { AssessmentHeatmap } from "@/components/assessment/assessment-heatmap";
+
+interface AssessmentScores {
+  people: number;
+  processes: number;
+  technology: number;
+  overall: number;
+}
 
 export default function Assess() {
   const { user } = useAuth();
   const [activeSection, setActiveSection] = useState<"overview" | "assessment" | "results">("overview");
+  const [assessmentResults, setAssessmentResults] = useState<AssessmentScores | null>(null);
+
+  const handleAssessmentComplete = (results: AssessmentScores) => {
+    setAssessmentResults(results);
+    setActiveSection("results");
+  };
 
   const sections = [
     {
@@ -187,30 +201,45 @@ export default function Assess() {
 
       {/* Assessment Section */}
       {activeSection === "assessment" && (
-        <AssessmentForm onComplete={() => setActiveSection("results")} />
+        <AssessmentForm onComplete={handleAssessmentComplete} />
       )}
 
       {/* Results Section */}
       {activeSection === "results" && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Assessment Results</CardTitle>
-            <CardDescription>
-              Your Digital Maturity Index (DMI) results
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="text-center py-8">
-              <div className="text-gray-500 dark:text-gray-400 mb-4">
-                <BarChart3 className="h-12 w-12 mx-auto mb-2" />
-                <p>Complete the assessment to view your results</p>
-              </div>
-              <Button onClick={() => setActiveSection("assessment")}>
-                Take Assessment
-              </Button>
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Assessment Results</h2>
+              <p className="text-gray-600 dark:text-gray-300">
+                Your Digital Maturity Index (DMI) analysis and recommendations
+              </p>
             </div>
-          </CardContent>
-        </Card>
+            <Button 
+              variant="outline" 
+              onClick={() => setActiveSection("assessment")}
+            >
+              Retake Assessment
+            </Button>
+          </div>
+          
+          {assessmentResults ? (
+            <AssessmentHeatmap scores={assessmentResults} />
+          ) : (
+            <Card>
+              <CardContent className="py-8">
+                <div className="text-center">
+                  <div className="text-gray-500 dark:text-gray-400 mb-4">
+                    <BarChart3 className="h-12 w-12 mx-auto mb-2" />
+                    <p>No assessment data available</p>
+                  </div>
+                  <Button onClick={() => setActiveSection("assessment")}>
+                    Take Assessment
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
       )}
     </div>
   );
