@@ -5,6 +5,7 @@ import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
 import { MinimalChat } from "@/components/chat/minimal-chat";
 import { useAuth } from "@/hooks/useAuth";
 import { Plus, LogOut, Settings, User } from "lucide-react";
+import ascendLogo from "@assets/Screenshot 2025-07-11 081115_1752235929155.png";
 
 export default function Header() {
   const { user, isLoading } = useAuth();
@@ -43,9 +44,15 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center">
-            <div className="flex-shrink-0">
-              <h1 className="text-2xl font-bold text-primary">ASCEND</h1>
-              <p className="text-xs text-gray-500">Digital Transformation Framework</p>
+            <div className="flex-shrink-0 flex items-center space-x-3">
+              <img 
+                src={ascendLogo} 
+                alt="ASCEND" 
+                className="h-10 w-auto object-contain"
+              />
+              <div>
+                <p className="text-xs text-gray-500">Digital Transformation Framework</p>
+              </div>
             </div>
           </div>
           

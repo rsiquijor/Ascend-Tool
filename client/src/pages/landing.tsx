@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle2, Target, Users, Lightbulb, Play, Compass, Trophy } from "lucide-react";
+import ascendLogo from "@assets/Screenshot 2025-07-11 081115_1752235929155.png";
 
 export default function Landing() {
   return (
@@ -9,9 +10,13 @@ export default function Landing() {
       <header className="bg-white dark:bg-gray-900 shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
-              <h1 className="text-2xl font-bold text-primary">ASCEND</h1>
-              <p className="text-sm text-gray-500 ml-2">Digital Transformation Framework</p>
+            <div className="flex items-center space-x-3">
+              <img 
+                src={ascendLogo} 
+                alt="ASCEND" 
+                className="h-8 w-auto object-contain"
+              />
+              <p className="text-sm text-gray-500">Digital Transformation Framework</p>
             </div>
             <Button 
               onClick={() => window.location.href = '/api/login'}
