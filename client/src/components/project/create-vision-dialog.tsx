@@ -102,6 +102,8 @@ export function CreateVisionDialog({ projectId, trigger, editingVision, onClose,
   });
 
   const onSubmit = (data: z.infer<typeof formSchema>) => {
+    console.log("Form submitted with data:", data);
+    console.log("Form errors:", form.formState.errors);
     createVisionMutation.mutate(data);
   };
 
