@@ -229,22 +229,7 @@ export default function Assess() {
             >
               Start Assessment
             </Button>
-            <Button 
-              size="lg" 
-              variant="outline"
-              onClick={() => {
-                // Test with low maturity scores - shows comprehensive recommendations
-                const testResults = {
-                  people: 45,    // Low - will trigger people-focused recommendations
-                  processes: 65, // Medium - will trigger some process recommendations
-                  technology: 35, // Low - will trigger technology recommendations
-                  overall: 48    // Low overall - will trigger strategic recommendations
-                };
-                handleAssessmentComplete(testResults);
-              }}
-            >
-              Preview Low Maturity
-            </Button>
+
             <Button 
               size="lg" 
               variant="outline"
@@ -280,12 +265,30 @@ export default function Assess() {
                 Your Digital Maturity Index (DMI) analysis and recommendations
               </p>
             </div>
-            <Button 
-              variant="outline" 
-              onClick={() => setActiveSection("assessment")}
-            >
-              Analyze Results
-            </Button>
+            <div className="flex gap-2">
+              <Button 
+                variant="outline" 
+                onClick={() => setActiveSection("assessment")}
+              >
+                Analyze Results
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline"
+                onClick={() => {
+                  // Test with low maturity scores - shows comprehensive recommendations
+                  const testResults = {
+                    people: 45,    // Low - will trigger people-focused recommendations
+                    processes: 65, // Medium - will trigger some process recommendations
+                    technology: 35, // Low - will trigger technology recommendations
+                    overall: 48    // Low overall - will trigger strategic recommendations
+                  };
+                  handleAssessmentComplete(testResults);
+                }}
+              >
+                Preview Low Maturity
+              </Button>
+            </div>
           </div>
           
           {assessmentResults ? (
