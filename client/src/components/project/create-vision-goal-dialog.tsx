@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -43,7 +44,7 @@ import { z } from "zod";
 
 const visionGoalFormSchema = insertVisionGoalSchema.extend({
   dueDate: z.date().optional(),
-});
+}).omit({ createdBy: true });
 
 type VisionGoalFormData = z.infer<typeof visionGoalFormSchema>;
 
@@ -87,7 +88,7 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
       };
       if (editingGoal) {
         return await apiRequest(`/api/vision-goals/${editingGoal.id}`, {
-          method: "PATCH",
+          method: "PUT",
           body: JSON.stringify(payload),
         });
       } else {
