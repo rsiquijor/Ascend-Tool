@@ -67,10 +67,7 @@ export function AIRecommendations({ scores }: AIRecommendationsProps) {
   const createRoadmapMutation = useMutation({
     mutationFn: async (roadmapItems: any[]) => {
       const promises = roadmapItems.map(item => 
-        apiRequest("/api/roadmap-items", {
-          method: "POST",
-          body: JSON.stringify(item),
-        })
+        apiRequest("POST", "/api/roadmap-items", item)
       );
       return Promise.all(promises);
     },
