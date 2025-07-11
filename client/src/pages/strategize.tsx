@@ -266,7 +266,7 @@ export default function Strategize() {
                           <div className="flex items-start justify-between">
                             <div className="flex-1">
                               <h5 className="font-medium text-purple-900 dark:text-purple-100 mb-1">{vision.title}</h5>
-                              <p className="text-sm text-purple-700 dark:text-purple-300 mb-2">{vision.visionStatement}</p>
+                              <p className="text-base font-bold text-purple-700 dark:text-purple-300 mb-2">{vision.visionStatement}</p>
                               <div className="flex items-center space-x-2">
                                 <Badge variant="secondary" className="text-xs">
                                   Master Vision
