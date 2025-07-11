@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Target, Plus, Calendar, DollarSign, Users, TrendingUp } from "lucide-react";
+import { Target, Plus, Calendar, DollarSign, Users, TrendingUp, Eye } from "lucide-react";
 import RoadmapBuilder from "@/components/roadmap/roadmap-builder";
 
 export default function Strategize() {
@@ -154,6 +154,54 @@ export default function Strategize() {
                         </p>
                       </div>
                     </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Master Vision Section */}
+          <Card className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 border-purple-200 dark:border-purple-700">
+            <CardHeader>
+              <CardTitle className="flex items-center text-xl">
+                <Eye className="h-6 w-6 mr-2 text-purple-600" />
+                Master Vision
+              </CardTitle>
+              <CardDescription className="text-purple-700 dark:text-purple-300">
+                Define your organization's transformational vision and strategic direction
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
+                  <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Vision Statement</h4>
+                  <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
+                    Craft a compelling vision that aligns your digital transformation with business objectives
+                  </p>
+                  <Button size="sm" variant="outline" className="border-purple-300 text-purple-700 hover:bg-purple-50 dark:border-purple-600 dark:text-purple-300 dark:hover:bg-purple-900/30">
+                    Define Vision
+                  </Button>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
+                    <h5 className="font-medium text-gray-900 dark:text-white mb-2">Strategic Pillars</h5>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 mb-2">
+                      Core focus areas driving transformation
+                    </p>
+                    <Button size="sm" variant="ghost" className="text-purple-600 hover:text-purple-700 dark:text-purple-400 p-0 h-auto">
+                      + Add Pillar
+                    </Button>
+                  </div>
+                  
+                  <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
+                    <h5 className="font-medium text-gray-900 dark:text-white mb-2">Success Metrics</h5>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 mb-2">
+                      Key indicators of transformation success
+                    </p>
+                    <Button size="sm" variant="ghost" className="text-purple-600 hover:text-purple-700 dark:text-purple-400 p-0 h-auto">
+                      + Define Metrics
+                    </Button>
                   </div>
                 </div>
               </div>
