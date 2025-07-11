@@ -63,9 +63,9 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger }: CreateVision
       masterVisionId,
       title: "",
       description: "",
-      type: "",
+      type: "goal",
       priority: 1,
-      status: "planned",
+      status: "draft",
     },
   });
 
@@ -160,9 +160,18 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger }: CreateVision
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Type</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Technology, Process" {...field} />
-                    </FormControl>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="goal">Goal</SelectItem>
+                        <SelectItem value="objective">Objective</SelectItem>
+                        <SelectItem value="metric">Metric</SelectItem>
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -245,10 +254,10 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger }: CreateVision
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="planned">Planned</SelectItem>
-                      <SelectItem value="in-progress">In Progress</SelectItem>
+                      <SelectItem value="draft">Draft</SelectItem>
+                      <SelectItem value="active">Active</SelectItem>
                       <SelectItem value="completed">Completed</SelectItem>
-                      <SelectItem value="on-hold">On Hold</SelectItem>
+                      <SelectItem value="cancelled">Cancelled</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -268,7 +277,7 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger }: CreateVision
                 type="submit"
                 disabled={createVisionGoalMutation.isPending}
               >
-                {createVisionGoalMutation.isPending ? "Creating..." : "Create Goal"}
+                {createVisionGoalMutation.isPending ? "Saving..." : "Save Goal"}
               </Button>
             </div>
           </form>
