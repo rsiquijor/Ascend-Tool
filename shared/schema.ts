@@ -86,6 +86,7 @@ export const masterVisions = pgTable("master_visions", {
 export const visionGoals = pgTable("vision_goals", {
   id: serial("id").primaryKey(),
   masterVisionId: integer("master_vision_id").references(() => masterVisions.id),
+  parentGoalId: integer("parent_goal_id").references(() => visionGoals.id),
   title: varchar("title", { length: 255 }).notNull(),
   description: text("description"),
   type: varchar("type", { length: 100 }),
@@ -304,8 +305,16 @@ export const masterVisionsRelations = relations(masterVisions, ({ one, many }) =
   goals: many(visionGoals),
 }));
 
-export const visionGoalsRelations = relations(visionGoals, ({ one }) => ({
+export const visionGoalsRelations = relations(visionGoals, ({ one, many }) => ({
   masterVision: one(masterVisions, { fields: [visionGoals.masterVisionId], references: [masterVisions.id] }),
+  parentGoal: one(visionGoals, {
+    fields: [visionGoals.parentGoalId],
+    references: [visionGoals.id],
+    relationName: "parentGoal",
+  }),
+  childGoals: many(visionGoals, {
+    relationName: "parentGoal",
+  }),
   creator: one(users, { fields: [visionGoals.createdBy], references: [users.id] }),
 }));
 

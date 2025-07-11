@@ -143,3 +143,9 @@ Changelog:
   - Dynamic dialog titles and button text based on type
   - Fixed server-side date validation for ISO string dates
   - Objectives and metrics can now be created alongside goals
+- July 11, 2025. Parent Goal hierarchy system implemented:
+  - Added parentGoalId column to vision_goals table with proper foreign key relationship
+  - Created dropdown for selecting parent goals when creating objectives/metrics
+  - Only shows goal records (not objectives/metrics) as valid parent options
+  - Conditional rendering - parent goal field only appears for objectives and metrics
+  - Proper form validation and database integration for goal hierarchy

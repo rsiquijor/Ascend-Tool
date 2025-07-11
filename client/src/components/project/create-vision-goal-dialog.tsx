@@ -34,7 +34,7 @@ import {
 import { CalendarIcon, Plus } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { insertVisionGoalSchema, type VisionGoal } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
@@ -44,6 +44,7 @@ import { z } from "zod";
 
 const visionGoalFormSchema = insertVisionGoalSchema.extend({
   dueDate: z.date().optional(),
+  parentGoalId: z.number().optional(),
 }).omit({ createdBy: true });
 
 type VisionGoalFormData = z.infer<typeof visionGoalFormSchema>;
@@ -61,6 +62,12 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  // Fetch goal records for dropdown when creating objectives/metrics
+  const { data: goalRecords } = useQuery({
+    queryKey: ['/api/master-visions', masterVisionId, 'goals'],
+    enabled: (defaultType === 'objective' || defaultType === 'metric') && !editingGoal,
+  });
+
   const form = useForm<VisionGoalFormData>({
     resolver: zodResolver(visionGoalFormSchema),
     defaultValues: editingGoal ? {
@@ -71,6 +78,7 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
       priority: editingGoal.priority,
       status: editingGoal.status,
       dueDate: editingGoal.dueDate ? new Date(editingGoal.dueDate) : undefined,
+      parentGoalId: editingGoal.parentGoalId || undefined,
     } : {
       masterVisionId,
       title: "",
@@ -78,6 +86,7 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
       type: defaultType,
       priority: 1,
       status: "draft",
+      parentGoalId: undefined,
     },
   });
 
@@ -167,6 +176,34 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
                 </FormItem>
               )}
             />
+
+            {/* Parent Goal Selection - only show for objectives and metrics */}
+            {(defaultType === 'objective' || defaultType === 'metric' || (editingGoal && (editingGoal.type === 'objective' || editingGoal.type === 'metric'))) && (
+              <FormField
+                control={form.control}
+                name="parentGoalId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Parent Goal</FormLabel>
+                    <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString()}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a parent goal" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {goalRecords?.filter(goal => goal.type === 'goal').map((goal) => (
+                          <SelectItem key={goal.id} value={goal.id.toString()}>
+                            {goal.title}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
 
             <FormField
               control={form.control}
