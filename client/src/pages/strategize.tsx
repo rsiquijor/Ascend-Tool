@@ -20,9 +20,18 @@ export default function Strategize() {
   // For demo purposes, using project ID 2. In real app, this would come from route params
   const projectId = 2;
 
-  const { data: masterVisions, isLoading: isLoadingVisions } = useQuery<MasterVision[]>({
-    queryKey: ["/api/projects", projectId, "master-visions"],
+  const { data: masterVisions, isLoading: isLoadingVisions, error: visionsError } = useQuery<MasterVision[]>({
+    queryKey: [`/api/projects/${projectId}/master-visions`],
     enabled: !!projectId,
+  });
+
+  // Debug logging
+  console.log("Master Visions Debug:", { 
+    masterVisions, 
+    isLoadingVisions, 
+    visionsError, 
+    projectId,
+    queryUrl: `/api/projects/${projectId}/master-visions`
   });
 
   // Delete Master Vision mutation
@@ -33,7 +42,7 @@ export default function Strategize() {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/projects", projectId, "master-visions"] });
+      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/master-visions`] });
       toast({
         title: "Success",
         description: "Master Vision deleted successfully",

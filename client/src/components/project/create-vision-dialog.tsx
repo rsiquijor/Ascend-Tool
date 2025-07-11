@@ -80,7 +80,7 @@ export function CreateVisionDialog({ projectId, trigger, editingVision, onClose,
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/projects", projectId, "master-visions"] });
+      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/master-visions`] });
       toast({
         title: "Success",
         description: isEditing ? "Master Vision updated successfully" : "Master Vision created successfully",
