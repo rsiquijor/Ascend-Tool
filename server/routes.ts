@@ -118,13 +118,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Master Vision routes
   app.post('/api/master-visions', isAuthenticated, async (req: any, res) => {
     try {
+      console.log("Creating master vision with request body:", req.body);
       const userId = req.user.claims.sub;
+      console.log("User ID:", userId);
       const visionData = insertMasterVisionSchema.parse({ ...req.body, createdBy: userId });
+      console.log("Parsed vision data:", visionData);
       const vision = await storage.createMasterVision(visionData);
+      console.log("Created vision:", vision);
       res.status(201).json(vision);
     } catch (error) {
       console.error("Error creating master vision:", error);
-      res.status(400).json({ message: "Failed to create master vision" });
+      console.error("Error details:", error.message);
+      res.status(400).json({ message: "Failed to create master vision", error: error.message });
     }
   });
 

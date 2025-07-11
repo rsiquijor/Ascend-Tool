@@ -93,6 +93,7 @@ export function CreateVisionDialog({ projectId, trigger, editingVision, onClose,
       closeDialog();
     },
     onError: (error) => {
+      console.error("Master Vision mutation error:", error);
       toast({
         title: "Error",
         description: error instanceof Error ? error.message : `Failed to ${isEditing ? 'update' : 'create'} Master Vision`,
