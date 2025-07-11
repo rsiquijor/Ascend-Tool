@@ -136,3 +136,10 @@ Changelog:
   - Edit dialog now properly saves changes to database
   - All CRUD operations for Vision Goals confirmed working
   - Database updates verified with successful save operations
+- July 11, 2025. Objective and Metrics creation functionality added:
+  - Added "Add Objective" button functionality with defaultType="objective"
+  - Added "Define Metrics" button functionality with defaultType="metric"
+  - Enhanced CreateVisionGoalDialog to support different types (goal/objective/metric)
+  - Dynamic dialog titles and button text based on type
+  - Fixed server-side date validation for ISO string dates
+  - Objectives and metrics can now be created alongside goals

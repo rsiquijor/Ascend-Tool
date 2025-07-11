@@ -197,7 +197,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/vision-goals', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const goalData = insertVisionGoalSchema.parse({ ...req.body, createdBy: userId });
+      const requestBody = { ...req.body, createdBy: userId };
+      
+      // Convert ISO string to Date object if present
+      if (requestBody.dueDate && typeof requestBody.dueDate === 'string') {
+        requestBody.dueDate = new Date(requestBody.dueDate);
+      }
+      
+      const goalData = insertVisionGoalSchema.parse(requestBody);
       const goal = await storage.createVisionGoal(goalData);
       res.status(201).json(goal);
     } catch (error) {
@@ -234,7 +241,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/vision-goals/:id', isAuthenticated, async (req: any, res) => {
     try {
       const goalId = parseInt(req.params.id);
-      const updates = insertVisionGoalSchema.partial().parse(req.body);
+      const requestBody = { ...req.body };
+      
+      // Convert ISO string to Date object if present
+      if (requestBody.dueDate && typeof requestBody.dueDate === 'string') {
+        requestBody.dueDate = new Date(requestBody.dueDate);
+      }
+      
+      const updates = insertVisionGoalSchema.partial().parse(requestBody);
       const updatedGoal = await storage.updateVisionGoal(goalId, updates);
       res.json(updatedGoal);
     } catch (error) {
