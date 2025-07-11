@@ -198,7 +198,7 @@ export function CreateVisionDialog({ projectId, trigger, editingVision, onClose,
                       min="1" 
                       max="10" 
                       placeholder="1-10 (1 = highest priority)"
-                      {...field}
+                      value={field.value || 1}
                       onChange={(e) => field.onChange(parseInt(e.target.value) || 1)}
                     />
                   </FormControl>
