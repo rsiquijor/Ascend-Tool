@@ -209,8 +209,8 @@ export function CreateVisionDialog({ projectId, trigger, editingVision, onClose,
               </Button>
               <Button type="submit" disabled={createVisionMutation.isPending}>
                 {createVisionMutation.isPending 
-                  ? (isEditing ? "Updating..." : "Creating...") 
-                  : (isEditing ? "Update Vision" : "Create Vision")
+                  ? "Saving..." 
+                  : "Save"
                 }
               </Button>
             </div>
