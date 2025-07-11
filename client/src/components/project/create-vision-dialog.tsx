@@ -16,6 +16,8 @@ import { useToast } from "@/hooks/use-toast";
 // Create form schema from the insert schema
 const formSchema = insertMasterVisionSchema.extend({
   projectId: z.number(),
+}).omit({ 
+  createdBy: true // This will be added server-side
 });
 
 interface CreateVisionDialogProps {
@@ -131,7 +133,9 @@ export function CreateVisionDialog({ projectId, trigger, editingVision, onClose,
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit, (errors) => {
+            console.log("Form validation errors:", errors);
+          })} className="space-y-6">
             <FormField
               control={form.control}
               name="title"
