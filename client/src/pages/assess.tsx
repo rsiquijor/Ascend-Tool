@@ -290,6 +290,35 @@ export default function Assess() {
           
           {assessmentResults ? (
             <div className="space-y-6">
+              {/* Weighted Average Score Box */}
+              {(() => {
+                const weightedAverage = (assessmentResults.people + assessmentResults.processes + assessmentResults.technology) / 3;
+                const isLowScore = weightedAverage <= 5;
+                return (
+                  <div className={`${isLowScore 
+                    ? 'bg-red-100 dark:bg-red-900/30 border-red-300 dark:border-red-700' 
+                    : 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700'
+                  } border rounded-lg p-4`}>
+                    <div className="flex items-center justify-center">
+                      <div className="text-center">
+                        <p className={`text-sm font-medium mb-1 ${isLowScore 
+                          ? 'text-red-800 dark:text-red-200' 
+                          : 'text-yellow-800 dark:text-yellow-200'
+                        }`}>
+                          Weighted Average Score
+                        </p>
+                        <p className={`text-2xl font-bold ${isLowScore 
+                          ? 'text-red-900 dark:text-red-100' 
+                          : 'text-yellow-900 dark:text-yellow-100'
+                        }`}>
+                          {weightedAverage.toFixed(2)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+              
               {/* DMI Score Header */}
               <Card className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20">
                 <CardContent className="pt-6">
