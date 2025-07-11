@@ -47,7 +47,7 @@ export default function Sidebar() {
   return (
     <aside className="w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 overflow-y-auto">
       <div className="p-6">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">ASCEND Framework</h2>
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Framework</h2>
         <nav className="space-y-2">
           {navigationItems.map((item) => {
             const Icon = item.icon;
@@ -88,7 +88,6 @@ export default function Sidebar() {
           })}
         </nav>
       </div>
-      
       <div className="p-6 border-t border-gray-200 dark:border-gray-700">
         <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Quick Actions</h3>
         <div className="space-y-2">
