@@ -179,7 +179,7 @@ export default function Strategize() {
                     Craft a compelling vision that aligns your digital transformation with business objectives
                   </p>
                   <Button size="sm" variant="outline" className="border-purple-300 text-purple-700 hover:bg-purple-50 dark:border-purple-600 dark:text-purple-300 dark:hover:bg-purple-900/30">
-                    Define Vision
+                    Define Master Vision
                   </Button>
                 </div>
                 
