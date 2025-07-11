@@ -285,7 +285,7 @@ export default function Assess() {
                   handleAssessmentComplete(testResults);
                 }}
               >
-                High Maturity
+                Compare Maturity
               </Button>
             </div>
           </div>
