@@ -311,6 +311,56 @@ export default function Assess() {
                 </div>
               </div>
               
+              {/* Domain Scores with Sliding Bars */}
+              <Card>
+                <CardContent className="pt-6">
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Domain Scores</h3>
+                  <div className="space-y-4">
+                    {/* People Score */}
+                    <div>
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">People</span>
+                        <span className="text-sm font-bold text-gray-900 dark:text-white">{assessmentResults.people}%</span>
+                      </div>
+                      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                        <div 
+                          className="bg-blue-500 h-3 rounded-full transition-all duration-300 ease-in-out"
+                          style={{ width: `${assessmentResults.people}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                    
+                    {/* Processes Score */}
+                    <div>
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Processes</span>
+                        <span className="text-sm font-bold text-gray-900 dark:text-white">{assessmentResults.processes}%</span>
+                      </div>
+                      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                        <div 
+                          className="bg-green-500 h-3 rounded-full transition-all duration-300 ease-in-out"
+                          style={{ width: `${assessmentResults.processes}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                    
+                    {/* Technology Score */}
+                    <div>
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Technology</span>
+                        <span className="text-sm font-bold text-gray-900 dark:text-white">{assessmentResults.technology}%</span>
+                      </div>
+                      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                        <div 
+                          className="bg-purple-500 h-3 rounded-full transition-all duration-300 ease-in-out"
+                          style={{ width: `${assessmentResults.technology}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
               {/* DMI Score Header */}
               <Card className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20">
                 <CardContent className="pt-6">
