@@ -9,7 +9,8 @@ import { apiRequest } from "@/lib/queryClient";
 import { Target, Plus, Calendar, DollarSign, Users, TrendingUp, Eye, Edit, Trash2 } from "lucide-react";
 import RoadmapBuilder from "@/components/roadmap/roadmap-builder";
 import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
-import type { MasterVision } from "@shared/schema";
+import { CreateVisionGoalDialog } from "@/components/project/create-vision-goal-dialog";
+import type { MasterVision, VisionGoal } from "@shared/schema";
 
 export default function Strategize() {
   const [activeSection, setActiveSection] = useState<"overview" | "roadmap" | "goals">("overview");
@@ -23,6 +24,12 @@ export default function Strategize() {
   const { data: masterVisions, isLoading: isLoadingVisions, error: visionsError } = useQuery<MasterVision[]>({
     queryKey: [`/api/projects/${projectId}/master-visions`],
     enabled: !!projectId,
+  });
+
+  // Get vision goals for each master vision
+  const { data: visionGoals, isLoading: isLoadingGoals } = useQuery<VisionGoal[]>({
+    queryKey: [`/api/master-visions/${masterVisions?.[0]?.id}/goals`],
+    enabled: !!masterVisions?.[0]?.id,
   });
 
   // Debug logging
@@ -313,9 +320,39 @@ export default function Strategize() {
                     <p className="text-xs text-gray-600 dark:text-gray-300 mb-2">
                       Core focus areas driving transformation
                     </p>
-                    <Button size="sm" variant="ghost" className="text-purple-600 hover:text-purple-700 dark:text-purple-400 p-0 h-auto">
-                      + Add Goal
-                    </Button>
+                    {masterVisions && masterVisions.length > 0 ? (
+                      <div className="space-y-2">
+                        {visionGoals && visionGoals.length > 0 ? (
+                          <div className="space-y-2 mb-2">
+                            {visionGoals.map((goal) => (
+                              <div key={goal.id} className="bg-purple-50 dark:bg-purple-900/20 p-2 rounded text-xs">
+                                <div className="font-medium text-purple-900 dark:text-purple-100">{goal.title}</div>
+                                <div className="text-purple-700 dark:text-purple-300">{goal.type}</div>
+                                <Badge variant="outline" className="text-xs mt-1">
+                                  Priority: {goal.priority}
+                                </Badge>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                            No goals defined yet
+                          </div>
+                        )}
+                        <CreateVisionGoalDialog 
+                          masterVisionId={masterVisions[0].id}
+                          trigger={
+                            <Button size="sm" variant="ghost" className="text-purple-600 hover:text-purple-700 dark:text-purple-400 p-0 h-auto">
+                              + Add Goal
+                            </Button>
+                          }
+                        />
+                      </div>
+                    ) : (
+                      <div className="text-xs text-gray-500 dark:text-gray-400">
+                        Create a Master Vision first to add goals
+                      </div>
+                    )}
                   </div>
                   
                   <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
