@@ -229,23 +229,6 @@ export default function Assess() {
             >
               Start Assessment
             </Button>
-
-            <Button 
-              size="lg" 
-              variant="outline"
-              onClick={() => {
-                // Test with high maturity scores - shows advanced recommendations
-                const testResults = {
-                  people: 85,    // High - fewer people recommendations
-                  processes: 78, // High - fewer process recommendations
-                  technology: 82, // High - fewer technology recommendations
-                  overall: 82    // High overall - innovation-focused recommendations
-                };
-                handleAssessmentComplete(testResults);
-              }}
-            >
-              Preview High Maturity
-            </Button>
           </div>
         </div>
       )}
@@ -287,6 +270,22 @@ export default function Assess() {
                 }}
               >
                 Preview Low Maturity
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline"
+                onClick={() => {
+                  // Test with high maturity scores - shows advanced recommendations
+                  const testResults = {
+                    people: 85,    // High - fewer people recommendations
+                    processes: 78, // High - fewer process recommendations
+                    technology: 82, // High - fewer technology recommendations
+                    overall: 82    // High overall - innovation-focused recommendations
+                  };
+                  handleAssessmentComplete(testResults);
+                }}
+              >
+                Preview High Maturity
               </Button>
             </div>
           </div>
