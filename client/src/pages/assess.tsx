@@ -279,20 +279,6 @@ export default function Assess() {
               <p className="text-gray-600 dark:text-gray-300">
                 Your Digital Maturity Index (DMI) analysis and recommendations
               </p>
-              
-              {/* Weighted Average Score Box */}
-              <div className="bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-300 dark:border-yellow-700 rounded-lg p-4 mt-4">
-                <div className="flex items-center justify-center">
-                  <div className="text-center">
-                    <p className="text-sm font-medium text-yellow-800 dark:text-yellow-200 mb-1">
-                      Weighted Average Score
-                    </p>
-                    <p className="text-2xl font-bold text-yellow-900 dark:text-yellow-100">
-                      {assessmentResults ? ((assessmentResults.people + assessmentResults.processes + assessmentResults.technology) / 3).toFixed(2) : '0.00'}
-                    </p>
-                  </div>
-                </div>
-              </div>
             </div>
             <Button 
               variant="outline" 
