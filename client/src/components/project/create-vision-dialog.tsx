@@ -1,370 +1,171 @@
 import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import { Plus } from "lucide-react";
+import { insertMasterVisionSchema } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { 
-  Plus, 
-  Target, 
-  Users, 
-  Zap, 
-  CheckCircle2, 
-  Navigation, 
-  Trophy,
-  Lightbulb,
-  Calendar,
-  DollarSign
-} from "lucide-react";
 
-const createVisionSchema = z.object({
-  name: z.string().min(1, "Vision name is required").max(100, "Name must be less than 100 characters"),
-  description: z.string().min(10, "Description must be at least 10 characters").max(500, "Description must be less than 500 characters"),
-  objective: z.string().min(10, "Business objective is required").max(300, "Objective must be less than 300 characters"),
-  targetTimeline: z.string().min(1, "Timeline is required"),
-  expectedROI: z.string().min(1, "Expected ROI is required"),
-  keyStakeholders: z.string().min(5, "Key stakeholders are required").max(200, "Stakeholders must be less than 200 characters"),
+// Create form schema from the insert schema
+const formSchema = insertMasterVisionSchema.extend({
+  projectId: z.number(),
 });
 
-type CreateVisionForm = z.infer<typeof createVisionSchema>;
-
 interface CreateVisionDialogProps {
-  children: React.ReactNode;
+  projectId: number;
+  trigger?: React.ReactNode;
 }
 
-const ascendPhases = [
-  {
-    name: "Assess",
-    icon: CheckCircle2,
-    color: "text-blue-600",
-    description: "Digital maturity evaluation",
-    outputs: ["Digital Maturity Index", "Gap Analysis", "Baseline Assessment"]
-  },
-  {
-    name: "Strategize",
-    icon: Target,
-    color: "text-green-600",
-    description: "Evolution roadmap creation",
-    outputs: ["Interactive Roadmap", "Strategic Priorities", "Investment Plan"]
-  },
-  {
-    name: "Cascade",
-    icon: Users,
-    color: "text-purple-600",
-    description: "Stakeholder communication",
-    outputs: ["Communication Plan", "Change Management", "Stakeholder Alignment"]
-  },
-  {
-    name: "Execute",
-    icon: Zap,
-    color: "text-orange-600",
-    description: "Project implementation",
-    outputs: ["Project Charter", "Solution Design", "Implementation Plan"]
-  },
-  {
-    name: "Navigate",
-    icon: Navigation,
-    color: "text-red-600",
-    description: "Constraint tracking",
-    outputs: ["Issue Tracker", "Risk Registry", "Constraint Resolution"]
-  },
-  {
-    name: "Deliver",
-    icon: Trophy,
-    color: "text-yellow-600",
-    description: "Value measurement",
-    outputs: ["Value Dashboard", "ROI Metrics", "Success Validation"]
-  }
-];
-
-export function CreateVisionDialog({ children }: CreateVisionDialogProps) {
-  const [isOpen, setIsOpen] = useState(false);
+export function CreateVisionDialog({ projectId, trigger }: CreateVisionDialogProps) {
+  const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const form = useForm<CreateVisionForm>({
-    resolver: zodResolver(createVisionSchema),
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
-      name: "",
+      projectId,
+      title: "",
+      visionStatement: "",
       description: "",
-      objective: "",
-      targetTimeline: "",
-      expectedROI: "",
-      keyStakeholders: "",
+      status: "draft",
+      priority: 1,
     },
   });
 
   const createVisionMutation = useMutation({
-    mutationFn: async (data: CreateVisionForm) => {
-      // Send only the essential fields that are required
-      const projectData = {
-        name: data.name,
-        description: data.description,
-        objective: data.objective,
-      };
-
-      console.log("Sending project data:", projectData);
-
-      const response = await apiRequest("POST", "/api/projects", projectData);
-      const newProject = await response.json();
-
-      return newProject;
-    },
-    onSuccess: (newProject) => {
-      console.log("Project created successfully:", newProject);
-      toast({
-        title: "Vision Created Successfully",
-        description: `"${newProject?.name || 'Your vision'}" has been created and is ready for the ASCEND journey.`,
+    mutationFn: async (data: z.infer<typeof formSchema>) => {
+      return apiRequest("/api/master-visions", {
+        method: "POST",
+        body: JSON.stringify(data),
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
-      setIsOpen(false);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/projects", projectId, "master-visions"] });
+      toast({
+        title: "Success",
+        description: "Master Vision created successfully",
+      });
+      setOpen(false);
       form.reset();
     },
     onError: (error) => {
-      console.error("Create vision error:", error);
       toast({
-        title: "Error Creating Vision",
-        description: error.message || "Failed to create vision. Please try again.",
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to create Master Vision",
         variant: "destructive",
       });
     },
   });
 
-  const onSubmit = (data: CreateVisionForm) => {
+  const onSubmit = (data: z.infer<typeof formSchema>) => {
     createVisionMutation.mutate(data);
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        {children}
+        {trigger || (
+          <Button>
+            <Plus className="w-4 h-4 mr-2" />
+            New Vision
+          </Button>
+        )}
       </DialogTrigger>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center text-2xl">
-            <Lightbulb className="h-6 w-6 mr-2 text-yellow-500" />
-            Create New Vision
-          </DialogTitle>
-          <DialogDescription>
-            Launch your digital transformation journey with a comprehensive vision that guides you through all 6 ASCEND phases.
-          </DialogDescription>
+          <DialogTitle>Create New Master Vision</DialogTitle>
         </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <FormField
+              control={form.control}
+              name="title"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Vision Title</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter a compelling vision title..." {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-        <div className="space-y-6">
-          {/* ASCEND Framework Overview */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">ASCEND Framework Overview</CardTitle>
-              <CardDescription>
-                Your vision will be structured around these 6 phases for systematic digital transformation
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {ascendPhases.map((phase, index) => {
-                  const Icon = phase.icon;
-                  return (
-                    <div key={phase.name} className="border rounded-lg p-3">
-                      <div className="flex items-center mb-2">
-                        <Icon className={`h-4 w-4 mr-2 ${phase.color}`} />
-                        <span className="font-medium text-sm">{index + 1}. {phase.name}</span>
-                      </div>
-                      <p className="text-xs text-gray-600 dark:text-gray-300 mb-2">{phase.description}</p>
-                      <div className="space-y-1">
-                        {phase.outputs.map((output) => (
-                          <Badge key={output} variant="secondary" className="text-xs mr-1 mb-1">
-                            {output}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
+            <FormField
+              control={form.control}
+              name="visionStatement"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Vision Statement</FormLabel>
+                  <FormControl>
+                    <Textarea 
+                      placeholder="Describe the aspirational future state this vision represents..."
+                      className="min-h-[100px]"
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <Separator />
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Description (Optional)</FormLabel>
+                  <FormControl>
+                    <Textarea 
+                      placeholder="Additional context, background, or supporting details..."
+                      className="min-h-[80px]"
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          {/* Vision Creation Form */}
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Vision Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., Customer Experience Digital Evolution" {...field} />
-                      </FormControl>
-                      <FormDescription>
-                        A compelling name that captures your transformation vision
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+            <FormField
+              control={form.control}
+              name="priority"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Priority</FormLabel>
+                  <FormControl>
+                    <Input 
+                      type="number" 
+                      min="1" 
+                      max="10" 
+                      placeholder="1-10 (1 = highest priority)"
+                      {...field}
+                      onChange={(e) => field.onChange(parseInt(e.target.value) || 1)}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-                <FormField
-                  control={form.control}
-                  name="targetTimeline"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center">
-                        <Calendar className="h-4 w-4 mr-1" />
-                        Target Timeline
-                      </FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., 12 months, Q2 2025" {...field} />
-                      </FormControl>
-                      <FormDescription>
-                        Expected duration for complete transformation
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <FormField
-                control={form.control}
-                name="description"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Vision Description</FormLabel>
-                    <FormControl>
-                      <Textarea 
-                        placeholder="Describe your digital transformation vision, including current challenges and desired future state..."
-                        className="min-h-[100px]"
-                        {...field} 
-                      />
-                    </FormControl>
-                    <FormDescription>
-                      Provide a comprehensive overview of your transformation goals
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="objective"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Business Objective</FormLabel>
-                    <FormControl>
-                      <Textarea 
-                        placeholder="e.g., Increase customer satisfaction by 30%, reduce operational costs by 25%, improve time-to-market by 40%..."
-                        className="min-h-[80px]"
-                        {...field} 
-                      />
-                    </FormControl>
-                    <FormDescription>
-                      Specific, measurable business outcomes you want to achieve
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <FormField
-                  control={form.control}
-                  name="expectedROI"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center">
-                        <DollarSign className="h-4 w-4 mr-1" />
-                        Expected ROI
-                      </FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., 200% ROI in 18 months, $2M cost savings" {...field} />
-                      </FormControl>
-                      <FormDescription>
-                        Anticipated return on investment
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="keyStakeholders"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center">
-                        <Users className="h-4 w-4 mr-1" />
-                        Key Stakeholders
-                      </FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., CEO, CTO, Operations Team, Customers" {...field} />
-                      </FormControl>
-                      <FormDescription>
-                        Primary stakeholders involved in transformation
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <div className="flex justify-end space-x-3 pt-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsOpen(false)}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={createVisionMutation.isPending}
-                  className="bg-primary text-white hover:bg-blue-700"
-                >
-                  {createVisionMutation.isPending ? (
-                    <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
-                      Creating Vision...
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="h-4 w-4 mr-2" />
-                      Create Vision
-                    </>
-                  )}
-                </Button>
-              </div>
-            </form>
-          </Form>
-        </div>
+            <div className="flex justify-end space-x-3">
+              <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={createVisionMutation.isPending}>
+                {createVisionMutation.isPending ? "Creating..." : "Create Vision"}
+              </Button>
+            </div>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );

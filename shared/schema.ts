@@ -66,6 +66,37 @@ export const projects = pgTable("projects", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Master Visions
+export const masterVisions = pgTable("master_visions", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  visionStatement: text("vision_statement").notNull(),
+  strategicContext: text("strategic_context"),
+  expectedOutcomes: text("expected_outcomes"),
+  timeHorizon: varchar("time_horizon", { length: 50 }),
+  status: varchar("status", { length: 50 }).default("draft"),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Vision Goals (linked to Master Visions)
+export const visionGoals = pgTable("vision_goals", {
+  id: serial("id").primaryKey(),
+  masterVisionId: integer("master_vision_id").references(() => masterVisions.id),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  category: varchar("category", { length: 100 }),
+  priority: varchar("priority", { length: 50 }).default("medium"),
+  targetDate: timestamp("target_date"),
+  status: varchar("status", { length: 50 }).default("planned"),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Digital Maturity Assessments
 export const assessments = pgTable("assessments", {
   id: serial("id").primaryKey(),
@@ -232,6 +263,8 @@ export const valueMetrics = pgTable("value_metrics", {
 export const usersRelations = relations(users, ({ many }) => ({
   ownedOrganizations: many(organizations),
   projects: many(projects),
+  masterVisions: many(masterVisions),
+  visionGoals: many(visionGoals),
   assessments: many(assessments),
   businessCases: many(businessCases),
   solutionOptions: many(solutionOptions),
@@ -251,6 +284,7 @@ export const organizationsRelations = relations(organizations, ({ one, many }) =
 export const projectsRelations = relations(projects, ({ one, many }) => ({
   organization: one(organizations, { fields: [projects.organizationId], references: [organizations.id] }),
   owner: one(users, { fields: [projects.ownerId], references: [users.id] }),
+  masterVisions: many(masterVisions),
   assessments: many(assessments),
   roadmapItems: many(roadmapItems),
   businessCases: many(businessCases),
@@ -260,6 +294,17 @@ export const projectsRelations = relations(projects, ({ one, many }) => ({
   issues: many(issues),
   processMaps: many(processMaps),
   valueMetrics: many(valueMetrics),
+}));
+
+export const masterVisionsRelations = relations(masterVisions, ({ one, many }) => ({
+  project: one(projects, { fields: [masterVisions.projectId], references: [projects.id] }),
+  creator: one(users, { fields: [masterVisions.createdBy], references: [users.id] }),
+  goals: many(visionGoals),
+}));
+
+export const visionGoalsRelations = relations(visionGoals, ({ one }) => ({
+  masterVision: one(masterVisions, { fields: [visionGoals.masterVisionId], references: [masterVisions.id] }),
+  creator: one(users, { fields: [visionGoals.createdBy], references: [users.id] }),
 }));
 
 export const assessmentsRelations = relations(assessments, ({ one }) => ({
@@ -319,6 +364,12 @@ export type InsertOrganization = typeof organizations.$inferInsert;
 export type Project = typeof projects.$inferSelect;
 export type InsertProject = typeof projects.$inferInsert;
 
+export type MasterVision = typeof masterVisions.$inferSelect;
+export type InsertMasterVision = typeof masterVisions.$inferInsert;
+
+export type VisionGoal = typeof visionGoals.$inferSelect;
+export type InsertVisionGoal = typeof visionGoals.$inferInsert;
+
 export type Assessment = typeof assessments.$inferSelect;
 export type InsertAssessment = typeof assessments.$inferInsert;
 
@@ -349,6 +400,8 @@ export type InsertValueMetric = typeof valueMetrics.$inferInsert;
 // Zod schemas
 export const insertOrganizationSchema = createInsertSchema(organizations).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertProjectSchema = createInsertSchema(projects).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertMasterVisionSchema = createInsertSchema(masterVisions).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertVisionGoalSchema = createInsertSchema(visionGoals).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertAssessmentSchema = createInsertSchema(assessments).omit({ id: true, completedAt: true });
 export const insertRoadmapItemSchema = createInsertSchema(roadmapItems).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertBusinessCaseSchema = createInsertSchema(businessCases).omit({ id: true, createdAt: true, updatedAt: true });

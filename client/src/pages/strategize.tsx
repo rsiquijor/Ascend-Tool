@@ -1,13 +1,24 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Target, Plus, Calendar, DollarSign, Users, TrendingUp, Eye } from "lucide-react";
+import { Target, Plus, Calendar, DollarSign, Users, TrendingUp, Eye, Edit, Trash2 } from "lucide-react";
 import RoadmapBuilder from "@/components/roadmap/roadmap-builder";
+import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
+import type { MasterVision } from "@shared/schema";
 
 export default function Strategize() {
   const [activeSection, setActiveSection] = useState<"overview" | "roadmap" | "goals">("overview");
+  
+  // For demo purposes, using project ID 2. In real app, this would come from route params
+  const projectId = 2;
+
+  const { data: masterVisions, isLoading: isLoadingVisions } = useQuery<MasterVision[]>({
+    queryKey: ["/api/projects", projectId, "master-visions"],
+    enabled: !!projectId,
+  });
 
   return (
     <div className="space-y-8">
@@ -174,13 +185,62 @@ export default function Strategize() {
             <CardContent>
               <div className="space-y-4">
                 <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
-                  <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Vision Statement</h4>
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="font-semibold text-gray-900 dark:text-white">Vision Statement</h4>
+                    <CreateVisionDialog 
+                      projectId={projectId}
+                      trigger={
+                        <Button size="sm" variant="outline" className="border-purple-300 text-purple-700 hover:bg-purple-50 dark:border-purple-600 dark:text-purple-300 dark:hover:bg-purple-900/30">
+                          <Plus className="w-3 h-3 mr-1" />
+                          New Vision
+                        </Button>
+                      }
+                    />
+                  </div>
                   <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
-                    Craft a compelling vision that aligns your digital transformation with business objectives
+                    Craft compelling visions that align your digital transformation with business objectives
                   </p>
-                  <Button size="sm" variant="outline" className="border-purple-300 text-purple-700 hover:bg-purple-50 dark:border-purple-600 dark:text-purple-300 dark:hover:bg-purple-900/30">
-                    Define Master Vision
-                  </Button>
+                  
+                  {isLoadingVisions ? (
+                    <div className="space-y-2">
+                      <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                      <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-3/4"></div>
+                    </div>
+                  ) : masterVisions && masterVisions.length > 0 ? (
+                    <div className="space-y-3">
+                      {masterVisions.map((vision) => (
+                        <div key={vision.id} className="bg-purple-50 dark:bg-purple-900/30 p-3 rounded-lg border border-purple-200 dark:border-purple-700">
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <h5 className="font-medium text-purple-900 dark:text-purple-100 mb-1">{vision.title}</h5>
+                              <p className="text-sm text-purple-700 dark:text-purple-300 mb-2">{vision.visionStatement}</p>
+                              <div className="flex items-center space-x-2">
+                                <Badge variant="secondary" className="text-xs">
+                                  {vision.status}
+                                </Badge>
+                                <span className="text-xs text-purple-600 dark:text-purple-400">
+                                  Priority: {vision.priority}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex items-center space-x-1 ml-2">
+                              <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-purple-600 hover:text-purple-700">
+                                <Edit className="w-3 h-3" />
+                              </Button>
+                              <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-red-600 hover:text-red-700">
+                                <Trash2 className="w-3 h-3" />
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-4 text-gray-500 dark:text-gray-400">
+                      <Eye className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                      <p className="text-sm">No visions created yet</p>
+                    </div>
+                  )}
                 </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

@@ -4,6 +4,8 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import {
   insertProjectSchema,
+  insertMasterVisionSchema,
+  insertVisionGoalSchema,
   insertAssessmentSchema,
   insertRoadmapItemSchema,
   insertBusinessCaseSchema,
@@ -110,6 +112,128 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating project:", error);
       res.status(400).json({ message: "Failed to update project" });
+    }
+  });
+
+  // Master Vision routes
+  app.post('/api/master-visions', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const visionData = insertMasterVisionSchema.parse({ ...req.body, createdBy: userId });
+      const vision = await storage.createMasterVision(visionData);
+      res.status(201).json(vision);
+    } catch (error) {
+      console.error("Error creating master vision:", error);
+      res.status(400).json({ message: "Failed to create master vision" });
+    }
+  });
+
+  app.get('/api/projects/:projectId/master-visions', isAuthenticated, async (req: any, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      const visions = await storage.getProjectMasterVisions(projectId);
+      res.json(visions);
+    } catch (error) {
+      console.error("Error fetching master visions:", error);
+      res.status(500).json({ message: "Failed to fetch master visions" });
+    }
+  });
+
+  app.get('/api/master-visions/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const visionId = parseInt(req.params.id);
+      const vision = await storage.getMasterVision(visionId);
+      if (!vision) {
+        return res.status(404).json({ message: "Master vision not found" });
+      }
+      res.json(vision);
+    } catch (error) {
+      console.error("Error fetching master vision:", error);
+      res.status(500).json({ message: "Failed to fetch master vision" });
+    }
+  });
+
+  app.put('/api/master-visions/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const visionId = parseInt(req.params.id);
+      const updates = insertMasterVisionSchema.partial().parse(req.body);
+      const updatedVision = await storage.updateMasterVision(visionId, updates);
+      res.json(updatedVision);
+    } catch (error) {
+      console.error("Error updating master vision:", error);
+      res.status(400).json({ message: "Failed to update master vision" });
+    }
+  });
+
+  app.delete('/api/master-visions/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const visionId = parseInt(req.params.id);
+      await storage.deleteMasterVision(visionId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting master vision:", error);
+      res.status(500).json({ message: "Failed to delete master vision" });
+    }
+  });
+
+  // Vision Goal routes
+  app.post('/api/vision-goals', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const goalData = insertVisionGoalSchema.parse({ ...req.body, createdBy: userId });
+      const goal = await storage.createVisionGoal(goalData);
+      res.status(201).json(goal);
+    } catch (error) {
+      console.error("Error creating vision goal:", error);
+      res.status(400).json({ message: "Failed to create vision goal" });
+    }
+  });
+
+  app.get('/api/master-visions/:masterVisionId/goals', isAuthenticated, async (req: any, res) => {
+    try {
+      const masterVisionId = parseInt(req.params.masterVisionId);
+      const goals = await storage.getMasterVisionGoals(masterVisionId);
+      res.json(goals);
+    } catch (error) {
+      console.error("Error fetching vision goals:", error);
+      res.status(500).json({ message: "Failed to fetch vision goals" });
+    }
+  });
+
+  app.get('/api/vision-goals/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const goalId = parseInt(req.params.id);
+      const goal = await storage.getVisionGoal(goalId);
+      if (!goal) {
+        return res.status(404).json({ message: "Vision goal not found" });
+      }
+      res.json(goal);
+    } catch (error) {
+      console.error("Error fetching vision goal:", error);
+      res.status(500).json({ message: "Failed to fetch vision goal" });
+    }
+  });
+
+  app.put('/api/vision-goals/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const goalId = parseInt(req.params.id);
+      const updates = insertVisionGoalSchema.partial().parse(req.body);
+      const updatedGoal = await storage.updateVisionGoal(goalId, updates);
+      res.json(updatedGoal);
+    } catch (error) {
+      console.error("Error updating vision goal:", error);
+      res.status(400).json({ message: "Failed to update vision goal" });
+    }
+  });
+
+  app.delete('/api/vision-goals/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const goalId = parseInt(req.params.id);
+      await storage.deleteVisionGoal(goalId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting vision goal:", error);
+      res.status(500).json({ message: "Failed to delete vision goal" });
     }
   });
 

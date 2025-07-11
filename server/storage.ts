@@ -2,6 +2,8 @@ import {
   users,
   organizations,
   projects,
+  masterVisions,
+  visionGoals,
   assessments,
   roadmapItems,
   businessCases,
@@ -17,6 +19,10 @@ import {
   type InsertOrganization,
   type Project,
   type InsertProject,
+  type MasterVision,
+  type InsertMasterVision,
+  type VisionGoal,
+  type InsertVisionGoal,
   type Assessment,
   type InsertAssessment,
   type RoadmapItem,
@@ -56,6 +62,20 @@ export interface IStorage {
   getUserProjects(userId: string): Promise<Project[]>;
   getOrganizationProjects(organizationId: number): Promise<Project[]>;
   updateProject(id: number, updates: Partial<InsertProject>): Promise<Project>;
+  
+  // Master Vision operations
+  createMasterVision(masterVision: InsertMasterVision): Promise<MasterVision>;
+  getMasterVision(id: number): Promise<MasterVision | undefined>;
+  getProjectMasterVisions(projectId: number): Promise<MasterVision[]>;
+  updateMasterVision(id: number, updates: Partial<InsertMasterVision>): Promise<MasterVision>;
+  deleteMasterVision(id: number): Promise<void>;
+  
+  // Vision Goal operations
+  createVisionGoal(visionGoal: InsertVisionGoal): Promise<VisionGoal>;
+  getVisionGoal(id: number): Promise<VisionGoal | undefined>;
+  getMasterVisionGoals(masterVisionId: number): Promise<VisionGoal[]>;
+  updateVisionGoal(id: number, updates: Partial<InsertVisionGoal>): Promise<VisionGoal>;
+  deleteVisionGoal(id: number): Promise<void>;
   
   // Assessment operations
   createAssessment(assessment: InsertAssessment): Promise<Assessment>;
@@ -179,6 +199,54 @@ export class DatabaseStorage implements IStorage {
   async updateProject(id: number, updates: Partial<InsertProject>): Promise<Project> {
     const [project] = await db.update(projects).set({ ...updates, updatedAt: new Date() }).where(eq(projects.id, id)).returning();
     return project;
+  }
+
+  // Master Vision operations
+  async createMasterVision(masterVision: InsertMasterVision): Promise<MasterVision> {
+    const [vision] = await db.insert(masterVisions).values(masterVision).returning();
+    return vision;
+  }
+
+  async getMasterVision(id: number): Promise<MasterVision | undefined> {
+    const [vision] = await db.select().from(masterVisions).where(eq(masterVisions.id, id));
+    return vision;
+  }
+
+  async getProjectMasterVisions(projectId: number): Promise<MasterVision[]> {
+    return await db.select().from(masterVisions).where(eq(masterVisions.projectId, projectId)).orderBy(desc(masterVisions.createdAt));
+  }
+
+  async updateMasterVision(id: number, updates: Partial<InsertMasterVision>): Promise<MasterVision> {
+    const [vision] = await db.update(masterVisions).set({ ...updates, updatedAt: new Date() }).where(eq(masterVisions.id, id)).returning();
+    return vision;
+  }
+
+  async deleteMasterVision(id: number): Promise<void> {
+    await db.delete(masterVisions).where(eq(masterVisions.id, id));
+  }
+
+  // Vision Goal operations
+  async createVisionGoal(visionGoal: InsertVisionGoal): Promise<VisionGoal> {
+    const [goal] = await db.insert(visionGoals).values(visionGoal).returning();
+    return goal;
+  }
+
+  async getVisionGoal(id: number): Promise<VisionGoal | undefined> {
+    const [goal] = await db.select().from(visionGoals).where(eq(visionGoals.id, id));
+    return goal;
+  }
+
+  async getMasterVisionGoals(masterVisionId: number): Promise<VisionGoal[]> {
+    return await db.select().from(visionGoals).where(eq(visionGoals.masterVisionId, masterVisionId)).orderBy(asc(visionGoals.priority));
+  }
+
+  async updateVisionGoal(id: number, updates: Partial<InsertVisionGoal>): Promise<VisionGoal> {
+    const [goal] = await db.update(visionGoals).set({ ...updates, updatedAt: new Date() }).where(eq(visionGoals.id, id)).returning();
+    return goal;
+  }
+
+  async deleteVisionGoal(id: number): Promise<void> {
+    await db.delete(visionGoals).where(eq(visionGoals.id, id));
   }
 
   // Assessment operations
