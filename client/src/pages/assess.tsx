@@ -269,7 +269,7 @@ export default function Assess() {
                   handleAssessmentComplete(testResults);
                 }}
               >
-                Preview Low Maturity
+                Low Maturity
               </Button>
               <Button 
                 size="sm" 
