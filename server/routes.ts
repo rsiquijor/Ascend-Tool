@@ -165,6 +165,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch('/api/master-visions/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const visionId = parseInt(req.params.id);
+      const updates = insertMasterVisionSchema.partial().parse(req.body);
+      const updatedVision = await storage.updateMasterVision(visionId, updates);
+      res.json(updatedVision);
+    } catch (error) {
+      console.error("Error updating master vision:", error);
+      res.status(400).json({ message: "Failed to update master vision" });
+    }
+  });
+
   app.delete('/api/master-visions/:id', isAuthenticated, async (req: any, res) => {
     try {
       const visionId = parseInt(req.params.id);

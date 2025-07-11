@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import { Target, Plus, Calendar, DollarSign, Users, TrendingUp, Eye, Edit, Trash2 } from "lucide-react";
 import RoadmapBuilder from "@/components/roadmap/roadmap-builder";
 import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
@@ -11,6 +13,9 @@ import type { MasterVision } from "@shared/schema";
 
 export default function Strategize() {
   const [activeSection, setActiveSection] = useState<"overview" | "roadmap" | "goals">("overview");
+  const [editingVision, setEditingVision] = useState<MasterVision | null>(null);
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
   
   // For demo purposes, using project ID 2. In real app, this would come from route params
   const projectId = 2;
@@ -19,6 +24,35 @@ export default function Strategize() {
     queryKey: ["/api/projects", projectId, "master-visions"],
     enabled: !!projectId,
   });
+
+  // Delete Master Vision mutation
+  const deleteMasterVisionMutation = useMutation({
+    mutationFn: async (visionId: number) => {
+      await apiRequest(`/api/master-visions/${visionId}`, {
+        method: "DELETE",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/projects", projectId, "master-visions"] });
+      toast({
+        title: "Success",
+        description: "Master Vision deleted successfully",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to delete Master Vision",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDeleteVision = (vision: MasterVision) => {
+    if (confirm(`Are you sure you want to delete "${vision.title}"? This action cannot be undone.`)) {
+      deleteMasterVisionMutation.mutate(vision.id);
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -196,6 +230,16 @@ export default function Strategize() {
                         </Button>
                       }
                     />
+                    
+                    {/* Edit Vision Dialog */}
+                    {editingVision && (
+                      <CreateVisionDialog 
+                        projectId={projectId} 
+                        editingVision={editingVision}
+                        onClose={() => setEditingVision(null)}
+                        isOpen={true}
+                      />
+                    )}
                   </div>
                   <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
                     Craft compelling visions that align your digital transformation with business objectives
@@ -224,10 +268,21 @@ export default function Strategize() {
                               </div>
                             </div>
                             <div className="flex items-center space-x-1 ml-2">
-                              <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-purple-600 hover:text-purple-700">
+                              <Button 
+                                size="sm" 
+                                variant="ghost" 
+                                className="h-6 w-6 p-0 text-purple-600 hover:text-purple-700"
+                                onClick={() => setEditingVision(vision)}
+                              >
                                 <Edit className="w-3 h-3" />
                               </Button>
-                              <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-red-600 hover:text-red-700">
+                              <Button 
+                                size="sm" 
+                                variant="ghost" 
+                                className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
+                                onClick={() => handleDeleteVision(vision)}
+                                disabled={deleteMasterVisionMutation.isPending}
+                              >
                                 <Trash2 className="w-3 h-3" />
                               </Button>
                             </div>

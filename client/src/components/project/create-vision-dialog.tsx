@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,7 +9,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus } from "lucide-react";
-import { insertMasterVisionSchema } from "@shared/schema";
+import { insertMasterVisionSchema, type MasterVision } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -21,45 +21,81 @@ const formSchema = insertMasterVisionSchema.extend({
 interface CreateVisionDialogProps {
   projectId: number;
   trigger?: React.ReactNode;
+  editingVision?: MasterVision;
+  onClose?: () => void;
+  isOpen?: boolean;
 }
 
-export function CreateVisionDialog({ projectId, trigger }: CreateVisionDialogProps) {
-  const [open, setOpen] = useState(false);
+export function CreateVisionDialog({ projectId, trigger, editingVision, onClose, isOpen }: CreateVisionDialogProps) {
+  const [open, setOpen] = useState(isOpen || false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const isEditing = !!editingVision;
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       projectId,
-      title: "",
-      visionStatement: "",
-      description: "",
-      status: "draft",
-      priority: 1,
+      title: editingVision?.title || "",
+      visionStatement: editingVision?.visionStatement || "",
+      description: editingVision?.description || "",
+      status: editingVision?.status || "draft",
+      priority: editingVision?.priority || 1,
     },
   });
 
+  // Update open state when isOpen prop changes
+  useEffect(() => {
+    if (isOpen !== undefined) {
+      setOpen(isOpen);
+    }
+  }, [isOpen]);
+
+  // Reset form when editing vision changes
+  useEffect(() => {
+    if (editingVision) {
+      form.reset({
+        projectId,
+        title: editingVision.title,
+        visionStatement: editingVision.visionStatement,
+        description: editingVision.description || "",
+        status: editingVision.status,
+        priority: editingVision.priority,
+      });
+    }
+  }, [editingVision, form, projectId]);
+
   const createVisionMutation = useMutation({
     mutationFn: async (data: z.infer<typeof formSchema>) => {
-      return apiRequest("/api/master-visions", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
+      if (isEditing && editingVision) {
+        return apiRequest(`/api/master-visions/${editingVision.id}`, {
+          method: "PATCH",
+          body: JSON.stringify(data),
+        });
+      } else {
+        return apiRequest("/api/master-visions", {
+          method: "POST",
+          body: JSON.stringify(data),
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/projects", projectId, "master-visions"] });
       toast({
         title: "Success",
-        description: "Master Vision created successfully",
+        description: isEditing ? "Master Vision updated successfully" : "Master Vision created successfully",
       });
-      setOpen(false);
-      form.reset();
+      const closeDialog = () => {
+        setOpen(false);
+        if (onClose) onClose();
+        form.reset();
+      };
+      closeDialog();
     },
     onError: (error) => {
       toast({
         title: "Error",
-        description: error instanceof Error ? error.message : "Failed to create Master Vision",
+        description: error instanceof Error ? error.message : `Failed to ${isEditing ? 'update' : 'create'} Master Vision`,
         variant: "destructive",
       });
     },
@@ -81,9 +117,12 @@ export function CreateVisionDialog({ projectId, trigger }: CreateVisionDialogPro
       </DialogTrigger>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Create New Master Vision</DialogTitle>
+          <DialogTitle>{isEditing ? 'Edit Master Vision' : 'Create New Master Vision'}</DialogTitle>
           <DialogDescription>
-            Define a compelling vision statement that will guide your digital transformation journey.
+            {isEditing 
+              ? 'Update your vision statement to better align with your transformation goals.'
+              : 'Define a compelling vision statement that will guide your digital transformation journey.'
+            }
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -160,11 +199,17 @@ export function CreateVisionDialog({ projectId, trigger }: CreateVisionDialogPro
             />
 
             <div className="flex justify-end space-x-3">
-              <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              <Button type="button" variant="outline" onClick={() => {
+                setOpen(false);
+                if (onClose) onClose();
+              }}>
                 Cancel
               </Button>
               <Button type="submit" disabled={createVisionMutation.isPending}>
-                {createVisionMutation.isPending ? "Creating..." : "Create Vision"}
+                {createVisionMutation.isPending 
+                  ? (isEditing ? "Updating..." : "Creating...") 
+                  : (isEditing ? "Update Vision" : "Create Vision")
+                }
               </Button>
             </div>
           </form>

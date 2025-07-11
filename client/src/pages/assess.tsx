@@ -253,7 +253,7 @@ export default function Assess() {
                 variant="outline" 
                 onClick={() => setActiveSection("assessment")}
               >
-                Analyze Results
+                Compare Maturity
               </Button>
               <Button 
                 size="sm" 
