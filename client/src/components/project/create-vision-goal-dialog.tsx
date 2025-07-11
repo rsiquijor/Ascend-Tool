@@ -151,9 +151,17 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
               name="title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Goal Title</FormLabel>
+                  <FormLabel>
+                    {editingGoal 
+                      ? `${editingGoal.type === 'goal' ? 'Goal' : editingGoal.type === 'objective' ? 'Objective' : 'Metric'} Title`
+                      : `${defaultType === 'goal' ? 'Goal' : defaultType === 'objective' ? 'Objective' : 'Metric'} Title`
+                    }
+                  </FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter goal title" {...field} />
+                    <Input 
+                      placeholder={`Enter ${editingGoal?.type || defaultType} title`} 
+                      {...field} 
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
