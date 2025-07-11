@@ -15,6 +15,7 @@ import type { MasterVision, VisionGoal } from "@shared/schema";
 export default function Strategize() {
   const [activeSection, setActiveSection] = useState<"overview" | "roadmap" | "goals">("overview");
   const [editingVision, setEditingVision] = useState<MasterVision | null>(null);
+  const [editingGoal, setEditingGoal] = useState<VisionGoal | null>(null);
   const queryClient = useQueryClient();
   const { toast } = useToast();
   
@@ -326,11 +327,23 @@ export default function Strategize() {
                           <div className="space-y-2 mb-2">
                             {visionGoals.map((goal) => (
                               <div key={goal.id} className="bg-purple-50 dark:bg-purple-900/20 p-2 rounded text-xs">
-                                <div className="font-medium text-purple-900 dark:text-purple-100">{goal.title}</div>
-                                <div className="text-purple-700 dark:text-purple-300">{goal.type}</div>
-                                <Badge variant="outline" className="text-xs mt-1">
-                                  Priority: {goal.priority}
-                                </Badge>
+                                <div className="flex items-start justify-between">
+                                  <div className="flex-1">
+                                    <div className="font-medium text-purple-900 dark:text-purple-100">{goal.title}</div>
+                                    <div className="text-purple-700 dark:text-purple-300">{goal.type}</div>
+                                    <Badge variant="outline" className="text-xs mt-1">
+                                      Priority: {goal.priority}
+                                    </Badge>
+                                  </div>
+                                  <Button 
+                                    size="sm" 
+                                    variant="ghost" 
+                                    className="h-5 w-5 p-0 text-purple-600 hover:text-purple-700"
+                                    onClick={() => setEditingGoal(goal)}
+                                  >
+                                    <Edit className="w-3 h-3" />
+                                  </Button>
+                                </div>
                               </div>
                             ))}
                           </div>
@@ -354,6 +367,15 @@ export default function Strategize() {
                       </div>
                     )}
                   </div>
+                  
+                  {/* Edit Vision Goal Dialog */}
+                  {editingGoal && (
+                    <CreateVisionGoalDialog 
+                      masterVisionId={editingGoal.masterVisionId}
+                      editingGoal={editingGoal}
+                      onClose={() => setEditingGoal(null)}
+                    />
+                  )}
                   
                   <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
                     <h5 className="font-medium text-gray-900 dark:text-white mb-2">Objectives</h5>

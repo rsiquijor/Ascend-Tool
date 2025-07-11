@@ -50,16 +50,26 @@ type VisionGoalFormData = z.infer<typeof visionGoalFormSchema>;
 interface CreateVisionGoalDialogProps {
   masterVisionId: number;
   trigger?: React.ReactNode;
+  editingGoal?: VisionGoal;
+  onClose?: () => void;
 }
 
-export function CreateVisionGoalDialog({ masterVisionId, trigger }: CreateVisionGoalDialogProps) {
-  const [open, setOpen] = useState(false);
+export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, onClose }: CreateVisionGoalDialogProps) {
+  const [open, setOpen] = useState(!!editingGoal);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const form = useForm<VisionGoalFormData>({
     resolver: zodResolver(visionGoalFormSchema),
-    defaultValues: {
+    defaultValues: editingGoal ? {
+      masterVisionId: editingGoal.masterVisionId,
+      title: editingGoal.title,
+      description: editingGoal.description || "",
+      type: editingGoal.type,
+      priority: editingGoal.priority,
+      status: editingGoal.status,
+      dueDate: editingGoal.dueDate ? new Date(editingGoal.dueDate) : undefined,
+    } : {
       masterVisionId,
       title: "",
       description: "",
@@ -75,29 +85,37 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger }: CreateVision
         ...data,
         dueDate: data.dueDate ? data.dueDate.toISOString() : null,
       };
-      return await apiRequest(`/api/vision-goals`, {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
+      if (editingGoal) {
+        return await apiRequest(`/api/vision-goals/${editingGoal.id}`, {
+          method: "PATCH",
+          body: JSON.stringify(payload),
+        });
+      } else {
+        return await apiRequest(`/api/vision-goals`, {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+      }
     },
     onSuccess: () => {
       toast({
         title: "Success",
-        description: "Vision goal created successfully",
+        description: editingGoal ? "Vision goal updated successfully" : "Vision goal created successfully",
       });
       queryClient.invalidateQueries({ 
         queryKey: ['/api/master-visions', masterVisionId, 'goals'] 
       });
       setOpen(false);
+      if (onClose) onClose();
       form.reset();
     },
     onError: (error) => {
       toast({
         title: "Error",
-        description: "Failed to create vision goal",
+        description: editingGoal ? "Failed to update vision goal" : "Failed to create vision goal",
         variant: "destructive",
       });
-      console.error("Error creating vision goal:", error);
+      console.error("Error with vision goal:", error);
     },
   });
 
@@ -117,7 +135,7 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger }: CreateVision
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Add Vision Goal</DialogTitle>
+          <DialogTitle>{editingGoal ? "Edit Vision Goal" : "Add Vision Goal"}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -269,7 +287,10 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger }: CreateVision
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  setOpen(false);
+                  if (onClose) onClose();
+                }}
               >
                 Cancel
               </Button>
