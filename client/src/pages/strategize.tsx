@@ -185,12 +185,12 @@ export default function Strategize() {
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
-                    <h5 className="font-medium text-gray-900 dark:text-white mb-2">Strategic Pillars</h5>
+                    <h5 className="font-medium text-gray-900 dark:text-white mb-2">Goals</h5>
                     <p className="text-xs text-gray-600 dark:text-gray-300 mb-2">
                       Core focus areas driving transformation
                     </p>
                     <Button size="sm" variant="ghost" className="text-purple-600 hover:text-purple-700 dark:text-purple-400 p-0 h-auto">
-                      + Add Pillar
+                      + Add Goal
                     </Button>
                   </div>
                   
