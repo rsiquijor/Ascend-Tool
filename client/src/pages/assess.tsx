@@ -284,7 +284,7 @@ export default function Assess() {
               variant="outline" 
               onClick={() => setActiveSection("assessment")}
             >
-              Retake Assessment
+              Analyze Results
             </Button>
           </div>
           
