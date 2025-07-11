@@ -105,6 +105,8 @@ export function CreateVisionDialog({ projectId, trigger, editingVision, onClose,
   const onSubmit = (data: z.infer<typeof formSchema>) => {
     console.log("Form submitted with data:", data);
     console.log("Form errors:", form.formState.errors);
+    console.log("Form valid:", form.formState.isValid);
+    console.log("Mutation pending:", createVisionMutation.isPending);
     createVisionMutation.mutate(data);
   };
 
@@ -208,7 +210,11 @@ export function CreateVisionDialog({ projectId, trigger, editingVision, onClose,
               }}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={createVisionMutation.isPending}>
+              <Button 
+                type="submit" 
+                disabled={createVisionMutation.isPending}
+                onClick={() => console.log("Save button clicked")}
+              >
                 {createVisionMutation.isPending 
                   ? "Saving..." 
                   : "Save"
