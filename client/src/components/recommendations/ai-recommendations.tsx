@@ -4,8 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, getQueryFn } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
+import { isUnauthorizedError } from "@/lib/authUtils";
 import { 
   Brain, 
   TrendingUp, 
@@ -54,8 +55,12 @@ export function AIRecommendations({ scores }: AIRecommendationsProps) {
   // Fetch user's projects to get a project ID for roadmap creation
   const { data: projects } = useQuery({
     queryKey: ["/api/projects"],
+    queryFn: getQueryFn({ on401: "returnNull" }),
     enabled: isAuthenticated,
     retry: false,
+    meta: {
+      errorMessage: "Failed to fetch projects"
+    }
   });
   
   // Create roadmap mutation
@@ -77,6 +82,18 @@ export function AIRecommendations({ scores }: AIRecommendationsProps) {
       });
     },
     onError: (error) => {
+      console.error("Roadmap creation error:", error);
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
       toast({
         title: "Error Creating Roadmap",
         description: "Failed to create implementation roadmap. Please try again.",
@@ -624,11 +641,15 @@ export function AIRecommendations({ scores }: AIRecommendationsProps) {
               className="bg-primary text-white hover:bg-blue-700"
               onClick={() => {
                 const roadmapItems = generateRoadmapTemplate(scores);
-                createRoadmapMutation.mutate(roadmapItems);
+                if (roadmapItems.length > 0) {
+                  createRoadmapMutation.mutate(roadmapItems);
+                }
               }}
-              disabled={createRoadmapMutation.isPending}
+              disabled={createRoadmapMutation.isPending || !projects || projects.length === 0}
             >
-              {createRoadmapMutation.isPending ? "Creating Roadmap..." : "Create Implementation Roadmap"}
+              {createRoadmapMutation.isPending ? "Creating Roadmap..." : 
+               (!projects || projects.length === 0) ? "No Project Available" : 
+               "Create Implementation Roadmap"}
             </Button>
           </div>
         </CardContent>
