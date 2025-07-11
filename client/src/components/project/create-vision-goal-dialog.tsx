@@ -53,9 +53,10 @@ interface CreateVisionGoalDialogProps {
   trigger?: React.ReactNode;
   editingGoal?: VisionGoal;
   onClose?: () => void;
+  defaultType?: "goal" | "objective" | "metric";
 }
 
-export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, onClose }: CreateVisionGoalDialogProps) {
+export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, onClose, defaultType = "goal" }: CreateVisionGoalDialogProps) {
   const [open, setOpen] = useState(!!editingGoal);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -74,7 +75,7 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
       masterVisionId,
       title: "",
       description: "",
-      type: "goal",
+      type: defaultType,
       priority: 1,
       status: "draft",
     },
@@ -136,7 +137,12 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>{editingGoal ? "Edit Vision Goal" : "Add Vision Goal"}</DialogTitle>
+          <DialogTitle>
+            {editingGoal 
+              ? `Edit ${editingGoal.type === 'goal' ? 'Goal' : editingGoal.type === 'objective' ? 'Objective' : 'Metric'}`
+              : `Add ${defaultType === 'goal' ? 'Goal' : defaultType === 'objective' ? 'Objective' : 'Metric'}`
+            }
+          </DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -299,7 +305,10 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
                 type="submit"
                 disabled={createVisionGoalMutation.isPending}
               >
-                {createVisionGoalMutation.isPending ? "Saving..." : "Save Goal"}
+                {createVisionGoalMutation.isPending 
+                  ? "Saving..." 
+                  : `Save ${editingGoal?.type === 'goal' ? 'Goal' : editingGoal?.type === 'objective' ? 'Objective' : editingGoal?.type === 'metric' ? 'Metric' : defaultType === 'goal' ? 'Goal' : defaultType === 'objective' ? 'Objective' : 'Metric'}`
+                }
               </Button>
             </div>
           </form>

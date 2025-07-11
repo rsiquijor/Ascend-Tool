@@ -382,9 +382,21 @@ export default function Strategize() {
                     <p className="text-xs text-gray-600 dark:text-gray-300 mb-2">
                       Specific measurable outcomes
                     </p>
-                    <Button size="sm" variant="ghost" className="text-purple-600 hover:text-purple-700 dark:text-purple-400 p-0 h-auto">
-                      + Add Objective
-                    </Button>
+                    {masterVisions && masterVisions.length > 0 ? (
+                      <CreateVisionGoalDialog 
+                        masterVisionId={masterVisions[0].id} 
+                        defaultType="objective"
+                        trigger={
+                          <Button size="sm" variant="ghost" className="text-purple-600 hover:text-purple-700 dark:text-purple-400 p-0 h-auto">
+                            + Add Objective
+                          </Button>
+                        }
+                      />
+                    ) : (
+                      <p className="text-xs text-gray-500 dark:text-gray-400 italic">
+                        Create a Master Vision first
+                      </p>
+                    )}
                   </div>
                   
                   <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
@@ -392,9 +404,21 @@ export default function Strategize() {
                     <p className="text-xs text-gray-600 dark:text-gray-300 mb-2">
                       Key indicators of transformation success
                     </p>
-                    <Button size="sm" variant="ghost" className="text-purple-600 hover:text-purple-700 dark:text-purple-400 p-0 h-auto">
-                      + Define Metrics
-                    </Button>
+                    {masterVisions && masterVisions.length > 0 ? (
+                      <CreateVisionGoalDialog 
+                        masterVisionId={masterVisions[0].id} 
+                        defaultType="metric"
+                        trigger={
+                          <Button size="sm" variant="ghost" className="text-purple-600 hover:text-purple-700 dark:text-purple-400 p-0 h-auto">
+                            + Define Metrics
+                          </Button>
+                        }
+                      />
+                    ) : (
+                      <p className="text-xs text-gray-500 dark:text-gray-400 italic">
+                        Create a Master Vision first
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
