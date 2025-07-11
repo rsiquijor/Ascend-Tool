@@ -2,6 +2,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useAuth } from "@/hooks/useAuth";
 import { 
   Brain, 
   TrendingUp, 
@@ -43,6 +47,147 @@ interface AIRecommendationsProps {
 }
 
 export function AIRecommendations({ scores }: AIRecommendationsProps) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const { isAuthenticated } = useAuth();
+  
+  // Fetch user's projects to get a project ID for roadmap creation
+  const { data: projects } = useQuery({
+    queryKey: ["/api/projects"],
+    enabled: isAuthenticated,
+    retry: false,
+  });
+  
+  // Create roadmap mutation
+  const createRoadmapMutation = useMutation({
+    mutationFn: async (roadmapItems: any[]) => {
+      const promises = roadmapItems.map(item => 
+        apiRequest("/api/roadmap-items", {
+          method: "POST",
+          body: JSON.stringify(item),
+        })
+      );
+      return Promise.all(promises);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/roadmap-items"] });
+      toast({
+        title: "Implementation Roadmap Created",
+        description: "Your strategic roadmap has been generated based on assessment results.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error Creating Roadmap",
+        description: "Failed to create implementation roadmap. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Generate roadmap template based on assessment scores
+  const generateRoadmapTemplate = (scores: AssessmentScores) => {
+    const roadmapItems = [];
+    const currentDate = new Date();
+    
+    // Get the first available project ID, or use null if no projects exist
+    const projectId = projects && projects.length > 0 ? projects[0].id : null;
+    
+    if (!projectId) {
+      toast({
+        title: "No Project Found",
+        description: "Please create a project first before generating a roadmap.",
+        variant: "destructive",
+      });
+      return [];
+    }
+    
+    // Phase 1: Foundation (0-3 months) - Based on lowest scoring areas
+    if (scores.people <= scores.processes && scores.people <= scores.technology) {
+      roadmapItems.push({
+        projectId,
+        title: "Digital Skills Assessment & Training Program",
+        description: "Comprehensive evaluation and upskilling of workforce digital capabilities",
+        category: "people",
+        priority: "high",
+        startDate: new Date(currentDate.getTime() + 7 * 24 * 60 * 60 * 1000), // 1 week from now
+        endDate: new Date(currentDate.getTime() + 90 * 24 * 60 * 60 * 1000), // 3 months
+        status: "planned",
+        estimatedCost: 50000,
+      });
+    }
+    
+    if (scores.processes <= scores.people && scores.processes <= scores.technology) {
+      roadmapItems.push({
+        projectId,
+        title: "Process Digitization & Automation",
+        description: "Identify and digitize key business processes for efficiency gains",
+        category: "processes",
+        priority: "high",
+        startDate: new Date(currentDate.getTime() + 14 * 24 * 60 * 60 * 1000), // 2 weeks
+        endDate: new Date(currentDate.getTime() + 120 * 24 * 60 * 60 * 1000), // 4 months
+        status: "planned",
+        estimatedCost: 75000,
+      });
+    }
+    
+    if (scores.technology <= scores.people && scores.technology <= scores.processes) {
+      roadmapItems.push({
+        projectId,
+        title: "Technology Infrastructure Modernization",
+        description: "Upgrade core technology stack and implement cloud solutions",
+        category: "technology",
+        priority: "high",
+        startDate: new Date(currentDate.getTime() + 21 * 24 * 60 * 60 * 1000), // 3 weeks
+        endDate: new Date(currentDate.getTime() + 150 * 24 * 60 * 60 * 1000), // 5 months
+        status: "planned",
+        estimatedCost: 100000,
+      });
+    }
+    
+    // Phase 2: Integration (3-6 months)
+    roadmapItems.push({
+      projectId,
+      title: "Digital Integration & Data Analytics Platform",
+      description: "Implement unified data platform and business intelligence tools",
+      category: "technology",
+      priority: "medium",
+      startDate: new Date(currentDate.getTime() + 90 * 24 * 60 * 60 * 1000), // 3 months
+      endDate: new Date(currentDate.getTime() + 180 * 24 * 60 * 60 * 1000), // 6 months
+      status: "planned",
+      estimatedCost: 80000,
+    });
+    
+    // Phase 3: Optimization (6-12 months)
+    roadmapItems.push({
+      projectId,
+      title: "AI & Machine Learning Implementation",
+      description: "Deploy AI solutions for predictive analytics and automation",
+      category: "strategic",
+      priority: scores.overall > 70 ? "high" : "medium",
+      startDate: new Date(currentDate.getTime() + 180 * 24 * 60 * 60 * 1000), // 6 months
+      endDate: new Date(currentDate.getTime() + 365 * 24 * 60 * 60 * 1000), // 12 months
+      status: "planned",
+      estimatedCost: 120000,
+    });
+    
+    // Phase 4: Innovation (12+ months)
+    if (scores.overall > 60) {
+      roadmapItems.push({
+        projectId,
+        title: "Digital Innovation Lab & Future Technologies",
+        description: "Establish innovation lab for emerging technology experimentation",
+        category: "strategic",
+        priority: "medium",
+        startDate: new Date(currentDate.getTime() + 365 * 24 * 60 * 60 * 1000), // 12 months
+        endDate: new Date(currentDate.getTime() + 540 * 24 * 60 * 60 * 1000), // 18 months
+        status: "planned",
+        estimatedCost: 150000,
+      });
+    }
+    
+    return roadmapItems;
+  };
   
   // AI-powered recommendation engine based on scores
   const generateRecommendations = (scores: AssessmentScores): Recommendation[] => {
@@ -474,8 +619,16 @@ export function AIRecommendations({ scores }: AIRecommendationsProps) {
               These AI-powered recommendations are tailored to your organization's current digital maturity. 
               Start with high-priority items for maximum impact.
             </p>
-            <Button size="lg" className="bg-primary text-white hover:bg-blue-700">
-              Create Implementation Roadmap
+            <Button 
+              size="lg" 
+              className="bg-primary text-white hover:bg-blue-700"
+              onClick={() => {
+                const roadmapItems = generateRoadmapTemplate(scores);
+                createRoadmapMutation.mutate(roadmapItems);
+              }}
+              disabled={createRoadmapMutation.isPending}
+            >
+              {createRoadmapMutation.isPending ? "Creating Roadmap..." : "Create Implementation Roadmap"}
             </Button>
           </div>
         </CardContent>
