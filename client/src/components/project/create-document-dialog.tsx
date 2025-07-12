@@ -29,7 +29,7 @@ import { Upload, FileText, X } from "lucide-react";
 // Schema for form validation - we'll handle file upload separately
 const formSchema = insertDocumentSchema.extend({
   file: z.any().optional(),
-}).omit({ uploadedBy: true, filePath: true, fileType: true, fileSize: true });
+}).omit({ uploadedBy: true, fileName: true, filePath: true, fileType: true, fileSize: true });
 
 type FormData = z.infer<typeof formSchema>;
 
@@ -140,6 +140,7 @@ export function CreateDocumentDialog({
       projectId: data.projectId,
       title: data.title,
       description: data.description || "",
+      fileName: selectedFile.name,
       filePath: `/uploads/${selectedFile.name}`, // Simulated path
       fileType: selectedFile.type,
       fileSize: selectedFile.size,
