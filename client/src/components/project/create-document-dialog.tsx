@@ -37,12 +37,18 @@ interface CreateDocumentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   projectId: number;
+  defaultCategory?: string;
+  dialogTitle?: string;
+  dialogDescription?: string;
 }
 
 export function CreateDocumentDialog({
   open,
   onOpenChange,
   projectId,
+  defaultCategory = "documentation",
+  dialogTitle = "Upload Document",
+  dialogDescription = "Upload a new document to the project",
 }: CreateDocumentDialogProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const { toast } = useToast();
@@ -144,6 +150,7 @@ export function CreateDocumentDialog({
       filePath: `/uploads/${selectedFile.name}`, // Simulated path
       fileType: selectedFile.type,
       fileSize: selectedFile.size,
+      category: defaultCategory,
     };
 
     createDocumentMutation.mutate(documentData);
@@ -153,9 +160,9 @@ export function CreateDocumentDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle className="text-purple-800">Upload Document</DialogTitle>
+          <DialogTitle className="text-purple-800">{dialogTitle}</DialogTitle>
           <DialogDescription>
-            Upload documents, videos, or any files for your project. These will be shared with stakeholders in the Cascade phase.
+            {dialogDescription}
           </DialogDescription>
         </DialogHeader>
 
@@ -174,7 +181,10 @@ export function CreateDocumentDialog({
                     </span>
                     <br />
                     <span className="text-xs text-gray-500">
-                      Any file type supported (max 50MB)
+                      {defaultCategory === "training" 
+                        ? "Videos (MP4, MOV), Audio (MP3, M4A), Documents (PDF, PPTX) - max 50MB"
+                        : "Any file type supported (max 50MB)"
+                      }
                     </span>
                   </label>
                   <input

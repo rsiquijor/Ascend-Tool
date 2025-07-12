@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { DocumentList } from "@/components/project/document-list";
+import { CreateDocumentDialog } from "@/components/project/create-document-dialog";
 import { 
   Share2, 
   Users, 
@@ -28,6 +29,7 @@ export default function Cascade() {
   // For demo purposes, using project ID 2. In real app, this would come from route params
   const projectId = 2;
   const [activeTab, setActiveTab] = useState("overview");
+  const [showTrainingDialog, setShowTrainingDialog] = useState(false);
 
   const communicationChannels = [
     {
@@ -241,9 +243,13 @@ export default function Cascade() {
                 <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
                   Develop training content for different stakeholder groups
                 </p>
-                <Button size="sm" className="w-full">
+                <Button 
+                  size="sm" 
+                  className="w-full"
+                  onClick={() => setShowTrainingDialog(true)}
+                >
                   <Plus className="h-4 w-4 mr-2" />
-                  Create Training
+                  Upload Training Material
                 </Button>
               </CardContent>
             </Card>
@@ -464,6 +470,16 @@ export default function Cascade() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Training Materials Upload Dialog */}
+      <CreateDocumentDialog
+        open={showTrainingDialog}
+        onOpenChange={setShowTrainingDialog}
+        projectId={projectId}
+        defaultCategory="training"
+        dialogTitle="Upload Training Material"
+        dialogDescription="Upload training videos, podcasts, presentations, or other materials to help stakeholders understand the digital transformation process."
+      />
     </div>
   );
 }
