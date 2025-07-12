@@ -156,3 +156,15 @@ Changelog:
   - Changed terminology from "Metrics" to "Success Metrics" throughout UI
   - Separate dropdown sections with appropriate labels for each hierarchy level
   - Enhanced form validation with custom Zod refinement for hierarchy enforcement
+- July 12, 2025. Added document editing and live file viewing capabilities:
+  - Implemented edit functionality for document metadata (title and description)
+  - Created EditDocumentDialog component with form validation
+  - Added live file preview system supporting multiple file types:
+    * Images (JPG, PNG, GIF) - inline image display
+    * PDFs - embedded iframe viewer with external link option
+    * Videos (MP4, MOV) - HTML5 video player with controls
+    * Audio (MP3, M4A) - HTML5 audio player
+    * Text files - content preview with syntax highlighting
+    * Other files - download/external link options
+  - Toggle button to show/hide file previews
+  - Enhanced training material upload with category-specific messaging
