@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { CreateDocumentDialog } from "./create-document-dialog";
 import { EditDocumentDialog } from "./edit-document-dialog";
+import { FileViewerDialog } from "./file-viewer-dialog";
 import { 
   Plus, 
   FileText, 
@@ -33,6 +34,7 @@ interface DocumentListProps {
 export function DocumentList({ projectId }: DocumentListProps) {
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [editingDocument, setEditingDocument] = useState<Document | null>(null);
+  const [viewingDocument, setViewingDocument] = useState<Document | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -181,7 +183,13 @@ export function DocumentList({ projectId }: DocumentListProps) {
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
                   <div className="flex items-start space-x-3">
-                    <span className="text-2xl mt-1">{getFileTypeIcon(document.fileType)}</span>
+                    <button
+                      onClick={() => setViewingDocument(document)}
+                      className="text-2xl mt-1 hover:scale-110 transition-transform cursor-pointer"
+                      title="Click to view file"
+                    >
+                      {getFileTypeIcon(document.fileType)}
+                    </button>
                     <div className="flex-1 min-w-0">
                       <CardTitle className="text-base font-medium text-gray-900 truncate">
                         {document.title}
@@ -259,6 +267,12 @@ export function DocumentList({ projectId }: DocumentListProps) {
         onOpenChange={(open) => !open && setEditingDocument(null)}
         document={editingDocument}
         projectId={projectId}
+      />
+
+      <FileViewerDialog
+        open={!!viewingDocument}
+        onOpenChange={(open) => !open && setViewingDocument(null)}
+        document={viewingDocument}
       />
     </div>
   );
