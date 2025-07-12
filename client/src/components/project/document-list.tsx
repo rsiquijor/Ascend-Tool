@@ -12,6 +12,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { CreateDocumentDialog } from "./create-document-dialog";
+import { EditDocumentDialog } from "./edit-document-dialog";
 import { 
   Plus, 
   FileText, 
@@ -31,6 +32,7 @@ interface DocumentListProps {
 
 export function DocumentList({ projectId }: DocumentListProps) {
   const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [editingDocument, setEditingDocument] = useState<Document | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -202,7 +204,7 @@ export function DocumentList({ projectId }: DocumentListProps) {
                         <Download className="h-4 w-4 mr-2" />
                         Download
                       </DropdownMenuItem>
-                      <DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => setEditingDocument(document)}>
                         <Edit3 className="h-4 w-4 mr-2" />
                         Edit
                       </DropdownMenuItem>
@@ -249,6 +251,13 @@ export function DocumentList({ projectId }: DocumentListProps) {
       <CreateDocumentDialog
         open={showCreateDialog}
         onOpenChange={setShowCreateDialog}
+        projectId={projectId}
+      />
+
+      <EditDocumentDialog
+        open={!!editingDocument}
+        onOpenChange={(open) => !open && setEditingDocument(null)}
+        document={editingDocument}
         projectId={projectId}
       />
     </div>
