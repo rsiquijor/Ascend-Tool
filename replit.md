@@ -149,3 +149,10 @@ Changelog:
   - Only shows goal records (not objectives/metrics) as valid parent options
   - Conditional rendering - parent goal field only appears for objectives and metrics
   - Proper form validation and database integration for goal hierarchy
+- July 12, 2025. Enforced proper ASCEND hierarchy: Master Vision → Goals → Objectives → Success Metrics:
+  - Updated form validation to require parent selection for objectives and success metrics
+  - Objectives can only be linked to Goals (not other objectives or metrics)
+  - Success Metrics can only be linked to Objectives (not directly to goals)
+  - Changed terminology from "Metrics" to "Success Metrics" throughout UI
+  - Separate dropdown sections with appropriate labels for each hierarchy level
+  - Enhanced form validation with custom Zod refinement for hierarchy enforcement

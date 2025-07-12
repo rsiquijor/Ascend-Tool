@@ -410,7 +410,7 @@ export default function Strategize() {
                         defaultType="metric"
                         trigger={
                           <Button size="sm" variant="ghost" className="text-purple-600 hover:text-purple-700 dark:text-purple-400 p-0 h-auto">
-                            + Define Metrics
+                            + Define Success Metrics
                           </Button>
                         }
                       />
