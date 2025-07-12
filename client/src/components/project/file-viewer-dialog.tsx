@@ -25,7 +25,7 @@ export function FileViewerDialog({
     
     // In a real implementation, this would download from cloud storage
     // For now, we'll simulate the download
-    const link = document.createElement('a');
+    const link = window.document.createElement('a');
     link.href = document.filePath;
     link.download = document.fileName;
     link.click();

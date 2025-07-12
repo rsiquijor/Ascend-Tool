@@ -10,6 +10,7 @@ import { Target, Plus, Calendar, DollarSign, Users, TrendingUp, Eye, Edit, Trash
 import RoadmapBuilder from "@/components/roadmap/roadmap-builder";
 import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
 import { CreateVisionGoalDialog } from "@/components/project/create-vision-goal-dialog";
+import { HierarchyDiagram } from "@/components/project/hierarchy-diagram";
 import type { MasterVision, VisionGoal } from "@shared/schema";
 
 export default function Strategize() {
@@ -630,16 +631,20 @@ export default function Strategize() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="text-center py-8">
-                <div className="text-gray-500 dark:text-gray-400 mb-4">
-                  <Target className="h-12 w-12 mx-auto mb-2" />
-                  <p>Define your goals and objectives</p>
-                </div>
-                <Button className="bg-secondary text-white hover:bg-green-700">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Goal
-                </Button>
-              </div>
+              <HierarchyDiagram 
+                projectId={projectId}
+                onAddGoal={() => setShowCreateGoalDialog(true)}
+                onAddObjective={(goalId) => {
+                  setSelectedParentGoal(goalId);
+                  setCreateGoalType('objective');
+                  setShowCreateGoalDialog(true);
+                }}
+                onAddMetric={(objectiveId) => {
+                  setSelectedParentGoal(objectiveId);
+                  setCreateGoalType('metric');
+                  setShowCreateGoalDialog(true);
+                }}
+              />
             </CardContent>
           </Card>
         </div>
