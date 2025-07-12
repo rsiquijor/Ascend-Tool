@@ -13,6 +13,7 @@ import {
   issues,
   processMaps,
   valueMetrics,
+  documents,
   type User,
   type UpsertUser,
   type Organization,
@@ -41,6 +42,8 @@ import {
   type InsertProcessMap,
   type ValueMetric,
   type InsertValueMetric,
+  type Document,
+  type InsertDocument,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, asc } from "drizzle-orm";
@@ -138,6 +141,13 @@ export interface IStorage {
   getProjectValueMetrics(projectId: number): Promise<ValueMetric[]>;
   updateValueMetric(id: number, updates: Partial<InsertValueMetric>): Promise<ValueMetric>;
   deleteValueMetric(id: number): Promise<void>;
+  
+  // Document operations
+  createDocument(document: InsertDocument): Promise<Document>;
+  getDocument(id: number): Promise<Document | undefined>;
+  getProjectDocuments(projectId: number): Promise<Document[]>;
+  updateDocument(id: number, updates: Partial<InsertDocument>): Promise<Document>;
+  deleteDocument(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -459,6 +469,30 @@ export class DatabaseStorage implements IStorage {
 
   async deleteValueMetric(id: number): Promise<void> {
     await db.delete(valueMetrics).where(eq(valueMetrics.id, id));
+  }
+
+  // Document operations
+  async createDocument(document: InsertDocument): Promise<Document> {
+    const [newDocument] = await db.insert(documents).values(document).returning();
+    return newDocument;
+  }
+
+  async getDocument(id: number): Promise<Document | undefined> {
+    const [document] = await db.select().from(documents).where(eq(documents.id, id));
+    return document;
+  }
+
+  async getProjectDocuments(projectId: number): Promise<Document[]> {
+    return await db.select().from(documents).where(eq(documents.projectId, projectId)).orderBy(desc(documents.createdAt));
+  }
+
+  async updateDocument(id: number, updates: Partial<InsertDocument>): Promise<Document> {
+    const [document] = await db.update(documents).set({ ...updates, updatedAt: new Date() }).where(eq(documents.id, id)).returning();
+    return document;
+  }
+
+  async deleteDocument(id: number): Promise<void> {
+    await db.delete(documents).where(eq(documents.id, id));
   }
 }
 

@@ -262,6 +262,25 @@ export const valueMetrics = pgTable("value_metrics", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Documents
+export const documents = pgTable("documents", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  fileName: varchar("file_name", { length: 255 }).notNull(),
+  fileSize: integer("file_size"),
+  fileType: varchar("file_type", { length: 100 }),
+  filePath: varchar("file_path", { length: 500 }).notNull(),
+  category: varchar("category", { length: 100 }).default("documentation"),
+  tags: text("tags").array(),
+  version: varchar("version", { length: 50 }).default("1.0"),
+  status: varchar("status", { length: 50 }).default("active"),
+  uploadedBy: varchar("uploaded_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   ownedOrganizations: many(organizations),
@@ -277,6 +296,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   issues: many(issues),
   processMaps: many(processMaps),
   valueMetrics: many(valueMetrics),
+  documents: many(documents),
 }));
 
 export const organizationsRelations = relations(organizations, ({ one, many }) => ({
@@ -297,6 +317,7 @@ export const projectsRelations = relations(projects, ({ one, many }) => ({
   issues: many(issues),
   processMaps: many(processMaps),
   valueMetrics: many(valueMetrics),
+  documents: many(documents),
 }));
 
 export const masterVisionsRelations = relations(masterVisions, ({ one, many }) => ({
@@ -365,6 +386,11 @@ export const valueMetricsRelations = relations(valueMetrics, ({ one }) => ({
   creator: one(users, { fields: [valueMetrics.createdBy], references: [users.id] }),
 }));
 
+export const documentsRelations = relations(documents, ({ one }) => ({
+  project: one(projects, { fields: [documents.projectId], references: [projects.id] }),
+  uploader: one(users, { fields: [documents.uploadedBy], references: [users.id] }),
+}));
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -408,6 +434,9 @@ export type InsertProcessMap = typeof processMaps.$inferInsert;
 export type ValueMetric = typeof valueMetrics.$inferSelect;
 export type InsertValueMetric = typeof valueMetrics.$inferInsert;
 
+export type Document = typeof documents.$inferSelect;
+export type InsertDocument = typeof documents.$inferInsert;
+
 // Zod schemas
 export const insertOrganizationSchema = createInsertSchema(organizations).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertProjectSchema = createInsertSchema(projects).omit({ id: true, createdAt: true, updatedAt: true });
@@ -422,3 +451,4 @@ export const insertTaskSchema = createInsertSchema(tasks).omit({ id: true, creat
 export const insertIssueSchema = createInsertSchema(issues).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertProcessMapSchema = createInsertSchema(processMaps).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertValueMetricSchema = createInsertSchema(valueMetrics).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertDocumentSchema = createInsertSchema(documents).omit({ id: true, createdAt: true, updatedAt: true });

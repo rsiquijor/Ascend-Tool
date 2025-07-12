@@ -15,6 +15,7 @@ import {
   insertIssueSchema,
   insertProcessMapSchema,
   insertValueMetricSchema,
+  insertDocumentSchema,
 } from "@shared/schema";
 import { getChatResponse } from "./openai";
 
@@ -677,6 +678,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting value metric:", error);
       res.status(500).json({ message: "Failed to delete value metric" });
+    }
+  });
+
+  // Document routes
+  app.post('/api/documents', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const documentData = insertDocumentSchema.parse({ ...req.body, uploadedBy: userId });
+      const document = await storage.createDocument(documentData);
+      res.status(201).json(document);
+    } catch (error) {
+      console.error("Error creating document:", error);
+      res.status(400).json({ message: "Failed to create document" });
+    }
+  });
+
+  app.get('/api/projects/:id/documents', isAuthenticated, async (req: any, res) => {
+    try {
+      const projectId = parseInt(req.params.id);
+      const documents = await storage.getProjectDocuments(projectId);
+      res.json(documents);
+    } catch (error) {
+      console.error("Error fetching documents:", error);
+      res.status(500).json({ message: "Failed to fetch documents" });
+    }
+  });
+
+  app.get('/api/documents/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const documentId = parseInt(req.params.id);
+      const document = await storage.getDocument(documentId);
+      if (!document) {
+        return res.status(404).json({ message: "Document not found" });
+      }
+      res.json(document);
+    } catch (error) {
+      console.error("Error fetching document:", error);
+      res.status(500).json({ message: "Failed to fetch document" });
+    }
+  });
+
+  app.put('/api/documents/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const documentId = parseInt(req.params.id);
+      const updates = insertDocumentSchema.partial().parse(req.body);
+      const updatedDocument = await storage.updateDocument(documentId, updates);
+      res.json(updatedDocument);
+    } catch (error) {
+      console.error("Error updating document:", error);
+      res.status(400).json({ message: "Failed to update document" });
+    }
+  });
+
+  app.delete('/api/documents/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const documentId = parseInt(req.params.id);
+      await storage.deleteDocument(documentId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting document:", error);
+      res.status(500).json({ message: "Failed to delete document" });
     }
   });
 

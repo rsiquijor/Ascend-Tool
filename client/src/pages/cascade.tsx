@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useParams } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -7,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { DocumentList } from "@/components/project/document-list";
 import { 
   Share2, 
   Users, 
@@ -24,6 +26,8 @@ import {
 } from "lucide-react";
 
 export default function Cascade() {
+  const params = useParams();
+  const projectId = parseInt(params.id as string);
   const [activeTab, setActiveTab] = useState("overview");
 
   const communicationChannels = [
@@ -119,8 +123,9 @@ export default function Cascade() {
       </Card>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="documents">Documents</TabsTrigger>
           <TabsTrigger value="business-cases">Business Cases</TabsTrigger>
           <TabsTrigger value="communication">Communication</TabsTrigger>
           <TabsTrigger value="stakeholders">Stakeholders</TabsTrigger>
@@ -213,11 +218,15 @@ export default function Cascade() {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
-                  Create comprehensive documentation for the transformation roadmap
+                  Upload and manage documents for stakeholder communication
                 </p>
-                <Button size="sm" className="w-full">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Create Docs
+                <Button 
+                  size="sm" 
+                  className="w-full"
+                  onClick={() => setActiveTab("documents")}
+                >
+                  <FileText className="h-4 w-4 mr-2" />
+                  Manage Documents
                 </Button>
               </CardContent>
             </Card>
@@ -258,6 +267,10 @@ export default function Cascade() {
               </CardContent>
             </Card>
           </div>
+        </TabsContent>
+
+        <TabsContent value="documents" className="space-y-6">
+          <DocumentList projectId={projectId} />
         </TabsContent>
 
         <TabsContent value="business-cases" className="space-y-6">
