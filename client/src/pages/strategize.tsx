@@ -323,14 +323,16 @@ export default function Strategize() {
                     </p>
                     {masterVisions && masterVisions.length > 0 ? (
                       <div className="space-y-2">
-                        {visionGoals && visionGoals.length > 0 ? (
+                        {visionGoals && visionGoals.filter(goal => goal.type === 'goal').length > 0 ? (
                           <div className="space-y-2 mb-2">
-                            {visionGoals.map((goal) => (
+                            {visionGoals.filter(goal => goal.type === 'goal').map((goal) => (
                               <div key={goal.id} className="bg-purple-50 dark:bg-purple-900/20 p-2 rounded text-xs">
                                 <div className="flex items-start justify-between">
                                   <div className="flex-1">
                                     <div className="font-medium text-purple-900 dark:text-purple-100">{goal.title}</div>
-                                    <div className="text-purple-700 dark:text-purple-300">{goal.type}</div>
+                                    {goal.description && (
+                                      <div className="text-purple-700 dark:text-purple-300 mt-1 line-clamp-2">{goal.description}</div>
+                                    )}
                                     <Badge variant="outline" className="text-xs mt-1">
                                       Priority: {goal.priority}
                                     </Badge>
