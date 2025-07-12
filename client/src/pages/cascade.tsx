@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useParams } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -26,8 +25,8 @@ import {
 } from "lucide-react";
 
 export default function Cascade() {
-  const params = useParams();
-  const projectId = parseInt(params.id as string);
+  // For demo purposes, using project ID 2. In real app, this would come from route params
+  const projectId = 2;
   const [activeTab, setActiveTab] = useState("overview");
 
   const communicationChannels = [

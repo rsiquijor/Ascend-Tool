@@ -260,7 +260,7 @@ export function CreateDocumentDialog({
                 disabled={createDocumentMutation.isPending || !selectedFile}
                 className="bg-purple-600 hover:bg-purple-700 text-white"
               >
-                {createDocumentMutation.isPending ? "Uploading..." : "Upload Document"}
+                {createDocumentMutation.isPending ? "Saving..." : "Save"}
               </Button>
             </div>
           </form>
