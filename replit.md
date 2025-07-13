@@ -209,3 +209,10 @@ Changelog:
   - Visual timeline shows project duration, priority levels (red=high, yellow=medium, green=low), and estimated costs
   - GANTT chart includes date range headers, progress bars, and comprehensive legend
   - Responsive design with horizontal scrolling for complex roadmaps
+- July 13, 2025. Enhanced AI Assist with RAG functionality and improved formatting:
+  - Changed button label from "AI" to "AI Assist" for clarity
+  - Implemented RAG (Retrieval-Augmented Generation) to gather context from user's ASCEND database
+  - AI now provides responses based on user's actual projects, assessments, tasks, issues, and roadmaps
+  - Enhanced response formatting with markdown support for better readability
+  - Structured responses include Key Points, ASCEND Framework Relevance, Actionable Recommendations, and Next Steps
+  - Context-aware responses that reference specific user data and project status

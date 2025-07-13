@@ -10,13 +10,24 @@ interface ChatMessage {
   content: string;
 }
 
+// Simple markdown formatter for better display
+const formatMessage = (content: string) => {
+  return content
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/• /g, '• ')
+    .replace(/\n/g, '<br />')
+    .replace(/#{1,6} (.*?)(<br \/>|$)/g, '<strong>$1</strong><br />')
+    .replace(/(\d+\. )/g, '<strong>$1</strong>');
+};
+
 export function MinimalChat() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: '1',
       role: 'assistant',
-      content: 'Hello! I\'m your ASCEND AI assistant. How can I help with your digital transformation?'
+      content: 'Hello! I\'m your **ASCEND AI Assist**. I can help you with:\n\n• **Digital transformation guidance**\n• **ASCEND framework insights**\n• **Project-specific recommendations**\n• **Best practices and next steps**\n\nWhat would you like to explore today?'
     }
   ]);
   const [inputValue, setInputValue] = useState("");
@@ -80,7 +91,7 @@ export function MinimalChat() {
         className="inline-flex items-center justify-center gap-1 whitespace-nowrap text-sm ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-2 bg-[#2094f3] text-[#fcfbf7] font-semibold"
       >
         <MessageCircle className="h-4 w-4" />
-        AI
+        AI Assist
       </Button>
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/20">
@@ -116,7 +127,11 @@ export function MinimalChat() {
                           : 'bg-gray-100 dark:bg-gray-700'
                       }`}
                     >
-                      {message.content}
+                      <div 
+                        dangerouslySetInnerHTML={{ 
+                          __html: message.role === 'assistant' ? formatMessage(message.content) : message.content 
+                        }} 
+                      />
                     </div>
                     {message.role === 'user' && (
                       <div className="h-6 w-6 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0">
@@ -139,7 +154,7 @@ export function MinimalChat() {
 
               <div className="flex gap-2">
                 <Input
-                  placeholder="Ask about digital transformation..."
+                  placeholder="Ask about your transformation journey..."
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && sendMessage()}

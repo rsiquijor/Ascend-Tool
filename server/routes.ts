@@ -274,18 +274,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ message: "API is working", timestamp: new Date().toISOString() });
   });
 
-  // Chat AI routes
+  // Chat AI routes with RAG
   app.post('/api/chat', isAuthenticated, async (req: any, res) => {
     try {
       console.log("Chat endpoint called with body:", req.body);
       const { message } = req.body;
+      const userId = req.user.claims.sub;
       
       if (!message || typeof message !== 'string') {
         return res.status(400).json({ message: "Message is required" });
       }
 
-      console.log("Calling OpenAI with message:", message);
-      const response = await getChatResponse(message);
+      // Gather contextual data from ASCEND database for RAG
+      const contextData = await gatherUserContext(userId, message);
+      
+      // Enhanced prompt with context
+      const enhancedPrompt = `
+You are an ASCEND Digital Transformation AI Assistant. Provide helpful, structured responses about digital transformation using the ASCEND framework.
+
+**ASCEND Framework Context:**
+- **Assess**: Evaluate current digital maturity across People, Process, and Technology
+- **Strategize**: Create master visions, set goals, and define roadmaps
+- **Cascade**: Communicate transformation to stakeholders
+- **Execute**: Implement solutions and manage projects
+- **Navigate**: Resolve issues and challenges
+- **Deliver**: Track value and measure ROI
+
+**User's Current Context:**
+${contextData}
+
+**User Question:** ${message}
+
+Provide a well-structured response with:
+1. **Key Points** (bullet format)
+2. **ASCEND Framework Relevance** (which phase applies)
+3. **Actionable Recommendations**
+4. **Next Steps**
+
+Format your response using markdown for better readability.
+`;
+
+      console.log("Calling OpenAI with enhanced prompt");
+      const response = await getChatResponse(enhancedPrompt);
       console.log("OpenAI response:", response);
       
       res.json({ response });
@@ -294,6 +324,98 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to get AI response", error: error.message });
     }
   });
+
+  // Helper function to gather user context for RAG
+  async function gatherUserContext(userId: string, userMessage: string): Promise<string> {
+    try {
+      const context = [];
+      
+      // Get user's projects
+      const projects = await storage.getUserProjects(userId);
+      if (projects.length > 0) {
+        context.push(`**Active Projects (${projects.length}):**`);
+        projects.slice(0, 3).forEach(project => {
+          context.push(`- ${project.name}: ${project.description || 'No description'}`);
+        });
+      }
+
+      // Get master visions for the first project
+      if (projects.length > 0) {
+        const masterVisions = await storage.getProjectMasterVisions(projects[0].id);
+        if (masterVisions.length > 0) {
+          context.push(`\n**Current Vision:**`);
+          context.push(`- ${masterVisions[0].title}: ${masterVisions[0].visionStatement || masterVisions[0].description}`);
+        }
+      }
+
+      // Get recent assessments
+      if (projects.length > 0) {
+        const assessments = await storage.getProjectAssessments(projects[0].id);
+        if (assessments.length > 0) {
+          context.push(`\n**Recent Assessment:**`);
+          const latest = assessments[assessments.length - 1];
+          context.push(`- Category: ${latest.category}, Score: ${latest.score}/5`);
+          if (latest.recommendations) {
+            context.push(`- Key Recommendations: ${latest.recommendations.slice(0, 100)}...`);
+          }
+        }
+      }
+
+      // Get user tasks
+      const tasks = await storage.getUserTasks(userId);
+      if (tasks.length > 0) {
+        context.push(`\n**Active Tasks (${tasks.length}):**`);
+        tasks.slice(0, 3).forEach(task => {
+          context.push(`- ${task.title} (${task.status})`);
+        });
+      }
+
+      // Get project issues
+      if (projects.length > 0) {
+        const issues = await storage.getProjectIssues(projects[0].id);
+        if (issues.length > 0) {
+          const openIssues = issues.filter(i => i.status === 'open');
+          if (openIssues.length > 0) {
+            context.push(`\n**Open Issues (${openIssues.length}):**`);
+            openIssues.slice(0, 2).forEach(issue => {
+              context.push(`- ${issue.title} (${issue.priority} priority)`);
+            });
+          }
+        }
+      }
+
+      // Add message-specific context based on keywords
+      const messageLower = userMessage.toLowerCase();
+      if (messageLower.includes('roadmap') || messageLower.includes('plan')) {
+        if (projects.length > 0) {
+          const roadmapItems = await storage.getProjectRoadmapItems(projects[0].id);
+          if (roadmapItems.length > 0) {
+            context.push(`\n**Current Roadmap Items (${roadmapItems.length}):**`);
+            roadmapItems.slice(0, 3).forEach(item => {
+              context.push(`- ${item.title} (${item.priority} priority, ${item.status})`);
+            });
+          }
+        }
+      }
+
+      if (messageLower.includes('metric') || messageLower.includes('measure') || messageLower.includes('value')) {
+        if (projects.length > 0) {
+          const metrics = await storage.getProjectValueMetrics(projects[0].id);
+          if (metrics.length > 0) {
+            context.push(`\n**Value Metrics (${metrics.length}):**`);
+            metrics.slice(0, 3).forEach(metric => {
+              context.push(`- ${metric.metricName}: ${metric.currentValue} (Target: ${metric.targetValue})`);
+            });
+          }
+        }
+      }
+
+      return context.length > 0 ? context.join('\n') : 'No specific project context available. User is exploring the ASCEND platform.';
+    } catch (error) {
+      console.error("Error gathering user context:", error);
+      return 'Context gathering temporarily unavailable.';
+    }
+  }
 
   // Assessment routes
   app.post('/api/assessments', isAuthenticated, async (req: any, res) => {
