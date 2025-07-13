@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle2, Target, Users, Lightbulb, Play, Compass, Trophy } from "lucide-react";
+import { CheckCircle2, Target, Users, Lightbulb, Play, Compass, Trophy, Share2 } from "lucide-react";
 import ascendLogo from "@assets/Screenshot 2025-07-11 081115_1752235929155.png";
 
 export default function Landing() {
@@ -189,6 +189,16 @@ export default function Landing() {
               <h3 className="text-xl font-semibold mb-2">Interactive Roadmaps</h3>
               <p className="text-gray-600 dark:text-gray-300">
                 Visual roadmap builder with drag-and-drop capabilities and timeline tracking.
+              </p>
+            </div>
+
+            <div className="text-center">
+              <div className="bg-purple-100 dark:bg-purple-900/20 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                <Share2 className="h-8 w-8 text-purple-600 dark:text-purple-400" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">Cascading & Communication</h3>
+              <p className="text-gray-600 dark:text-gray-300">
+                Multi-stakeholder engagement tools with document sharing, training materials, and collaborative workflows.
               </p>
             </div>
 
