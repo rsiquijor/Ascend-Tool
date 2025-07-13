@@ -608,7 +608,7 @@ export default function Strategize() {
       )}
       {/* Roadmap Builder Section */}
       {activeSection === "roadmap" && (
-        <RoadmapBuilder />
+        <RoadmapBuilder projectId={projectId} />
       )}
       {/* Goals & Objectives Section */}
       {activeSection === "goals" && (

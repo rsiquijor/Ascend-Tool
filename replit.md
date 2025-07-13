@@ -196,3 +196,10 @@ Changelog:
   - Enhanced database schema with isPublic column for projects
   - Added "Manage Settings" button in sidebar navigation
   - Built complete CRUD operations for project sharing and privacy management
+- July 13, 2025. Implemented automated roadmap generation with "Build Roadmap" feature:
+  - Added "Build Roadmap" button to create pre-populated GANTT chart from project goals and objectives
+  - Automatically organizes initiatives by priority (high, medium, low) with staggered timelines
+  - Generates realistic project timelines based on priority level (3-12 months)
+  - Includes estimated costs, responsible teams, and categorization
+  - Creates strategic initiatives from goals and implementation tasks from objectives
+  - Provides user feedback with success notifications and error handling for missing data

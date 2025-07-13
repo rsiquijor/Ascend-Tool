@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,7 +7,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
 import { Calendar, Plus, Edit, Trash2, Clock, DollarSign, Users } from "lucide-react";
+import type { MasterVision, VisionGoal } from "@shared/schema";
 
 interface RoadmapItem {
   id: string;
@@ -21,7 +24,24 @@ interface RoadmapItem {
   estimatedCost: number;
 }
 
-export default function RoadmapBuilder() {
+interface RoadmapBuilderProps {
+  projectId: number;
+}
+
+export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
+  const { toast } = useToast();
+  
+  // Fetch master visions for the project
+  const { data: masterVisions = [] } = useQuery<MasterVision[]>({
+    queryKey: [`/api/projects/${projectId}/master-visions`],
+  });
+
+  // Fetch all goals for the first master vision (if exists)
+  const { data: allGoals = [] } = useQuery<VisionGoal[]>({
+    queryKey: [`/api/master-visions/${masterVisions[0]?.id}/goals`],
+    enabled: masterVisions.length > 0,
+  });
+
   const [roadmapItems, setRoadmapItems] = useState<RoadmapItem[]>([
     {
       id: "1",
@@ -117,6 +137,92 @@ export default function RoadmapBuilder() {
     setRoadmapItems(items => items.filter(i => i.id !== id));
   };
 
+  const handleBuildRoadmap = () => {
+    if (allGoals.length === 0) {
+      toast({
+        title: "No Goals Found",
+        description: "Please create goals in the Strategize section first to build a roadmap.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Create roadmap items from goals and objectives, sorted by priority
+    const goalsByPriority = allGoals
+      .filter(goal => goal.type === 'goal')
+      .sort((a, b) => {
+        const priorityOrder = { 'high': 0, 'medium': 1, 'low': 2 };
+        return (priorityOrder[a.priority] || 1) - (priorityOrder[b.priority] || 1);
+      });
+
+    const objectivesByPriority = allGoals
+      .filter(goal => goal.type === 'objective')
+      .sort((a, b) => {
+        const priorityOrder = { 'high': 0, 'medium': 1, 'low': 2 };
+        return (priorityOrder[a.priority] || 1) - (priorityOrder[b.priority] || 1);
+      });
+
+    const newRoadmapItems: RoadmapItem[] = [];
+    let currentDate = new Date();
+    let itemCounter = 1;
+
+    // Add goals as major initiatives
+    goalsByPriority.forEach((goal, index) => {
+      const startDate = new Date(currentDate);
+      const endDate = new Date(currentDate);
+      endDate.setMonth(endDate.getMonth() + (goal.priority === 'high' ? 6 : goal.priority === 'medium' ? 8 : 12));
+
+      const estimatedCost = goal.priority === 'high' ? 150000 : goal.priority === 'medium' ? 100000 : 75000;
+
+      newRoadmapItems.push({
+        id: `goal-${goal.id}`,
+        title: goal.title,
+        description: goal.description || `Strategic goal: ${goal.title}`,
+        category: "Strategy",
+        priority: goal.priority as "high" | "medium" | "low",
+        startDate: startDate.toISOString().split('T')[0],
+        endDate: endDate.toISOString().split('T')[0],
+        status: "planned",
+        assignee: "Strategy Team",
+        estimatedCost: estimatedCost
+      });
+
+      currentDate.setMonth(currentDate.getMonth() + 1); // Stagger start dates
+    });
+
+    // Add objectives as sub-initiatives
+    objectivesByPriority.forEach((objective, index) => {
+      const startDate = new Date(currentDate);
+      const endDate = new Date(currentDate);
+      endDate.setMonth(endDate.getMonth() + (objective.priority === 'high' ? 3 : objective.priority === 'medium' ? 4 : 6));
+
+      const estimatedCost = objective.priority === 'high' ? 75000 : objective.priority === 'medium' ? 50000 : 35000;
+
+      newRoadmapItems.push({
+        id: `objective-${objective.id}`,
+        title: objective.title,
+        description: objective.description || `Implementation objective: ${objective.title}`,
+        category: "Process",
+        priority: objective.priority as "high" | "medium" | "low",
+        startDate: startDate.toISOString().split('T')[0],
+        endDate: endDate.toISOString().split('T')[0],
+        status: "planned",
+        assignee: "Implementation Team",
+        estimatedCost: estimatedCost
+      });
+
+      currentDate.setMonth(currentDate.getMonth() + 0.5); // Shorter stagger for objectives
+    });
+
+    // Clear existing items and add new ones
+    setRoadmapItems(newRoadmapItems);
+
+    toast({
+      title: "Roadmap Generated",
+      description: `Successfully created roadmap with ${newRoadmapItems.length} initiatives organized by priority.`,
+    });
+  };
+
   const totalCost = roadmapItems.reduce((sum, item) => sum + item.estimatedCost, 0);
 
   return (
@@ -133,10 +239,16 @@ export default function RoadmapBuilder() {
                 Plan and track your digital transformation initiatives
               </CardDescription>
             </div>
-            <Button onClick={handleAddItem} className="bg-secondary text-white hover:bg-green-700">
-              <Plus className="h-4 w-4 mr-2" />
-              Add Initiative
-            </Button>
+            <div className="flex space-x-2">
+              <Button onClick={handleBuildRoadmap} variant="outline" className="border-blue-500 text-blue-600 hover:bg-blue-50">
+                <Calendar className="h-4 w-4 mr-2" />
+                Build Roadmap
+              </Button>
+              <Button onClick={handleAddItem} className="bg-secondary text-white hover:bg-green-700">
+                <Plus className="h-4 w-4 mr-2" />
+                Add Initiative
+              </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent>
