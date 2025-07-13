@@ -79,7 +79,7 @@ export default function Home() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center font-extrabold">
         <div>
           <p className="text-gray-600 dark:text-gray-300">ASCEND Tool -- The lever for your vision, the fulcrum for smarter transformation</p>
         </div>
