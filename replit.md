@@ -168,3 +168,10 @@ Changelog:
     * Other files - download/external link options
   - Toggle button to show/hide file previews
   - Enhanced training material upload with category-specific messaging
+- July 13, 2025. Landing page and header UI improvements:
+  - Removed "Get Started" button from landing page header for cleaner design
+  - Changed Features section title to "ASCEND Transformation Tool" 
+  - Made logo bigger in landing page header (h-12 → h-16) and centered it
+  - Increased header height from h-16 to h-20 to accommodate larger logo
+  - Made logo bigger in app header with responsive sizing (h-10 sm:h-12 lg:h-16)
+  - Removed default "New Vision" button from CreateVisionDialog component
