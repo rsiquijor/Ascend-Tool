@@ -9,15 +9,12 @@ export default function Landing() {
       {/* Header */}
       <header className="bg-white dark:bg-gray-900 shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-3">
-              <img 
-                src={ascendLogo} 
-                alt="ASCEND" 
-                className="h-12 w-auto object-contain"
-              />
-            </div>
-            
+          <div className="flex justify-center items-center h-20">
+            <img 
+              src={ascendLogo} 
+              alt="ASCEND" 
+              className="h-16 w-auto object-contain"
+            />
           </div>
         </div>
       </header>
