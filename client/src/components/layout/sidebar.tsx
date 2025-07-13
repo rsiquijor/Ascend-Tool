@@ -31,7 +31,7 @@ const navigationItems = [
 const quickActions = [
   { name: "View Progress", icon: ChartLine },
   { name: "Export Report", icon: FileText },
-  { name: "Settings", icon: Settings },
+  { name: "Manage Settings", icon: Settings },
 ];
 
 interface SidebarProps {
