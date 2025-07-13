@@ -10,8 +10,10 @@ import {
   Home,
   ChartLine,
   FileText,
-  Settings
+  Settings,
+  X
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const navigationItems = [
   { name: "Dashboard", href: "/", icon: Home },
@@ -29,7 +31,12 @@ const quickActions = [
   { name: "Settings", icon: Settings },
 ];
 
-export default function Sidebar() {
+interface SidebarProps {
+  sidebarOpen: boolean;
+  setSidebarOpen: (open: boolean) => void;
+}
+
+export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
   const [location] = useLocation();
 
   const getPhaseColor = (phase?: number) => {
@@ -45,66 +52,93 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 overflow-y-auto">
-      <div className="p-6">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Framework</h2>
-        <nav className="space-y-2">
-          {navigationItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = location === item.href;
-            
-            return (
-              <Link key={item.name} href={item.href}>
-                <div
-                  className={cn(
-                    "flex items-center px-3 py-2 text-sm font-medium rounded-md transition-all group cursor-pointer",
-                    isActive
-                      ? "bg-primary text-white"
-                      : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
-                  )}
-                >
-                  <Icon 
-                    className={cn(
-                      "mr-3 h-5 w-5",
-                      isActive ? "text-white" : getPhaseColor(item.phase)
-                    )} 
-                  />
-                  <div>
-                    <div className="font-medium">
-                      {item.phase ? `${item.phase}. ${item.name}` : item.name}
-                    </div>
-                    {item.description && (
-                      <div className={cn(
-                        "text-xs",
-                        isActive ? "text-blue-100" : "text-gray-500 dark:text-gray-400"
-                      )}>
-                        {item.description}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
-      <div className="p-6 border-t border-gray-200 dark:border-gray-700">
-        <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Quick Actions</h3>
-        <div className="space-y-2">
-          {quickActions.map((action) => {
-            const Icon = action.icon;
-            return (
-              <button
-                key={action.name}
-                className="w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md transition-all"
-              >
-                <Icon className="h-4 w-4 mr-2 inline" />
-                {action.name}
-              </button>
-            );
-          })}
+    <>
+      {/* Mobile overlay */}
+      {sidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+      
+      {/* Sidebar */}
+      <aside className={cn(
+        "fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 overflow-y-auto transition-transform duration-300 ease-in-out lg:translate-x-0",
+        sidebarOpen ? "translate-x-0" : "-translate-x-full"
+      )}>
+        {/* Mobile close button */}
+        <div className="flex items-center justify-between p-4 lg:hidden border-b border-gray-200 dark:border-gray-700">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Menu</h2>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setSidebarOpen(false)}
+          >
+            <X className="h-5 w-5" />
+          </Button>
         </div>
-      </div>
-    </aside>
+        
+        <div className="p-4 lg:p-6">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 hidden lg:block">Framework</h2>
+          <nav className="space-y-2">
+            {navigationItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = location === item.href;
+              
+              return (
+                <Link key={item.name} href={item.href}>
+                  <div
+                    className={cn(
+                      "flex items-center px-3 py-2 text-sm font-medium rounded-md transition-all group cursor-pointer",
+                      isActive
+                        ? "bg-primary text-white"
+                        : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+                    )}
+                    onClick={() => setSidebarOpen(false)}
+                  >
+                    <Icon 
+                      className={cn(
+                        "mr-3 h-5 w-5 flex-shrink-0",
+                        isActive ? "text-white" : getPhaseColor(item.phase)
+                      )} 
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="font-medium truncate">
+                        {item.phase ? `${item.phase}. ${item.name}` : item.name}
+                      </div>
+                      {item.description && (
+                        <div className={cn(
+                          "text-xs truncate",
+                          isActive ? "text-blue-100" : "text-gray-500 dark:text-gray-400"
+                        )}>
+                          {item.description}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+        <div className="p-4 lg:p-6 border-t border-gray-200 dark:border-gray-700">
+          <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Quick Actions</h3>
+          <div className="space-y-2">
+            {quickActions.map((action) => {
+              const Icon = action.icon;
+              return (
+                <button
+                  key={action.name}
+                  className="w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md transition-all"
+                >
+                  <Icon className="h-4 w-4 mr-2 inline flex-shrink-0" />
+                  <span className="truncate">{action.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </aside>
+    </>
   );
 }

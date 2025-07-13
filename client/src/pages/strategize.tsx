@@ -316,9 +316,9 @@ export default function Strategize() {
                   )}
                 </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
-                    <h5 className="font-medium text-gray-900 dark:text-white mb-2">Goals</h5>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                  <div className="bg-white dark:bg-gray-800 rounded-lg p-3 sm:p-4 border border-purple-200 dark:border-purple-700">
+                    <h5 className="font-medium text-gray-900 dark:text-white mb-2 text-sm sm:text-base">Goals</h5>
                     <p className="text-xs text-gray-600 dark:text-gray-300 mb-2">
                       Core focus areas driving transformation
                     </p>

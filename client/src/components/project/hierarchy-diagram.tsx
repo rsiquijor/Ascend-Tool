@@ -79,15 +79,15 @@ export function HierarchyDiagram({
       </div>
 
       {/* Master Vision */}
-      <div className="flex justify-center">
-        <Card className="max-w-md border-2 border-purple-200 bg-purple-50">
-          <CardContent className="p-4 text-center">
+      <div className="flex justify-center px-2">
+        <Card className="w-full max-w-md border-2 border-purple-200 bg-purple-50">
+          <CardContent className="p-3 sm:p-4 text-center">
             <div className="flex items-center justify-center mb-2">
-              <Eye className="h-5 w-5 mr-2 text-purple-600" />
-              <Badge className="bg-purple-600 text-white">Master Vision</Badge>
+              <Eye className="h-4 w-4 sm:h-5 sm:w-5 mr-2 text-purple-600" />
+              <Badge className="bg-purple-600 text-white text-xs sm:text-sm">Master Vision</Badge>
             </div>
-            <h4 className="font-semibold text-purple-900 mb-1">{masterVision.title}</h4>
-            <p className="text-sm text-purple-700">{masterVision.description}</p>
+            <h4 className="font-semibold text-purple-900 mb-1 text-sm sm:text-base">{masterVision.title}</h4>
+            <p className="text-xs sm:text-sm text-purple-700">{masterVision.description}</p>
           </CardContent>
         </Card>
       </div>
@@ -109,28 +109,28 @@ export function HierarchyDiagram({
               return (
                 <div key={goal.id} className="space-y-3">
                   {/* Goal */}
-                  <div className="flex justify-center">
-                    <Card className={`max-w-lg border-2 ${getTypeColor('goal')} border-blue-200 bg-blue-50`}>
-                      <CardContent className="p-4">
-                        <div className="flex items-center justify-between mb-2">
+                  <div className="flex justify-center px-2">
+                    <Card className={`w-full max-w-lg border-2 ${getTypeColor('goal')} border-blue-200 bg-blue-50`}>
+                      <CardContent className="p-3 sm:p-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
                           <div className="flex items-center">
                             {getTypeIcon('goal')}
-                            <Badge className="bg-blue-600 text-white ml-2">Goal</Badge>
+                            <Badge className="bg-blue-600 text-white ml-2 text-xs sm:text-sm">Goal</Badge>
                           </div>
                           {onAddObjective && (
                             <Button
                               size="sm"
                               variant="outline"
                               onClick={() => onAddObjective(goal.id)}
-                              className="text-xs"
+                              className="text-xs w-full sm:w-auto"
                             >
                               <Plus className="h-3 w-3 mr-1" />
                               Add Objective
                             </Button>
                           )}
                         </div>
-                        <h4 className="font-semibold text-blue-900 mb-1">{goal.title}</h4>
-                        <p className="text-sm text-blue-700">{goal.description}</p>
+                        <h4 className="font-semibold text-blue-900 mb-1 text-sm sm:text-base">{goal.title}</h4>
+                        <p className="text-xs sm:text-sm text-blue-700">{goal.description}</p>
                       </CardContent>
                     </Card>
                   </div>
@@ -141,8 +141,8 @@ export function HierarchyDiagram({
                       <div className="flex justify-center">
                         <ChevronDown className="h-5 w-5 text-gray-400" />
                       </div>
-                      <div className="flex justify-center">
-                        <div className="grid gap-3 max-w-4xl">
+                      <div className="flex justify-center px-2">
+                        <div className="w-full max-w-4xl space-y-3">
                           {childObjectives.map((objective) => {
                             const childMetrics = getMetricsForObjective(objective.id);
                             
@@ -151,7 +151,7 @@ export function HierarchyDiagram({
                                 {/* Objective */}
                                 <Card className={`border ${getTypeColor('objective')} border-green-200 bg-green-50`}>
                                   <CardContent className="p-3">
-                                    <div className="flex items-center justify-between mb-2">
+                                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
                                       <div className="flex items-center">
                                         {getTypeIcon('objective')}
                                         <Badge className="bg-green-600 text-white ml-2 text-xs">Objective</Badge>
@@ -161,14 +161,14 @@ export function HierarchyDiagram({
                                           size="sm"
                                           variant="outline"
                                           onClick={() => onAddMetric(objective.id)}
-                                          className="text-xs"
+                                          className="text-xs w-full sm:w-auto"
                                         >
                                           <Plus className="h-3 w-3 mr-1" />
                                           Add Metric
                                         </Button>
                                       )}
                                     </div>
-                                    <h5 className="font-medium text-green-900 text-sm mb-1">{objective.title}</h5>
+                                    <h5 className="font-medium text-green-900 text-xs sm:text-sm mb-1">{objective.title}</h5>
                                     <p className="text-xs text-green-700">{objective.description}</p>
                                   </CardContent>
                                 </Card>
@@ -179,10 +179,10 @@ export function HierarchyDiagram({
                                     <div className="flex justify-center">
                                       <ChevronDown className="h-4 w-4 text-gray-400" />
                                     </div>
-                                    <div className="ml-8 space-y-2">
+                                    <div className="ml-4 sm:ml-8 space-y-2">
                                       {childMetrics.map((metric) => (
                                         <Card key={metric.id} className={`border ${getTypeColor('metric')} border-purple-200 bg-purple-50`}>
-                                          <CardContent className="p-2">
+                                          <CardContent className="p-2 sm:p-3">
                                             <div className="flex items-center mb-1">
                                               {getTypeIcon('metric')}
                                               <Badge className="bg-purple-600 text-white ml-2 text-xs">Success Metric</Badge>

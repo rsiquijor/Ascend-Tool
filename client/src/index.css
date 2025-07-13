@@ -2,6 +2,50 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Mobile-specific optimizations */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    touch-action: manipulation;
+  }
+  
+  /* Improve touch targets for mobile */
+  button, 
+  [role="button"], 
+  input[type="submit"], 
+  input[type="button"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Prevent zoom on inputs in iOS */
+  input, 
+  select, 
+  textarea {
+    font-size: 16px;
+  }
+  
+  @media (max-width: 768px) {
+    /* Ensure proper text sizing on mobile */
+    body {
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    
+    /* Better spacing for mobile */
+    .container {
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+  }
+}
+
 :root {
   --background: hsl(0, 0%, 100%);
   --foreground: hsl(20, 14.3%, 4.1%);

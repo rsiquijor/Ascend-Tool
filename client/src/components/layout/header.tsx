@@ -4,10 +4,15 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
 import { MinimalChat } from "@/components/chat/minimal-chat";
 import { useAuth } from "@/hooks/useAuth";
-import { Plus, LogOut, Settings, User } from "lucide-react";
+import { Plus, LogOut, Settings, User, Menu } from "lucide-react";
 import ascendLogo from "@assets/Screenshot 2025-07-11 081115_1752235929155.png";
 
-export default function Header() {
+interface HeaderProps {
+  sidebarOpen: boolean;
+  setSidebarOpen: (open: boolean) => void;
+}
+
+export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
   const { user, isLoading } = useAuth();
 
   const getInitials = (firstName?: string, lastName?: string, email?: string) => {
@@ -44,25 +49,35 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center">
+            {/* Mobile menu button */}
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mr-2 lg:hidden"
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
+            
             <div className="flex-shrink-0">
               <img 
                 src={ascendLogo} 
                 alt="ASCEND" 
-                className="h-12 w-auto object-contain"
+                className="h-8 sm:h-10 lg:h-12 w-auto object-contain"
               />
             </div>
           </div>
           
-          {/* Center section with AI Chat */}
-          <div className="flex-1 flex justify-center px-8">
+          {/* Center section with AI Chat - Hidden on mobile */}
+          <div className="hidden md:flex flex-1 justify-center px-4 lg:px-8">
             <MinimalChat />
           </div>
           
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-4">
             <CreateVisionDialog>
-              <Button className="bg-primary text-white hover:bg-blue-700">
-                <Plus className="h-4 w-4 mr-2" />
-                Create New Vision
+              <Button className="bg-primary text-white hover:bg-blue-700" size="sm">
+                <Plus className="h-4 w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Create New Vision</span>
               </Button>
             </CreateVisionDialog>
             
