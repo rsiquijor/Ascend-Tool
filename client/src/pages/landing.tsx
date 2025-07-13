@@ -17,12 +17,7 @@ export default function Landing() {
                 className="h-12 w-auto object-contain"
               />
             </div>
-            <Button 
-              onClick={() => window.location.href = '/api/login'}
-              className="bg-primary text-white hover:bg-blue-700"
-            >
-              Get Started
-            </Button>
+            
           </div>
         </div>
       </header>
