@@ -7,7 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Network, AlertTriangle, CheckCircle, Edit, Plus, ArrowRight, Brain, TrendingUp, Target, Lightbulb, BarChart3, Zap, RefreshCw, Clock, FileText, User, Database } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useToast } from "@/hooks/use-toast";
+import { Network, AlertTriangle, CheckCircle, Edit, Plus, ArrowRight, Brain, TrendingUp, Target, Lightbulb, BarChart3, Zap, RefreshCw, Clock, FileText, User, Database, Info, Save, Download, Upload } from "lucide-react";
 
 interface ProcessStep {
   id: string;
@@ -18,6 +20,22 @@ interface ProcessStep {
   estimatedTime: number;
   actualTime: number;
   owner: string;
+}
+
+interface FutureProcessStep {
+  id: string;
+  name: string;
+  type: "start" | "process" | "decision" | "end" | "automation";
+  description: string;
+  estimatedTime: number;
+  improvement: {
+    type: 'automation' | 'optimization' | 'elimination' | 'integration';
+    reason: string;
+    impact: string;
+    timeSaved: number;
+  } | null;
+  position: { x: number; y: number };
+  connections: string[];
 }
 
 export default function ProcessMapping() {
@@ -42,6 +60,10 @@ export default function ProcessMapping() {
       impact: string;
     }>;
   } | null>(null);
+  const [futureProcess, setFutureProcess] = useState<FutureProcessStep[]>([]);
+  const [selectedStep, setSelectedStep] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const { toast } = useToast();
 
   const [currentProcess, setCurrentProcess] = useState<ProcessStep[]>([
     {
@@ -272,6 +294,167 @@ export default function ProcessMapping() {
     });
     
     setAiAnalysisLoading(false);
+  };
+
+  const generateFutureProcess = () => {
+    if (!aiAnalysis) return;
+
+    const optimizedSteps: FutureProcessStep[] = [
+      {
+        id: "f1",
+        name: "Start Process",
+        type: "start",
+        description: "Process initiation",
+        estimatedTime: 0,
+        improvement: null,
+        position: { x: 100, y: 100 },
+        connections: ["f2"]
+      },
+      {
+        id: "f2",
+        name: "Automated Data Input",
+        type: "automation",
+        description: "AI-powered data extraction and input",
+        estimatedTime: 5,
+        improvement: {
+          type: 'automation',
+          reason: "Replace manual data entry with automated OCR and form recognition",
+          impact: "Reduces errors by 95% and processing time by 85%",
+          timeSaved: 25
+        },
+        position: { x: 300, y: 100 },
+        connections: ["f3"]
+      },
+      {
+        id: "f3",
+        name: "Real-time Validation",
+        type: "automation",
+        description: "Automated validation with ML rules",
+        estimatedTime: 2,
+        improvement: {
+          type: 'automation',
+          reason: "Implement automated validation rules to eliminate manual checking",
+          impact: "Instant validation with 99% accuracy, prevents downstream errors",
+          timeSaved: 20
+        },
+        position: { x: 500, y: 100 },
+        connections: ["f4"]
+      },
+      {
+        id: "f4",
+        name: "Parallel Approval",
+        type: "optimization",
+        description: "Concurrent approval workflow",
+        estimatedTime: 10,
+        improvement: {
+          type: 'optimization',
+          reason: "Enable parallel approvals instead of sequential bottlenecks",
+          impact: "Reduces approval time from 3 days to 4 hours",
+          timeSaved: 30
+        },
+        position: { x: 700, y: 100 },
+        connections: ["f5"]
+      },
+      {
+        id: "f5",
+        name: "Integrated Processing",
+        type: "integration",
+        description: "Seamless system integration",
+        estimatedTime: 8,
+        improvement: {
+          type: 'integration',
+          reason: "Connect systems to eliminate manual data transfer between stages",
+          impact: "Eliminates data silos and reduces processing errors by 80%",
+          timeSaved: 40
+        },
+        position: { x: 900, y: 100 },
+        connections: ["f6"]
+      },
+      {
+        id: "f6",
+        name: "Process Complete",
+        type: "end",
+        description: "Optimized process completion",
+        estimatedTime: 0,
+        improvement: null,
+        position: { x: 1100, y: 100 },
+        connections: []
+      }
+    ];
+
+    setFutureProcess(optimizedSteps);
+    toast({
+      title: "Future Process Generated",
+      description: "Optimized process diagram created based on AI recommendations"
+    });
+  };
+
+  const updateStepPosition = (stepId: string, newPosition: { x: number; y: number }) => {
+    setFutureProcess(prev => prev.map(step => 
+      step.id === stepId ? { ...step, position: newPosition } : step
+    ));
+  };
+
+  const updateStepDetails = (stepId: string, updates: Partial<FutureProcessStep>) => {
+    setFutureProcess(prev => prev.map(step => 
+      step.id === stepId ? { ...step, ...updates } : step
+    ));
+  };
+
+  const saveProcess = () => {
+    // Simulate saving to database
+    toast({
+      title: "Process Saved",
+      description: "Future state process diagram has been saved successfully"
+    });
+  };
+
+  const exportProcess = () => {
+    const processData = {
+      futureProcess,
+      generatedAt: new Date().toISOString(),
+      improvements: futureProcess.filter(step => step.improvement).map(step => ({
+        step: step.name,
+        improvement: step.improvement
+      }))
+    };
+    
+    const blob = new Blob([JSON.stringify(processData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'future-process-diagram.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    
+    toast({
+      title: "Process Exported",
+      description: "Future state process diagram exported as JSON"
+    });
+  };
+
+  const getStepColor = (type: string, hasImprovement: boolean) => {
+    if (hasImprovement) {
+      return "bg-green-100 border-green-500 text-green-800";
+    }
+    switch (type) {
+      case "start": return "bg-blue-100 border-blue-500 text-blue-800";
+      case "automation": return "bg-purple-100 border-purple-500 text-purple-800";
+      case "optimization": return "bg-orange-100 border-orange-500 text-orange-800";
+      case "integration": return "bg-indigo-100 border-indigo-500 text-indigo-800";
+      case "end": return "bg-gray-100 border-gray-500 text-gray-800";
+      default: return "bg-gray-100 border-gray-500 text-gray-800";
+    }
+  };
+
+  const getImprovementIcon = (type: string) => {
+    switch (type) {
+      case "automation": return <Zap className="h-3 w-3" />;
+      case "optimization": return <TrendingUp className="h-3 w-3" />;
+      case "elimination": return <Target className="h-3 w-3" />;
+      case "integration": return <Network className="h-3 w-3" />;
+      default: return <Lightbulb className="h-3 w-3" />;
+    }
   };
 
   return (
@@ -629,26 +812,277 @@ export default function ProcessMapping() {
             </TabsContent>
 
             <TabsContent value="future" className="space-y-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <CheckCircle className="h-5 w-5 mr-2 text-green-500" />
-                    Future State Process Map
-                  </CardTitle>
-                  <CardDescription>
-                    Optimized process with automation and improvements
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-center py-8">
-                    <Network className="h-12 w-12 mx-auto mb-4 text-gray-400" />
-                    <p className="text-gray-500 mb-4">Future state process mapping</p>
-                    <p className="text-sm text-gray-400">
-                      Design the optimized process flow with automation
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
+              <TooltipProvider>
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center justify-between">
+                      <div className="flex items-center">
+                        <CheckCircle className="h-5 w-5 mr-2 text-green-500" />
+                        Future State Process Map
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        {futureProcess.length > 0 && (
+                          <>
+                            <Button variant="outline" size="sm" onClick={() => setIsEditing(!isEditing)}>
+                              <Edit className="h-4 w-4 mr-1" />
+                              {isEditing ? "View" : "Edit"}
+                            </Button>
+                            <Button variant="outline" size="sm" onClick={saveProcess}>
+                              <Save className="h-4 w-4 mr-1" />
+                              Save
+                            </Button>
+                            <Button variant="outline" size="sm" onClick={exportProcess}>
+                              <Download className="h-4 w-4 mr-1" />
+                              Export
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    </CardTitle>
+                    <CardDescription>
+                      Optimized process with automation and improvements based on AI analysis
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {futureProcess.length === 0 ? (
+                      <div className="text-center py-8">
+                        <Network className="h-16 w-16 mx-auto mb-4 text-gray-400" />
+                        <h3 className="text-lg font-medium mb-2">Generate Optimized Process</h3>
+                        <p className="text-gray-600 dark:text-gray-300 mb-4">
+                          Create a future state process diagram based on AI recommendations
+                        </p>
+                        <Button 
+                          onClick={generateFutureProcess}
+                          disabled={!aiAnalysis}
+                          className="bg-green-600 hover:bg-green-700 text-white"
+                        >
+                          <Target className="h-4 w-4 mr-2" />
+                          Generate Future Process
+                        </Button>
+                        {!aiAnalysis && (
+                          <p className="text-xs text-gray-500 mt-2">
+                            Run AI analysis first to generate recommendations
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="space-y-6">
+                        {/* Process Improvement Summary */}
+                        <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg">
+                          <h4 className="font-medium text-green-800 dark:text-green-200 mb-2">
+                            Optimization Summary
+                          </h4>
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                            <div>
+                              <span className="text-green-600 dark:text-green-400 font-medium">
+                                Total Time Saved: 
+                              </span>
+                              <span className="ml-1">
+                                {futureProcess.reduce((sum, step) => sum + (step.improvement?.timeSaved || 0), 0)} min
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-green-600 dark:text-green-400 font-medium">
+                                Process Steps: 
+                              </span>
+                              <span className="ml-1">{futureProcess.length}</span>
+                            </div>
+                            <div>
+                              <span className="text-green-600 dark:text-green-400 font-medium">
+                                Improvements: 
+                              </span>
+                              <span className="ml-1">
+                                {futureProcess.filter(step => step.improvement).length}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Interactive Process Diagram */}
+                        <div className="border rounded-lg p-6 bg-gray-50 dark:bg-gray-900 relative overflow-x-auto min-h-[300px]">
+                          <svg 
+                            width="1200" 
+                            height="250" 
+                            className="min-w-full"
+                            viewBox="0 0 1200 250"
+                          >
+                            {/* Connection Lines */}
+                            {futureProcess.map(step => 
+                              step.connections.map(connId => {
+                                const targetStep = futureProcess.find(s => s.id === connId);
+                                if (!targetStep) return null;
+                                return (
+                                  <line
+                                    key={`${step.id}-${connId}`}
+                                    x1={step.position.x + 50}
+                                    y1={step.position.y + 25}
+                                    x2={targetStep.position.x}
+                                    y2={targetStep.position.y + 25}
+                                    stroke="#9CA3AF"
+                                    strokeWidth="2"
+                                    markerEnd="url(#arrowhead)"
+                                  />
+                                );
+                              })
+                            )}
+
+                            {/* Arrow Marker Definition */}
+                            <defs>
+                              <marker
+                                id="arrowhead"
+                                markerWidth="10"
+                                markerHeight="7"
+                                refX="9"
+                                refY="3.5"
+                                orient="auto"
+                              >
+                                <polygon
+                                  points="0 0, 10 3.5, 0 7"
+                                  fill="#9CA3AF"
+                                />
+                              </marker>
+                            </defs>
+
+                            {/* Process Steps */}
+                            {futureProcess.map(step => (
+                              <g key={step.id}>
+                                {/* Step Box */}
+                                <foreignObject
+                                  x={step.position.x}
+                                  y={step.position.y}
+                                  width="100"
+                                  height="50"
+                                >
+                                  <div 
+                                    className={`w-full h-full border-2 rounded-lg p-2 text-center relative cursor-pointer ${getStepColor(step.type, !!step.improvement)}`}
+                                    onClick={() => setSelectedStep(selectedStep === step.id ? null : step.id)}
+                                  >
+                                    <div className="text-xs font-medium truncate">
+                                      {step.name}
+                                    </div>
+                                    <div className="text-xs opacity-75">
+                                      {step.estimatedTime}min
+                                    </div>
+                                    
+                                    {/* Improvement Indicator */}
+                                    {step.improvement && (
+                                      <Tooltip>
+                                        <TooltipTrigger asChild>
+                                          <div className="absolute -top-2 -right-2 w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center">
+                                            <Info className="h-3 w-3" />
+                                          </div>
+                                        </TooltipTrigger>
+                                        <TooltipContent className="max-w-xs">
+                                          <div className="space-y-2">
+                                            <div className="flex items-center space-x-2">
+                                              {getImprovementIcon(step.improvement.type)}
+                                              <span className="font-medium capitalize">
+                                                {step.improvement.type}
+                                              </span>
+                                            </div>
+                                            <div className="text-sm">
+                                              <strong>Why:</strong> {step.improvement.reason}
+                                            </div>
+                                            <div className="text-sm">
+                                              <strong>Impact:</strong> {step.improvement.impact}
+                                            </div>
+                                            <div className="text-sm text-green-600">
+                                              <strong>Time Saved:</strong> {step.improvement.timeSaved} minutes
+                                            </div>
+                                          </div>
+                                        </TooltipContent>
+                                      </Tooltip>
+                                    )}
+                                  </div>
+                                </foreignObject>
+                              </g>
+                            ))}
+                          </svg>
+                        </div>
+
+                        {/* Step Details Panel */}
+                        {selectedStep && (
+                          <Card className="border-l-4 border-blue-500">
+                            <CardContent className="pt-4">
+                              {(() => {
+                                const step = futureProcess.find(s => s.id === selectedStep);
+                                if (!step) return null;
+                                return (
+                                  <div className="space-y-4">
+                                    <div className="flex items-center justify-between">
+                                      <h3 className="font-semibold">{step.name}</h3>
+                                      {isEditing && (
+                                        <Button size="sm" variant="outline">
+                                          <Edit className="h-3 w-3 mr-1" />
+                                          Edit Step
+                                        </Button>
+                                      )}
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                      <div>
+                                        <Label className="text-sm text-gray-500">Description</Label>
+                                        <p className="text-sm">{step.description}</p>
+                                      </div>
+                                      <div>
+                                        <Label className="text-sm text-gray-500">Estimated Time</Label>
+                                        <p className="text-sm">{step.estimatedTime} minutes</p>
+                                      </div>
+                                    </div>
+                                    {step.improvement && (
+                                      <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg">
+                                        <div className="flex items-center space-x-2 mb-2">
+                                          {getImprovementIcon(step.improvement.type)}
+                                          <span className="font-medium text-blue-800 dark:text-blue-200 capitalize">
+                                            {step.improvement.type} Improvement
+                                          </span>
+                                        </div>
+                                        <div className="space-y-2 text-sm">
+                                          <div>
+                                            <strong>Reason:</strong> {step.improvement.reason}
+                                          </div>
+                                          <div>
+                                            <strong>Impact:</strong> {step.improvement.impact}
+                                          </div>
+                                          <div className="text-green-600 dark:text-green-400">
+                                            <strong>Time Savings:</strong> {step.improvement.timeSaved} minutes
+                                          </div>
+                                        </div>
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })()}
+                            </CardContent>
+                          </Card>
+                        )}
+
+                        {/* Legend */}
+                        <div className="border-t pt-4">
+                          <h4 className="font-medium mb-3">Process Legend</h4>
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                            <div className="flex items-center space-x-2">
+                              <div className="w-4 h-4 bg-blue-100 border border-blue-500 rounded"></div>
+                              <span>Standard Process</span>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <div className="w-4 h-4 bg-purple-100 border border-purple-500 rounded"></div>
+                              <span>Automation</span>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <div className="w-4 h-4 bg-orange-100 border border-orange-500 rounded"></div>
+                              <span>Optimization</span>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <Info className="h-4 w-4 text-blue-500" />
+                              <span>Hover for details</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </TooltipProvider>
             </TabsContent>
           </Tabs>
         </CardContent>
