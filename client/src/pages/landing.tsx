@@ -42,9 +42,7 @@ export default function Landing() {
             <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
               The ASCEND Framework
             </h2>
-            <p className="text-lg text-gray-600 dark:text-gray-300">
-              Six structured phases for successful digital transformation
-            </p>
+            <p className="text-lg text-gray-600 dark:text-gray-300">Six structured phases for a value-driven smart digital transformation</p>
           </div>
           
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
