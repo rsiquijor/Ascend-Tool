@@ -175,3 +175,10 @@ Changelog:
   - Increased header height from h-16 to h-20 to accommodate larger logo
   - Made logo bigger in app header with responsive sizing (h-10 sm:h-12 lg:h-16)
   - Removed default "New Vision" button from CreateVisionDialog component
+  - Added navigation buttons (home, back, forward) to header
+  - Made AI chat visible on mobile screens (removed responsive hiding)
+- July 13, 2025. Enhanced hierarchy diagram to show complete parent-child relationships:
+  - Added connection counters showing linked items (Goals show objective count, Objectives show metric count)
+  - Created "Unlinked Items" section to display orphaned objectives/metrics not properly connected
+  - Fixed display to show complete hierarchy: Master Vision → Goals → Objectives → Success Metrics
+  - Identified data integrity issue where objective needs to be linked to a goal for proper hierarchy

@@ -32,24 +32,15 @@ export function HierarchyDiagram({
   const objectives = visionGoals.filter(item => item.type === 'objective');
   const metrics = visionGoals.filter(item => item.type === 'metric');
 
-  console.log("Hierarchy Debug:", {
-    totalVisionGoals: visionGoals.length,
-    goals: goals.length,
-    objectives: objectives.length,
-    metrics: metrics.length,
-    visionGoalsData: visionGoals
-  });
-
+  // Show orphaned objectives (not linked to any goal)
+  const orphanedObjectives = objectives.filter(obj => obj.parentGoalId === null || !goals.find(g => g.id === obj.parentGoalId));
+  
   const getChildrenForGoal = (goalId: number) => {
-    const children = objectives.filter(obj => obj.parentGoalId === goalId);
-    console.log(`Goal ${goalId} has ${children.length} objectives:`, children);
-    return children;
+    return objectives.filter(obj => obj.parentGoalId === goalId);
   };
 
   const getMetricsForObjective = (objectiveId: number) => {
-    const childMetrics = metrics.filter(metric => metric.parentGoalId === objectiveId);
-    console.log(`Objective ${objectiveId} has ${childMetrics.length} metrics:`, childMetrics);
-    return childMetrics;
+    return metrics.filter(metric => metric.parentGoalId === objectiveId);
   };
 
   const getTypeIcon = (type: string) => {
@@ -236,6 +227,64 @@ export function HierarchyDiagram({
                 Add First Goal
               </Button>
             )}
+          </div>
+        )}
+
+        {/* Show orphaned objectives that aren't linked to goals */}
+        {orphanedObjectives.length > 0 && (
+          <div className="mt-8 border-t pt-6">
+            <div className="text-center mb-4">
+              <h4 className="text-sm font-medium text-orange-600">Unlinked Items</h4>
+              <p className="text-xs text-gray-500">These items need to be properly connected to the hierarchy</p>
+            </div>
+            
+            {orphanedObjectives.map((objective) => {
+              const childMetrics = getMetricsForObjective(objective.id);
+              
+              return (
+                <div key={objective.id} className="space-y-3 mb-4">
+                  {/* Orphaned Objective */}
+                  <div className="flex justify-center px-2">
+                    <Card className="w-full max-w-lg border-2 border-orange-200 bg-orange-50">
+                      <CardContent className="p-3">
+                        <div className="flex items-center mb-2">
+                          {getTypeIcon('objective')}
+                          <Badge className="bg-orange-600 text-white ml-2 text-xs">Unlinked Objective</Badge>
+                          <span className="ml-2 text-xs text-orange-600 font-medium">
+                            {childMetrics.length} {childMetrics.length === 1 ? 'Metric' : 'Metrics'}
+                          </span>
+                        </div>
+                        <h5 className="font-medium text-orange-900 text-sm mb-1">{objective.title}</h5>
+                        <p className="text-xs text-orange-700">{objective.description}</p>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Success Metrics for orphaned objective */}
+                  {childMetrics.length > 0 && (
+                    <>
+                      <div className="flex justify-center">
+                        <ChevronDown className="h-4 w-4 text-gray-400" />
+                      </div>
+                      <div className="ml-4 sm:ml-8 space-y-2">
+                        {childMetrics.map((metric) => (
+                          <Card key={metric.id} className="border border-purple-200 bg-purple-50">
+                            <CardContent className="p-2 sm:p-3">
+                              <div className="flex items-center mb-1">
+                                {getTypeIcon('metric')}
+                                <Badge className="bg-purple-600 text-white ml-2 text-xs">Success Metric</Badge>
+                              </div>
+                              <h6 className="font-medium text-purple-900 text-xs mb-1">{metric.title}</h6>
+                              <p className="text-xs text-purple-700">{metric.description}</p>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
