@@ -188,3 +188,11 @@ Changelog:
   - Includes all 6 framework steps with detailed descriptions and current project status
   - Features automatic pagination, professional formatting, and date-stamped filenames
   - Uses jsPDF library for client-side PDF generation with real project data integration
+- July 13, 2025. Created comprehensive settings page with privacy controls and stakeholder management:
+  - Added project privacy toggle (private/public visibility settings)
+  - Implemented stakeholder invitation system via email addresses
+  - Created access management interface to view and remove stakeholder access
+  - Added project_sharing database table and API routes for sharing functionality
+  - Enhanced database schema with isPublic column for projects
+  - Added "Manage Settings" button in sidebar navigation
+  - Built complete CRUD operations for project sharing and privacy management
