@@ -126,6 +126,22 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
           <div className="space-y-2">
             {quickActions.map((action) => {
               const Icon = action.icon;
+              const href = action.name === "View Progress" ? "/deliver" : "#";
+              
+              if (action.name === "View Progress") {
+                return (
+                  <Link key={action.name} href={href}>
+                    <button
+                      className="w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md transition-all"
+                      onClick={() => setSidebarOpen(false)}
+                    >
+                      <Icon className="h-4 w-4 mr-2 inline flex-shrink-0" />
+                      <span className="truncate">{action.name}</span>
+                    </button>
+                  </Link>
+                );
+              }
+              
               return (
                 <button
                   key={action.name}
