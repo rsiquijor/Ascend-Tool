@@ -230,3 +230,9 @@ Changelog:
   - Added shortened tab labels for mobile screens with full labels on larger screens
   - Enhanced tab styling with proper padding and text sizing for different screen sizes
   - Applied consistent responsive behavior across Execute, Navigate, Deliver, and Cascade phases
+- July 13, 2025. Enhanced landing page features and brand messaging:
+  - Added "Cascading & Communication" feature section with Share2 icon and purple styling
+  - Feature highlights multi-stakeholder engagement tools, document sharing, and collaborative workflows
+  - Updated hero tagline from "Transform and Evolve using:" to "Don't just evolve. Disrupt. ASCEND."
+  - Strengthened brand messaging to emphasize disruption over gradual evolution
+  - Improved visual representation of comprehensive stakeholder management capabilities
