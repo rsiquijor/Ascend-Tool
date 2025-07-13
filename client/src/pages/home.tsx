@@ -81,7 +81,7 @@ export default function Home() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <p className="text-gray-600 dark:text-gray-300">Transform and evolve using the ASCEND framework</p>
+          <p className="text-gray-600 dark:text-gray-300">ASCEND Tool -- The lever for your vision, the fulcrum for smarter transformation</p>
         </div>
         <CreateVisionDialog>
           <Button className="bg-primary text-white hover:bg-blue-700">
