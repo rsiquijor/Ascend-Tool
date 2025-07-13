@@ -94,8 +94,8 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
             </div>
           </div>
           
-          {/* Center section with AI Chat - Hidden on mobile */}
-          <div className="hidden md:flex flex-1 justify-center px-4 lg:px-8">
+          {/* Center section with AI Chat */}
+          <div className="flex flex-1 justify-center px-2 sm:px-4 lg:px-8">
             <MinimalChat />
           </div>
           
