@@ -228,7 +228,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
         </div>
         
         <div className="p-4 lg:p-6">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 hidden lg:block">Framework</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 hidden lg:block">Steps</h2>
           <nav className="space-y-2">
             {navigationItems.map((item) => {
               const Icon = item.icon;
