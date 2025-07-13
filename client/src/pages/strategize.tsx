@@ -113,15 +113,15 @@ export default function Strategize() {
           Overview
         </Button>
         <Button
-          variant={activeSection === "roadmap" ? "default" : "outline"}
-          onClick={() => setActiveSection("roadmap")}
-        >Roadmap Viewer</Button>
-        <Button
           variant={activeSection === "goals" ? "default" : "outline"}
           onClick={() => setActiveSection("goals")}
         >
           Goals & Objectives
         </Button>
+        <Button
+          variant={activeSection === "roadmap" ? "default" : "outline"}
+          onClick={() => setActiveSection("roadmap")}
+        >Roadmap Viewer</Button>
       </div>
       {/* Overview Section */}
       {activeSection === "overview" && (
