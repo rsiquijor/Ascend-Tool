@@ -100,7 +100,6 @@ export default function Assess() {
           </p>
         </div>
       </div>
-
       {/* Progress Indicator */}
       <Card>
         <CardContent className="pt-6">
@@ -119,7 +118,6 @@ export default function Assess() {
           </div>
         </CardContent>
       </Card>
-
       {/* Navigation */}
       <div className="flex space-x-4">
         <Button
@@ -141,7 +139,6 @@ export default function Assess() {
           Results
         </Button>
       </div>
-
       {/* Overview Section */}
       {activeSection === "overview" && (
         <div className="space-y-6">
@@ -232,12 +229,10 @@ export default function Assess() {
           </div>
         </div>
       )}
-
       {/* Assessment Section */}
       {activeSection === "assessment" && (
         <AssessmentForm onComplete={handleAssessmentComplete} />
       )}
-
       {/* Results Section */}
       {activeSection === "results" && (
         <div className="space-y-6">
@@ -279,9 +274,7 @@ export default function Assess() {
                   };
                   handleAssessmentComplete(testResults);
                 }}
-              >
-                Compare Maturity
-              </Button>
+              >High Maturity</Button>
             </div>
           </div>
           
