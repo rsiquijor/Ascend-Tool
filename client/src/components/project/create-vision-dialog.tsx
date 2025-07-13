@@ -115,12 +115,7 @@ export function CreateVisionDialog({ projectId, trigger, editingVision, onClose,
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        {trigger || (
-          <Button>
-            <Plus className="w-4 h-4 mr-2" />
-            New Vision
-          </Button>
-        )}
+        {trigger}
       </DialogTrigger>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
