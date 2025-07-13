@@ -77,12 +77,11 @@ export function MinimalChat() {
         variant="outline"
         size="sm"
         onClick={() => setIsOpen(!isOpen)}
-        className={isOpen ? "bg-primary text-white" : ""}
+        className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 bg-[#2094f3]"
       >
         <MessageCircle className="h-4 w-4 mr-2" />
         AI Assistant
       </Button>
-
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/20">
           <Card className="w-full max-w-md h-96 flex flex-col">
