@@ -46,9 +46,6 @@ export default function Landing() {
             >
               Start Your Transformation
             </Button>
-            <Button size="lg" variant="outline">
-              Learn More
-            </Button>
           </div>
         </div>
       </section>
