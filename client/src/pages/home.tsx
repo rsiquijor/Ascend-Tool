@@ -96,7 +96,7 @@ export default function Home() {
         <CardHeader>
           <CardTitle className="flex items-center">
             <Activity className="h-5 w-5 mr-2" />
-            ASCEND Framework Overview
+            ASCEND Framework Steps:
           </CardTitle>
           <CardDescription>
             Six structured phases for successful digital transformation
