@@ -203,3 +203,9 @@ Changelog:
   - Includes estimated costs, responsible teams, and categorization
   - Creates strategic initiatives from goals and implementation tasks from objectives
   - Provides user feedback with success notifications and error handling for missing data
+- July 13, 2025. Enhanced roadmap builder with visual GANTT chart display:
+  - Added toggle between List View and GANTT View for roadmap visualization
+  - Implemented interactive GANTT chart with timeline bars, priority color coding, and cost information
+  - Visual timeline shows project duration, priority levels (red=high, yellow=medium, green=low), and estimated costs
+  - GANTT chart includes date range headers, progress bars, and comprehensive legend
+  - Responsive design with horizontal scrolling for complex roadmaps

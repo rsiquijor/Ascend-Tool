@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar, Plus, Edit, Trash2, Clock, DollarSign, Users } from "lucide-react";
+import { Calendar, Plus, Edit, Trash2, Clock, DollarSign, Users, BarChart3 } from "lucide-react";
 import type { MasterVision, VisionGoal } from "@shared/schema";
 
 interface RoadmapItem {
@@ -30,6 +30,7 @@ interface RoadmapBuilderProps {
 
 export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
   const { toast } = useToast();
+  const [viewMode, setViewMode] = useState<"list" | "gantt">("list");
   
   // Fetch master visions for the project
   const { data: masterVisions = [] } = useQuery<MasterVision[]>({
@@ -225,6 +226,31 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
 
   const totalCost = roadmapItems.reduce((sum, item) => sum + item.estimatedCost, 0);
 
+  // Helper function to get date range for GANTT chart
+  const getDateRange = () => {
+    if (roadmapItems.length === 0) return { start: new Date(), end: new Date() };
+    
+    const dates = roadmapItems.flatMap(item => [new Date(item.startDate), new Date(item.endDate)]);
+    return {
+      start: new Date(Math.min(...dates.map(d => d.getTime()))),
+      end: new Date(Math.max(...dates.map(d => d.getTime())))
+    };
+  };
+
+  // Helper function to calculate position in GANTT
+  const calculatePosition = (startDate: string, endDate: string, rangeStart: Date, rangeEnd: Date) => {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    const totalDays = (rangeEnd.getTime() - rangeStart.getTime()) / (1000 * 60 * 60 * 24);
+    const startOffset = (start.getTime() - rangeStart.getTime()) / (1000 * 60 * 60 * 24);
+    const duration = (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24);
+    
+    return {
+      left: (startOffset / totalDays) * 100,
+      width: (duration / totalDays) * 100
+    };
+  };
+
   return (
     <div className="space-y-6">
       <Card>
@@ -243,6 +269,14 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
               <Button onClick={handleBuildRoadmap} variant="outline" className="border-blue-500 text-blue-600 hover:bg-blue-50">
                 <Calendar className="h-4 w-4 mr-2" />
                 Build Roadmap
+              </Button>
+              <Button 
+                onClick={() => setViewMode(viewMode === "list" ? "gantt" : "list")}
+                variant="outline" 
+                className="border-purple-500 text-purple-600 hover:bg-purple-50"
+              >
+                <BarChart3 className="h-4 w-4 mr-2" />
+                {viewMode === "list" ? "GANTT View" : "List View"}
               </Button>
               <Button onClick={handleAddItem} className="bg-secondary text-white hover:bg-green-700">
                 <Plus className="h-4 w-4 mr-2" />
@@ -385,62 +419,150 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
             </Card>
           )}
 
-          <div className="space-y-4">
-            {roadmapItems.map((item) => (
-              <Card key={item.id} className="hover:shadow-md transition-shadow">
-                <CardContent className="pt-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center space-x-3">
-                      <h3 className="font-semibold text-lg">{item.title}</h3>
-                      <Badge className={getPriorityColor(item.priority)}>
-                        {item.priority}
-                      </Badge>
-                      <Badge className={getStatusColor(item.status)}>
-                        {item.status}
-                      </Badge>
+          {viewMode === "list" ? (
+            <div className="space-y-4">
+              {roadmapItems.map((item) => (
+                <Card key={item.id} className="hover:shadow-md transition-shadow">
+                  <CardContent className="pt-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center space-x-3">
+                        <h3 className="font-semibold text-lg">{item.title}</h3>
+                        <Badge className={getPriorityColor(item.priority)}>
+                          {item.priority}
+                        </Badge>
+                        <Badge className={getStatusColor(item.status)}>
+                          {item.status}
+                        </Badge>
+                      </div>
+                      <div className="flex space-x-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setEditingItem(item);
+                            setShowAddForm(true);
+                          }}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleDeleteItem(item.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </div>
-                    <div className="flex space-x-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          setEditingItem(item);
-                          setShowAddForm(true);
-                        }}
-                      >
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleDeleteItem(item.id)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                    <p className="text-gray-600 dark:text-gray-300 mb-4">{item.description}</p>
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+                      <div className="flex items-center space-x-2">
+                        <Calendar className="h-4 w-4 text-gray-500" />
+                        <span>{item.startDate} - {item.endDate}</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <DollarSign className="h-4 w-4 text-gray-500" />
+                        <span>${item.estimatedCost.toLocaleString()}</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Users className="h-4 w-4 text-gray-500" />
+                        <span>{item.assignee}</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Badge variant="outline">{item.category}</Badge>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                <h3 className="font-semibold mb-4">GANTT Chart View</h3>
+                {roadmapItems.length === 0 ? (
+                  <div className="text-center text-gray-500 py-8">
+                    No roadmap items to display. Click "Build Roadmap" to generate items from your goals.
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <div className="min-w-[800px]">
+                      {/* Timeline Header */}
+                      <div className="flex border-b border-gray-200 dark:border-gray-700 mb-4">
+                        <div className="w-48 font-semibold text-sm p-2">Initiative</div>
+                        <div className="flex-1 relative">
+                          <div className="flex justify-between text-xs text-gray-500 mb-2 px-2">
+                            <span>{getDateRange().start.toLocaleDateString()}</span>
+                            <span>{getDateRange().end.toLocaleDateString()}</span>
+                          </div>
+                          <div className="h-6 bg-gray-100 dark:bg-gray-700 rounded"></div>
+                        </div>
+                      </div>
+                      
+                      {/* GANTT Bars */}
+                      <div className="space-y-3">
+                        {roadmapItems.map((item) => {
+                          const dateRange = getDateRange();
+                          const position = calculatePosition(item.startDate, item.endDate, dateRange.start, dateRange.end);
+                          
+                          return (
+                            <div key={item.id} className="flex items-center">
+                              <div className="w-48 pr-4">
+                                <div className="text-sm font-medium truncate">{item.title}</div>
+                                <div className="flex space-x-1 mt-1">
+                                  <Badge className={`text-xs ${getPriorityColor(item.priority)}`}>
+                                    {item.priority}
+                                  </Badge>
+                                  <Badge variant="outline" className="text-xs">
+                                    {item.category}
+                                  </Badge>
+                                </div>
+                              </div>
+                              <div className="flex-1 relative h-8">
+                                <div className="absolute inset-0 bg-gray-100 dark:bg-gray-700 rounded"></div>
+                                <div
+                                  className={`absolute h-full rounded flex items-center px-2 text-white text-xs font-medium ${
+                                    item.priority === 'high' ? 'bg-red-500' :
+                                    item.priority === 'medium' ? 'bg-yellow-500' : 'bg-green-500'
+                                  }`}
+                                  style={{
+                                    left: `${position.left}%`,
+                                    width: `${Math.max(position.width, 2)}%`
+                                  }}
+                                >
+                                  <span className="truncate">
+                                    {item.title} - ${item.estimatedCost.toLocaleString()}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      
+                      {/* Legend */}
+                      <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <div className="flex space-x-6 text-sm">
+                          <div className="flex items-center space-x-2">
+                            <div className="w-4 h-4 bg-red-500 rounded"></div>
+                            <span>High Priority</span>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <div className="w-4 h-4 bg-yellow-500 rounded"></div>
+                            <span>Medium Priority</span>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <div className="w-4 h-4 bg-green-500 rounded"></div>
+                            <span>Low Priority</span>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                  <p className="text-gray-600 dark:text-gray-300 mb-4">{item.description}</p>
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
-                    <div className="flex items-center space-x-2">
-                      <Calendar className="h-4 w-4 text-gray-500" />
-                      <span>{item.startDate} - {item.endDate}</span>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <DollarSign className="h-4 w-4 text-gray-500" />
-                      <span>${item.estimatedCost.toLocaleString()}</span>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <Users className="h-4 w-4 text-gray-500" />
-                      <span>{item.assignee}</span>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <Badge variant="outline">{item.category}</Badge>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                )}
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
