@@ -172,7 +172,7 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
-              Comprehensive Digital Transformation Tools
+              ASCEND Transformation Tool
             </h2>
             <p className="text-lg text-gray-600 dark:text-gray-300">
               Everything you need to successfully transform your organization
