@@ -86,7 +86,6 @@ export default function Strategize() {
           </p>
         </div>
       </div>
-
       {/* Progress Indicator */}
       <Card>
         <CardContent className="pt-6">
@@ -105,7 +104,6 @@ export default function Strategize() {
           </div>
         </CardContent>
       </Card>
-
       {/* Navigation */}
       <div className="flex space-x-4">
         <Button
@@ -117,9 +115,7 @@ export default function Strategize() {
         <Button
           variant={activeSection === "roadmap" ? "default" : "outline"}
           onClick={() => setActiveSection("roadmap")}
-        >
-          Roadmap Builder
-        </Button>
+        >Roadmap Viewer</Button>
         <Button
           variant={activeSection === "goals" ? "default" : "outline"}
           onClick={() => setActiveSection("goals")}
@@ -127,7 +123,6 @@ export default function Strategize() {
           Goals & Objectives
         </Button>
       </div>
-
       {/* Overview Section */}
       {activeSection === "overview" && (
         <div className="space-y-6">
@@ -611,12 +606,10 @@ export default function Strategize() {
           </div>
         </div>
       )}
-
       {/* Roadmap Builder Section */}
       {activeSection === "roadmap" && (
         <RoadmapBuilder />
       )}
-
       {/* Goals & Objectives Section */}
       {activeSection === "goals" && (
         <div className="space-y-6">
