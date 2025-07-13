@@ -211,9 +211,7 @@ export default function Landing() {
           <h2 className="text-3xl font-bold mb-4">
             Ready to Transform Your Organization?
           </h2>
-          <p className="text-xl mb-8 opacity-90">
-            Join thousands of organizations already using the ASCEND framework to drive successful digital transformations.
-          </p>
+          <p className="text-xl mb-8 opacity-90">Leverage the ASCEND framework to drive successful digital transformations.</p>
           <Button 
             size="lg" 
             variant="secondary"
