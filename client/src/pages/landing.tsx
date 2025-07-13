@@ -25,7 +25,7 @@ export default function Landing() {
             Evolve. Disrupt. ASCEND.
 
 
-            <span className="block text-primary">
+            <span className="block text-primary pt-[22px] pb-[22px]">
             The ASCEND 
             Framework & Tool</span>
           </h1>
