@@ -149,7 +149,7 @@ export default function SettingsPage() {
         <div className="flex items-center space-x-3 mb-8">
           <Settings className="h-8 w-8 text-primary" />
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Project Settings</h1>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Vision Settings</h1>
             <p className="text-gray-600 dark:text-gray-300">Manage privacy and stakeholder access for your transformation projects</p>
           </div>
         </div>
