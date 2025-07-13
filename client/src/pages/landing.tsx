@@ -231,9 +231,7 @@ export default function Landing() {
           <p className="text-gray-400 mb-4">
             Digital Transformation Framework for Organizational Evolution
           </p>
-          <p className="text-gray-500 text-sm">
-            © 2024 ASCEND Framework. All rights reserved.
-          </p>
+          <p className="text-gray-500 text-sm">© 2024 ASCEND Tool. All rights reserved.</p>
         </div>
       </footer>
     </div>
