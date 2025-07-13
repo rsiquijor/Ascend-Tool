@@ -265,22 +265,35 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
                 Plan and track your digital transformation initiatives
               </CardDescription>
             </div>
-            <div className="flex space-x-2">
-              <Button onClick={handleBuildRoadmap} variant="outline" className="border-blue-500 text-blue-600 hover:bg-blue-50">
-                <Calendar className="h-4 w-4 mr-2" />
-                Build Roadmap
+            <div className="flex flex-col sm:flex-row gap-2 sm:space-x-2 sm:gap-0">
+              <Button 
+                onClick={handleBuildRoadmap} 
+                variant="outline" 
+                className="border-blue-500 text-blue-600 hover:bg-blue-50 text-xs sm:text-sm py-2 px-3"
+                size="sm"
+              >
+                <Calendar className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                <span className="hidden sm:inline">Build Roadmap</span>
+                <span className="sm:hidden">Build</span>
               </Button>
               <Button 
                 onClick={() => setViewMode(viewMode === "list" ? "gantt" : "list")}
                 variant="outline" 
-                className="border-purple-500 text-purple-600 hover:bg-purple-50"
+                className="border-purple-500 text-purple-600 hover:bg-purple-50 text-xs sm:text-sm py-2 px-3"
+                size="sm"
               >
-                <BarChart3 className="h-4 w-4 mr-2" />
-                {viewMode === "list" ? "GANTT View" : "List View"}
+                <BarChart3 className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                <span className="hidden sm:inline">{viewMode === "list" ? "GANTT View" : "List View"}</span>
+                <span className="sm:hidden">{viewMode === "list" ? "GANTT" : "List"}</span>
               </Button>
-              <Button onClick={handleAddItem} className="bg-secondary text-white hover:bg-green-700">
-                <Plus className="h-4 w-4 mr-2" />
-                Add Initiative
+              <Button 
+                onClick={handleAddItem} 
+                className="bg-secondary text-white hover:bg-green-700 text-xs sm:text-sm py-2 px-3"
+                size="sm"
+              >
+                <Plus className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                <span className="hidden sm:inline">Add Initiative</span>
+                <span className="sm:hidden">Add</span>
               </Button>
             </div>
           </div>
@@ -406,11 +419,19 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
                       onChange={(e) => setEditingItem({...editingItem, assignee: e.target.value})}
                     />
                   </div>
-                  <div className="flex justify-end space-x-2">
-                    <Button type="button" variant="outline" onClick={() => setShowAddForm(false)}>
+                  <div className="flex flex-col sm:flex-row justify-end gap-2 sm:space-x-2 sm:gap-0">
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      onClick={() => setShowAddForm(false)}
+                      className="order-2 sm:order-1"
+                    >
                       Cancel
                     </Button>
-                    <Button type="submit" className="bg-secondary text-white hover:bg-green-700">
+                    <Button 
+                      type="submit" 
+                      className="bg-secondary text-white hover:bg-green-700 order-1 sm:order-2"
+                    >
                       Save Initiative
                     </Button>
                   </div>
@@ -434,23 +455,27 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
                           {item.status}
                         </Badge>
                       </div>
-                      <div className="flex space-x-2">
+                      <div className="flex space-x-1 sm:space-x-2">
                         <Button
                           size="sm"
                           variant="outline"
+                          className="p-1 sm:p-2"
                           onClick={() => {
                             setEditingItem(item);
                             setShowAddForm(true);
                           }}
                         >
-                          <Edit className="h-4 w-4" />
+                          <Edit className="h-3 w-3 sm:h-4 sm:w-4" />
+                          <span className="sr-only">Edit</span>
                         </Button>
                         <Button
                           size="sm"
                           variant="outline"
+                          className="p-1 sm:p-2"
                           onClick={() => handleDeleteItem(item.id)}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-3 w-3 sm:h-4 sm:w-4" />
+                          <span className="sr-only">Delete</span>
                         </Button>
                       </div>
                     </div>
