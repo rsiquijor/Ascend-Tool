@@ -249,9 +249,7 @@ export default function Assess() {
               </p>
             </div>
             <div className="flex gap-2">
-              <span className="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-md border border-gray-300 dark:border-gray-600">
-                Compare Maturity
-              </span>
+              
               <Button 
                 size="sm" 
                 variant="outline"
