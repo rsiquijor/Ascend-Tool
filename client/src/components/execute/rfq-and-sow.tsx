@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Save, FileText, Download, Edit } from "lucide-react";
+import { Plus, Save, FileText, Download, Edit, CheckCircle, Clock, UserCheck, Mail } from "lucide-react";
 
 interface RFQData {
   id?: number;
@@ -54,7 +54,15 @@ interface RFQData {
   commercialWeight: number;
   experienceWeight: number;
   
-  status: 'draft' | 'published' | 'closed';
+  // Approval Process
+  approvers: string[];
+  approvalComments: string;
+  submittedForApproval: boolean;
+  submittedDate?: string;
+  approvedBy: string[];
+  approvalDate?: string;
+  
+  status: 'draft' | 'requested' | 'active' | 'closed';
 }
 
 export default function RFQAndSoW() {
@@ -88,15 +96,94 @@ export default function RFQAndSoW() {
     technicalWeight: 40,
     commercialWeight: 35,
     experienceWeight: 25,
+    approvers: [],
+    approvalComments: '',
+    submittedForApproval: false,
+    approvedBy: [],
     status: 'draft'
   });
 
   const [savedRFQs, setSavedRFQs] = useState<RFQData[]>([]);
   const [isEditing, setIsEditing] = useState(false);
   const [selectedRFQ, setSelectedRFQ] = useState<number | null>(null);
+  const [newApproverEmail, setNewApproverEmail] = useState('');
 
-  const handleInputChange = (field: keyof RFQData, value: string | number) => {
+  const handleInputChange = (field: keyof RFQData, value: string | number | string[] | boolean) => {
     setRFQData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const addApprover = () => {
+    if (newApproverEmail && !rfqData.approvers.includes(newApproverEmail)) {
+      setRFQData(prev => ({
+        ...prev,
+        approvers: [...prev.approvers, newApproverEmail]
+      }));
+      setNewApproverEmail('');
+    }
+  };
+
+  const removeApprover = (email: string) => {
+    setRFQData(prev => ({
+      ...prev,
+      approvers: prev.approvers.filter(approver => approver !== email)
+    }));
+  };
+
+  const submitForApproval = () => {
+    if (rfqData.approvers.length === 0) {
+      toast({
+        title: "No Approvers",
+        description: "Please add at least one approver before submitting.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const updatedRFQ = {
+      ...rfqData,
+      submittedForApproval: true,
+      submittedDate: new Date().toISOString().split('T')[0],
+      status: 'requested' as const
+    };
+
+    setRFQData(updatedRFQ);
+    
+    // Update the saved RFQ if editing
+    if (selectedRFQ) {
+      setSavedRFQs(prev => prev.map(rfq => rfq.id === selectedRFQ ? updatedRFQ : rfq));
+    }
+
+    toast({
+      title: "Submitted for Approval",
+      description: "RFQ has been submitted to approvers. Status changed to 'Requested'."
+    });
+  };
+
+  const simulateApproval = (approverEmail: string) => {
+    const updatedApprovedBy = [...rfqData.approvedBy, approverEmail];
+    const allApproved = rfqData.approvers.every(approver => updatedApprovedBy.includes(approver));
+
+    const updatedRFQ = {
+      ...rfqData,
+      approvedBy: updatedApprovedBy,
+      ...(allApproved && {
+        status: 'active' as const,
+        approvalDate: new Date().toISOString().split('T')[0]
+      })
+    };
+
+    setRFQData(updatedRFQ);
+
+    if (selectedRFQ) {
+      setSavedRFQs(prev => prev.map(rfq => rfq.id === selectedRFQ ? updatedRFQ : rfq));
+    }
+
+    toast({
+      title: allApproved ? "RFQ Approved!" : "Partial Approval",
+      description: allApproved 
+        ? "All approvers have approved. Status changed to 'Active'."
+        : `Approved by ${approverEmail}. Waiting for remaining approvals.`
+    });
   };
 
   const handleSave = () => {
@@ -168,6 +255,10 @@ export default function RFQAndSoW() {
       technicalWeight: 40,
       commercialWeight: 35,
       experienceWeight: 25,
+      approvers: [],
+      approvalComments: '',
+      submittedForApproval: false,
+      approvedBy: [],
       status: 'draft'
     });
     setSelectedRFQ(null);
@@ -305,9 +396,26 @@ Experience (${rfqData.experienceWeight}%)
                       {rfq.projectDescription}
                     </p>
                     <div className="flex items-center space-x-2">
-                      <Badge variant={rfq.status === 'draft' ? 'secondary' : rfq.status === 'published' ? 'default' : 'outline'}>
+                      <Badge variant={
+                        rfq.status === 'draft' ? 'secondary' : 
+                        rfq.status === 'requested' ? 'outline' : 
+                        rfq.status === 'active' ? 'default' : 
+                        'destructive'
+                      }>
                         {rfq.status}
                       </Badge>
+                      {rfq.status === 'requested' && (
+                        <span className="text-xs text-amber-600 dark:text-amber-400 flex items-center">
+                          <Clock className="h-3 w-3 mr-1" />
+                          Pending Approval ({rfq.approvedBy.length}/{rfq.approvers.length})
+                        </span>
+                      )}
+                      {rfq.status === 'active' && (
+                        <span className="text-xs text-green-600 dark:text-green-400 flex items-center">
+                          <CheckCircle className="h-3 w-3 mr-1" />
+                          Approved
+                        </span>
+                      )}
                       <span className="text-sm text-gray-500">
                         Budget: {rfq.budgetRange || 'Not specified'}
                       </span>
@@ -367,7 +475,7 @@ Experience (${rfqData.experienceWeight}%)
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="overview" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1 h-auto p-1">
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1 h-auto p-1">
             <TabsTrigger value="overview" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
               Overview
             </TabsTrigger>
@@ -388,6 +496,10 @@ Experience (${rfqData.experienceWeight}%)
             <TabsTrigger value="evaluation" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
               <span className="hidden sm:inline">Evaluation</span>
               <span className="sm:hidden">Eval</span>
+            </TabsTrigger>
+            <TabsTrigger value="approval" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+              <span className="hidden sm:inline">Approval</span>
+              <span className="sm:hidden">Approve</span>
             </TabsTrigger>
           </TabsList>
 
@@ -710,17 +822,159 @@ Experience (${rfqData.experienceWeight}%)
                 <Label htmlFor="status">RFQ Status</Label>
                 <Select
                   value={rfqData.status}
-                  onValueChange={(value: 'draft' | 'published' | 'closed') => handleInputChange('status', value)}
+                  onValueChange={(value: 'draft' | 'requested' | 'active' | 'closed') => handleInputChange('status', value)}
+                  disabled={rfqData.submittedForApproval}
                 >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="draft">Draft</SelectItem>
-                    <SelectItem value="published">Published</SelectItem>
+                    <SelectItem value="requested">Requested</SelectItem>
+                    <SelectItem value="active">Active</SelectItem>
                     <SelectItem value="closed">Closed</SelectItem>
                   </SelectContent>
                 </Select>
+                {rfqData.submittedForApproval && (
+                  <p className="text-xs text-gray-500 mt-1">
+                    Status is managed by the approval process
+                  </p>
+                )}
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="approval" className="space-y-6">
+            <div className="space-y-6">
+              <div>
+                <h3 className="text-lg font-medium mb-4">Approval Process</h3>
+                
+                {/* Approvers Management */}
+                <div className="space-y-4">
+                  <div>
+                    <Label>Approvers</Label>
+                    <div className="flex space-x-2 mt-2">
+                      <Input
+                        placeholder="Enter approver email"
+                        value={newApproverEmail}
+                        onChange={(e) => setNewApproverEmail(e.target.value)}
+                        onKeyPress={(e) => e.key === 'Enter' && addApprover()}
+                        disabled={rfqData.submittedForApproval}
+                      />
+                      <Button 
+                        onClick={addApprover}
+                        disabled={!newApproverEmail || rfqData.submittedForApproval}
+                        variant="outline"
+                      >
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Approvers List */}
+                  {rfqData.approvers.length > 0 && (
+                    <div className="space-y-2">
+                      <Label>Assigned Approvers</Label>
+                      <div className="space-y-2">
+                        {rfqData.approvers.map((approver, index) => (
+                          <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
+                            <div className="flex items-center space-x-3">
+                              <UserCheck className="h-4 w-4 text-gray-400" />
+                              <span className="text-sm">{approver}</span>
+                              {rfqData.approvedBy.includes(approver) && (
+                                <Badge variant="default" className="text-xs">
+                                  <CheckCircle className="h-3 w-3 mr-1" />
+                                  Approved
+                                </Badge>
+                              )}
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              {rfqData.submittedForApproval && !rfqData.approvedBy.includes(approver) && (
+                                <Button
+                                  size="sm"
+                                  onClick={() => simulateApproval(approver)}
+                                  className="bg-green-600 hover:bg-green-700 text-white"
+                                >
+                                  <CheckCircle className="h-3 w-3 mr-1" />
+                                  Approve
+                                </Button>
+                              )}
+                              {!rfqData.submittedForApproval && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => removeApprover(approver)}
+                                >
+                                  Remove
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Approval Comments */}
+                  <div className="space-y-2">
+                    <Label htmlFor="approvalComments">Comments for Approvers</Label>
+                    <Textarea
+                      id="approvalComments"
+                      value={rfqData.approvalComments}
+                      onChange={(e) => handleInputChange('approvalComments', e.target.value)}
+                      placeholder="Add any comments or context for the approvers..."
+                      rows={3}
+                      disabled={rfqData.submittedForApproval}
+                    />
+                  </div>
+
+                  {/* Submission Section */}
+                  {!rfqData.submittedForApproval ? (
+                    <div className="border-t pt-4">
+                      <Button
+                        onClick={submitForApproval}
+                        className="bg-blue-600 hover:bg-blue-700 text-white"
+                        disabled={rfqData.approvers.length === 0}
+                      >
+                        <Mail className="h-4 w-4 mr-2" />
+                        Submit for Approval
+                      </Button>
+                      <p className="text-xs text-gray-500 mt-2">
+                        This will change the status to "Requested" and notify approvers
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="border-t pt-4">
+                      <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
+                        <div className="flex items-center space-x-2 mb-2">
+                          <Clock className="h-4 w-4 text-blue-600" />
+                          <span className="font-medium text-blue-800 dark:text-blue-200">
+                            Submitted for Approval
+                          </span>
+                        </div>
+                        <p className="text-sm text-blue-700 dark:text-blue-300 mb-2">
+                          Submitted on: {rfqData.submittedDate}
+                        </p>
+                        <p className="text-sm text-blue-700 dark:text-blue-300">
+                          Status: {rfqData.approvedBy.length}/{rfqData.approvers.length} approvals received
+                        </p>
+                        {rfqData.status === 'active' && rfqData.approvalDate && (
+                          <div className="mt-2 p-2 bg-green-100 dark:bg-green-900/20 rounded border-l-4 border-green-500">
+                            <div className="flex items-center space-x-2">
+                              <CheckCircle className="h-4 w-4 text-green-600" />
+                              <span className="font-medium text-green-800 dark:text-green-200">
+                                Fully Approved
+                              </span>
+                            </div>
+                            <p className="text-sm text-green-700 dark:text-green-300">
+                              Approved on: {rfqData.approvalDate}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </TabsContent>
