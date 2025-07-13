@@ -182,3 +182,9 @@ Changelog:
   - Created "Unlinked Items" section to display orphaned objectives/metrics not properly connected
   - Fixed display to show complete hierarchy: Master Vision → Goals → Objectives → Success Metrics
   - Identified data integrity issue where objective needs to be linked to a goal for proper hierarchy
+- July 13, 2025. Implemented comprehensive PDF report generation:
+  - Added "Export Report" functionality to sidebar Quick Actions
+  - Generates professional multi-page PDF with executive summary, active projects, and complete ASCEND framework overview
+  - Includes all 6 framework steps with detailed descriptions and current project status
+  - Features automatic pagination, professional formatting, and date-stamped filenames
+  - Uses jsPDF library for client-side PDF generation with real project data integration

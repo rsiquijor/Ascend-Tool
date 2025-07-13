@@ -14,6 +14,9 @@ import {
   X
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useQuery } from "@tanstack/react-query";
+import jsPDF from "jspdf";
+import type { Project, MasterVision, VisionGoal } from "@shared/schema";
 
 const navigationItems = [
   { name: "Dashboard", href: "/", icon: Home },
@@ -38,6 +41,152 @@ interface SidebarProps {
 
 export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
   const [location] = useLocation();
+
+  // Get projects data for report generation
+  const { data: projects = [] } = useQuery<Project[]>({
+    queryKey: ["/api/projects"],
+  });
+
+  const handleExportReport = async () => {
+    try {
+      const pdf = new jsPDF();
+      const pageHeight = pdf.internal.pageSize.height;
+      let yPosition = 20;
+
+      // Add title
+      pdf.setFontSize(20);
+      pdf.text("ASCEND Digital Transformation Report", 20, yPosition);
+      yPosition += 15;
+
+      pdf.setFontSize(12);
+      pdf.text(`Generated on: ${new Date().toLocaleDateString()}`, 20, yPosition);
+      yPosition += 20;
+
+      // Executive Summary
+      pdf.setFontSize(16);
+      pdf.text("Executive Summary", 20, yPosition);
+      yPosition += 10;
+      
+      pdf.setFontSize(10);
+      const summaryText = "This report provides a comprehensive overview of your digital transformation journey using the ASCEND framework. The ASCEND methodology guides organizations through six structured phases: Assess, Strategize, Cascade, Execute, Navigate, and Deliver.";
+      const summaryLines = pdf.splitTextToSize(summaryText, 170);
+      pdf.text(summaryLines, 20, yPosition);
+      yPosition += summaryLines.length * 5 + 10;
+
+      // Projects Overview
+      pdf.setFontSize(16);
+      pdf.text("Active Projects", 20, yPosition);
+      yPosition += 10;
+
+      if (projects.length > 0) {
+        projects.forEach((project, index) => {
+          if (yPosition > pageHeight - 30) {
+            pdf.addPage();
+            yPosition = 20;
+          }
+          
+          pdf.setFontSize(12);
+          pdf.text(`${index + 1}. ${project.name}`, 25, yPosition);
+          yPosition += 7;
+          
+          pdf.setFontSize(10);
+          if (project.description) {
+            const descLines = pdf.splitTextToSize(project.description, 160);
+            pdf.text(descLines, 30, yPosition);
+            yPosition += descLines.length * 5;
+          }
+          
+          pdf.text(`Current Phase: ${project.currentPhase || 'Not started'}`, 30, yPosition);
+          yPosition += 7;
+          pdf.text(`Status: ${project.status || 'Active'}`, 30, yPosition);
+          yPosition += 12;
+        });
+      } else {
+        pdf.setFontSize(10);
+        pdf.text("No active projects found.", 25, yPosition);
+        yPosition += 15;
+      }
+
+      // ASCEND Framework Steps
+      if (yPosition > pageHeight - 100) {
+        pdf.addPage();
+        yPosition = 20;
+      }
+
+      pdf.setFontSize(16);
+      pdf.text("ASCEND Framework Overview", 20, yPosition);
+      yPosition += 15;
+
+      const steps = [
+        {
+          phase: "1. ASSESS",
+          title: "Digital Maturity Assessment",
+          description: "Evaluate current digital capabilities across People, Process, and Technology dimensions to establish baseline maturity levels."
+        },
+        {
+          phase: "2. STRATEGIZE", 
+          title: "Strategic Planning",
+          description: "Define digital transformation vision, goals, and create comprehensive roadmap with timelines and resource allocation."
+        },
+        {
+          phase: "3. CASCADE",
+          title: "Stakeholder Communication", 
+          description: "Communicate transformation strategy across the organization and ensure stakeholder alignment and buy-in."
+        },
+        {
+          phase: "4. EXECUTE",
+          title: "Implementation",
+          description: "Execute transformation initiatives, manage projects, and implement solutions according to the strategic roadmap."
+        },
+        {
+          phase: "5. NAVIGATE",
+          title: "Issue Management",
+          description: "Identify, track, and resolve issues that arise during transformation to maintain momentum and progress."
+        },
+        {
+          phase: "6. DELIVER", 
+          title: "Value Realization",
+          description: "Track progress, measure value delivered, and demonstrate ROI of digital transformation initiatives."
+        }
+      ];
+
+      steps.forEach((step) => {
+        if (yPosition > pageHeight - 40) {
+          pdf.addPage();
+          yPosition = 20;
+        }
+
+        pdf.setFontSize(12);
+        pdf.text(step.phase, 20, yPosition);
+        yPosition += 7;
+        
+        pdf.setFontSize(11);
+        pdf.text(step.title, 25, yPosition);
+        yPosition += 7;
+        
+        pdf.setFontSize(9);
+        const descLines = pdf.splitTextToSize(step.description, 165);
+        pdf.text(descLines, 25, yPosition);
+        yPosition += descLines.length * 4 + 8;
+      });
+
+      // Add footer
+      const totalPages = pdf.internal.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i++) {
+        pdf.setPage(i);
+        pdf.setFontSize(8);
+        pdf.text(`Page ${i} of ${totalPages}`, 180, pageHeight - 10);
+        pdf.text("ASCEND Digital Transformation Platform", 20, pageHeight - 10);
+      }
+
+      // Save the PDF
+      pdf.save(`ASCEND_Report_${new Date().toISOString().split('T')[0]}.pdf`);
+      
+    } catch (error) {
+      console.error("Error generating PDF report:", error);
+      alert("Failed to generate report. Please try again.");
+    }
+  };
 
   const getPhaseColor = (phase?: number) => {
     switch (phase) {
@@ -146,6 +295,11 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
                 <button
                   key={action.name}
                   className="w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md transition-all"
+                  onClick={() => {
+                    if (action.name === "Export Report") {
+                      handleExportReport();
+                    }
+                  }}
                 >
                   <Icon className="h-4 w-4 mr-2 inline flex-shrink-0" />
                   <span className="truncate">{action.name}</span>
