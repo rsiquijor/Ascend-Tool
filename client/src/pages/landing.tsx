@@ -16,7 +16,6 @@ export default function Landing() {
                 alt="ASCEND" 
                 className="h-12 w-auto object-contain"
               />
-              <p className="text-sm text-gray-500">Digital Transformation Framework</p>
             </div>
             <Button 
               onClick={() => window.location.href = '/api/login'}
