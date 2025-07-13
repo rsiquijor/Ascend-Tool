@@ -25,7 +25,7 @@ export default function Landing() {
             Don't just evolve. Disrupt. ASCEND.
             <span className="block text-primary">The ASCEND Framework</span>
           </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-3xl mx-auto">A comprehensive transformation and management tool to seamlessly drive your vision from the boardroom to frontline action.</p>
+          <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-3xl mx-auto">The ASCEND Tool - The lever for your vision, the fulcrum for a smarter digital transformation.   A comprehensive transformation and management tool to seamlessly drive your vision from the boardroom to frontline action.</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button 
               size="lg" 
