@@ -32,12 +32,24 @@ export function HierarchyDiagram({
   const objectives = visionGoals.filter(item => item.type === 'objective');
   const metrics = visionGoals.filter(item => item.type === 'metric');
 
+  console.log("Hierarchy Debug:", {
+    totalVisionGoals: visionGoals.length,
+    goals: goals.length,
+    objectives: objectives.length,
+    metrics: metrics.length,
+    visionGoalsData: visionGoals
+  });
+
   const getChildrenForGoal = (goalId: number) => {
-    return objectives.filter(obj => obj.parentGoalId === goalId);
+    const children = objectives.filter(obj => obj.parentGoalId === goalId);
+    console.log(`Goal ${goalId} has ${children.length} objectives:`, children);
+    return children;
   };
 
   const getMetricsForObjective = (objectiveId: number) => {
-    return metrics.filter(metric => metric.parentGoalId === objectiveId);
+    const childMetrics = metrics.filter(metric => metric.parentGoalId === objectiveId);
+    console.log(`Objective ${objectiveId} has ${childMetrics.length} metrics:`, childMetrics);
+    return childMetrics;
   };
 
   const getTypeIcon = (type: string) => {
