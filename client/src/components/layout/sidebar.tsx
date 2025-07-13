@@ -19,7 +19,7 @@ import jsPDF from "jspdf";
 import type { Project, MasterVision, VisionGoal } from "@shared/schema";
 
 const navigationItems = [
-  { name: "Dashboard", href: "/", icon: Home },
+  { name: "Home", href: "/", icon: Home },
   { name: "Assess", href: "/assess", icon: CheckCircle2, phase: 1, description: "Digital Maturity Index" },
   { name: "Strategize", href: "/strategize", icon: Target, phase: 2, description: "Evolution Roadmap" },
   { name: "Cascade", href: "/cascade", icon: Share2, phase: 3, description: "Stakeholder Communication" },
