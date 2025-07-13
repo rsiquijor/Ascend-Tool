@@ -14,7 +14,7 @@ export default function Landing() {
               <img 
                 src={ascendLogo} 
                 alt="ASCEND" 
-                className="h-8 w-auto object-contain"
+                className="h-12 w-auto object-contain"
               />
               <p className="text-sm text-gray-500">Digital Transformation Framework</p>
             </div>
