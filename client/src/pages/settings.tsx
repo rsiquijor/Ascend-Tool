@@ -42,7 +42,7 @@ export default function SettingsPage() {
     mutationFn: async ({ projectId, isPublic }: { projectId: number; isPublic: boolean }) => {
       return apiRequest(`/api/projects/${projectId}/privacy`, {
         method: "PATCH",
-        body: { isPublic }
+        body: JSON.stringify({ isPublic })
       });
     },
     onSuccess: () => {
@@ -65,7 +65,7 @@ export default function SettingsPage() {
     mutationFn: async ({ projectId, email }: { projectId: number; email: string }) => {
       return apiRequest(`/api/projects/${projectId}/invite`, {
         method: "POST",
-        body: { email }
+        body: JSON.stringify({ email })
       });
     },
     onSuccess: () => {
@@ -89,7 +89,7 @@ export default function SettingsPage() {
     mutationFn: async ({ projectId, email }: { projectId: number; email: string }) => {
       return apiRequest(`/api/projects/${projectId}/access`, {
         method: "DELETE",
-        body: { email }
+        body: JSON.stringify({ email })
       });
     },
     onSuccess: () => {
