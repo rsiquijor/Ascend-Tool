@@ -116,6 +116,9 @@ export function HierarchyDiagram({
                           <div className="flex items-center">
                             {getTypeIcon('goal')}
                             <Badge className="bg-blue-600 text-white ml-2 text-xs sm:text-sm">Goal</Badge>
+                            <span className="ml-2 text-xs text-blue-600 font-medium">
+                              {childObjectives.length} {childObjectives.length === 1 ? 'Objective' : 'Objectives'}
+                            </span>
                           </div>
                           {onAddObjective && (
                             <Button
@@ -155,6 +158,9 @@ export function HierarchyDiagram({
                                       <div className="flex items-center">
                                         {getTypeIcon('objective')}
                                         <Badge className="bg-green-600 text-white ml-2 text-xs">Objective</Badge>
+                                        <span className="ml-2 text-xs text-green-600 font-medium">
+                                          {childMetrics.length} {childMetrics.length === 1 ? 'Metric' : 'Metrics'}
+                                        </span>
                                       </div>
                                       {onAddMetric && (
                                         <Button
