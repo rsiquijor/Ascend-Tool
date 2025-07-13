@@ -179,17 +179,16 @@ export function DocumentList({ projectId }: DocumentListProps) {
       ) : (
         <div className="grid gap-4">
           {documents.map((document: Document) => (
-            <Card key={document.id} className="hover:shadow-md transition-shadow">
+            <Card key={document.id} className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => setViewingDocument(document)}>
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
                   <div className="flex items-start space-x-3">
-                    <button
-                      onClick={() => setViewingDocument(document)}
-                      className="text-2xl mt-1 hover:scale-110 transition-transform cursor-pointer"
-                      title="Click to view file"
+                    <div
+                      className="text-2xl mt-1 hover:scale-110 transition-transform"
+                      title={`Click to ${document.fileType.startsWith('video/') ? 'play' : 'view'} file`}
                     >
                       {getFileTypeIcon(document.fileType)}
-                    </button>
+                    </div>
                     <div className="flex-1 min-w-0">
                       <CardTitle className="text-base font-medium text-gray-900 truncate">
                         {document.title}
@@ -199,25 +198,35 @@ export function DocumentList({ projectId }: DocumentListProps) {
                           {document.description}
                         </p>
                       )}
+                      <p className="text-xs text-blue-600 mt-1 font-medium">
+                        {document.fileType.startsWith('video/') ? '▶ Click to play' : 
+                         document.fileType.startsWith('image/') ? '👁 Click to view' : 
+                         document.fileType.startsWith('audio/') ? '🔊 Click to play' :
+                         '📄 Click to open'}
+                      </p>
                     </div>
                   </div>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="sm">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <MoreVertical className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => handleDownload(document)}>
+                      <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleDownload(document); }}>
                         <Download className="h-4 w-4 mr-2" />
                         Download
                       </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => setEditingDocument(document)}>
+                      <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setEditingDocument(document); }}>
                         <Edit3 className="h-4 w-4 mr-2" />
                         Edit
                       </DropdownMenuItem>
                       <DropdownMenuItem 
-                        onClick={() => handleDelete(document.id)}
+                        onClick={(e) => { e.stopPropagation(); handleDelete(document.id); }}
                         className="text-red-600"
                       >
                         <Trash2 className="h-4 w-4 mr-2" />
