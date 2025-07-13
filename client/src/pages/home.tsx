@@ -81,7 +81,7 @@ export default function Home() {
       {/* Header */}
       <div className="flex justify-between items-center font-extrabold">
         <div>
-          <p className="text-gray-600 dark:text-gray-300">ASCEND Tool -- The lever for your vision, the fulcrum for smarter transformation</p>
+          <p className="text-gray-600 dark:text-gray-300">Your vision’s lever. Your transformation’s fulcrum. Don’t merely evolve—ASCEND.</p>
         </div>
         <CreateVisionDialog>
           <Button className="bg-primary text-white hover:bg-blue-700">
