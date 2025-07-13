@@ -124,12 +124,25 @@ export default function Cascade() {
       </Card>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-5">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="documents">Documents</TabsTrigger>
-          <TabsTrigger value="business-cases">Business Cases</TabsTrigger>
-          <TabsTrigger value="communication">Communication</TabsTrigger>
-          <TabsTrigger value="stakeholders">Stakeholders</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1 h-auto p-1">
+          <TabsTrigger value="overview" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+            Overview
+          </TabsTrigger>
+          <TabsTrigger value="documents" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+            Documents
+          </TabsTrigger>
+          <TabsTrigger value="business-cases" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+            <span className="hidden sm:inline">Business Cases</span>
+            <span className="sm:hidden">Business</span>
+          </TabsTrigger>
+          <TabsTrigger value="communication" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+            <span className="hidden sm:inline">Communication</span>
+            <span className="sm:hidden">Comm</span>
+          </TabsTrigger>
+          <TabsTrigger value="stakeholders" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+            <span className="hidden sm:inline">Stakeholders</span>
+            <span className="sm:hidden">Stake</span>
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6">

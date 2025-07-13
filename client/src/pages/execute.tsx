@@ -44,12 +44,25 @@ export default function Execute() {
       </Card>
 
       <Tabs defaultValue="process-mapping" className="w-full">
-        <TabsList className="grid w-full grid-cols-5">
-          <TabsTrigger value="process-mapping">Process Mapping</TabsTrigger>
-          <TabsTrigger value="solution-design">Solution Design</TabsTrigger>
-          <TabsTrigger value="project-charter">Project Charter</TabsTrigger>
-          <TabsTrigger value="okrs">OKRs</TabsTrigger>
-          <TabsTrigger value="tasks">Tasks</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1 h-auto p-1">
+          <TabsTrigger value="process-mapping" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+            <span className="hidden sm:inline">Process Mapping</span>
+            <span className="sm:hidden">Process</span>
+          </TabsTrigger>
+          <TabsTrigger value="solution-design" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+            <span className="hidden sm:inline">Solution Design</span>
+            <span className="sm:hidden">Solution</span>
+          </TabsTrigger>
+          <TabsTrigger value="project-charter" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+            <span className="hidden sm:inline">Project Charter</span>
+            <span className="sm:hidden">Charter</span>
+          </TabsTrigger>
+          <TabsTrigger value="okrs" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+            OKRs
+          </TabsTrigger>
+          <TabsTrigger value="tasks" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+            Tasks
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="process-mapping">

@@ -41,11 +41,22 @@ export default function Deliver() {
       </Card>
 
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="momentum">Momentum Tracker</TabsTrigger>
-          <TabsTrigger value="value">Value Calculator</TabsTrigger>
-          <TabsTrigger value="roi">ROI Dashboard</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 gap-1 h-auto p-1">
+          <TabsTrigger value="overview" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+            Overview
+          </TabsTrigger>
+          <TabsTrigger value="momentum" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+            <span className="hidden sm:inline">Momentum Tracker</span>
+            <span className="sm:hidden">Momentum</span>
+          </TabsTrigger>
+          <TabsTrigger value="value" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+            <span className="hidden sm:inline">Value Calculator</span>
+            <span className="sm:hidden">Value</span>
+          </TabsTrigger>
+          <TabsTrigger value="roi" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+            <span className="hidden sm:inline">ROI Dashboard</span>
+            <span className="sm:hidden">ROI</span>
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview">

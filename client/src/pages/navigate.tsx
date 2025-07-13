@@ -151,11 +151,20 @@ export default function Navigate() {
       </Card>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="issues">Issues Tracker</TabsTrigger>
-          <TabsTrigger value="analytics">Analytics</TabsTrigger>
-          <TabsTrigger value="resolution">Resolution</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 gap-1 h-auto p-1">
+          <TabsTrigger value="overview" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+            Overview
+          </TabsTrigger>
+          <TabsTrigger value="issues" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+            <span className="hidden sm:inline">Issues Tracker</span>
+            <span className="sm:hidden">Issues</span>
+          </TabsTrigger>
+          <TabsTrigger value="analytics" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+            Analytics
+          </TabsTrigger>
+          <TabsTrigger value="resolution" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+            Resolution
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6">
