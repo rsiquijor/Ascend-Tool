@@ -36,24 +36,44 @@ export function FileViewerDialog({
 
     const fileType = document.fileType.toLowerCase();
     
+    console.log('File viewer debug:', {
+      fileName: document.fileName,
+      fileType: document.fileType,
+      filePath: document.filePath
+    });
+    
     // For images
     if (fileType.startsWith('image/')) {
       return (
-        <div className="flex items-center justify-center bg-gray-50 rounded-lg min-h-[400px]">
+        <div className="flex items-center justify-center bg-gray-50 rounded-lg min-h-[400px] relative">
           <img
             src={document.filePath}
             alt={document.fileName}
             className="max-w-full max-h-[600px] object-contain rounded-lg"
+            onLoad={() => {
+              console.log('Image loaded successfully:', document.filePath);
+            }}
             onError={(e) => {
+              console.error('Image failed to load:', document.filePath, e);
               const target = e.target as HTMLImageElement;
               target.style.display = 'none';
-              target.nextElementSibling!.classList.remove('hidden');
+              const errorDiv = target.parentElement?.querySelector('.error-message') as HTMLElement;
+              if (errorDiv) {
+                errorDiv.classList.remove('hidden');
+              }
             }}
           />
-          <div className="hidden text-center text-gray-500">
+          <div className="error-message hidden text-center text-gray-500 absolute inset-0 flex flex-col items-center justify-center">
             <div className="text-4xl mb-4">🖼️</div>
             <p>Image preview not available</p>
-            <p className="text-sm mt-2">The file might be corrupted or the format is not supported.</p>
+            <p className="text-sm mt-2">Path: {document.filePath}</p>
+            <p className="text-sm">The file might be corrupted or the format is not supported.</p>
+            <div className="mt-4 space-x-2">
+              <Button onClick={() => window.open(document.filePath, '_blank')} size="sm" variant="outline">
+                <ExternalLink className="h-3 w-3 mr-1" />
+                Try External Link
+              </Button>
+            </div>
           </div>
         </div>
       );
