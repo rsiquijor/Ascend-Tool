@@ -220,3 +220,7 @@ Changelog:
   - Added minimize, maximize, and close buttons with proper window state management
   - Implemented drag functionality with viewport boundary constraints
   - Window automatically centers on first open and maintains position during drag operations
+  - Added full resize functionality with 8 resize handles (corners and edges)
+  - Enhanced scrolling with custom scrollbar styling for better UX
+  - Window maintains size constraints (min 300x200px) and stays within viewport bounds
+  - Smooth resize operations with proper cursor feedback and visual handles

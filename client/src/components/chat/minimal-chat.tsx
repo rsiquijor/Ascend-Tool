@@ -26,8 +26,11 @@ export function MinimalChat() {
   const [isMinimized, setIsMinimized] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [size, setSize] = useState({ width: 384, height: 500 }); // Default w-96 h-[500px]
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
+  const [isResizing, setIsResizing] = useState(false);
+  const [resizeHandle, setResizeHandle] = useState('');
   const chatWindowRef = useRef<HTMLDivElement>(null);
   
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -52,28 +55,70 @@ export function MinimalChat() {
     setIsDragging(true);
   };
 
+  // Resize functionality
+  const handleResizeMouseDown = (e: React.MouseEvent, handle: string) => {
+    e.stopPropagation();
+    setIsResizing(true);
+    setResizeHandle(handle);
+  };
+
   const handleMouseMove = (e: MouseEvent) => {
-    if (!isDragging) return;
-    
-    const newX = e.clientX - dragOffset.x;
-    const newY = e.clientY - dragOffset.y;
-    
-    // Keep window within viewport bounds
-    const maxX = window.innerWidth - 400; // account for window width
-    const maxY = window.innerHeight - 500; // account for window height
-    
-    setPosition({
-      x: Math.max(0, Math.min(newX, maxX)),
-      y: Math.max(0, Math.min(newY, maxY))
-    });
+    if (isDragging && !isResizing) {
+      const newX = e.clientX - dragOffset.x;
+      const newY = e.clientY - dragOffset.y;
+      
+      // Keep window within viewport bounds
+      const maxX = window.innerWidth - size.width;
+      const maxY = window.innerHeight - size.height;
+      
+      setPosition({
+        x: Math.max(0, Math.min(newX, maxX)),
+        y: Math.max(0, Math.min(newY, maxY))
+      });
+    } else if (isResizing && chatWindowRef.current) {
+      const rect = chatWindowRef.current.getBoundingClientRect();
+      let newWidth = size.width;
+      let newHeight = size.height;
+      let newX = position.x;
+      let newY = position.y;
+
+      // Handle different resize directions
+      if (resizeHandle.includes('right')) {
+        newWidth = Math.max(300, e.clientX - rect.left);
+      }
+      if (resizeHandle.includes('left')) {
+        const newLeft = e.clientX;
+        newWidth = Math.max(300, rect.right - newLeft);
+        newX = Math.min(newLeft, rect.right - 300);
+      }
+      if (resizeHandle.includes('bottom')) {
+        newHeight = Math.max(200, e.clientY - rect.top);
+      }
+      if (resizeHandle.includes('top')) {
+        const newTop = e.clientY;
+        newHeight = Math.max(200, rect.bottom - newTop);
+        newY = Math.min(newTop, rect.bottom - 200);
+      }
+
+      // Keep within viewport bounds
+      newWidth = Math.min(newWidth, window.innerWidth - newX);
+      newHeight = Math.min(newHeight, window.innerHeight - newY);
+
+      setSize({ width: newWidth, height: newHeight });
+      if (resizeHandle.includes('left') || resizeHandle.includes('top')) {
+        setPosition({ x: newX, y: newY });
+      }
+    }
   };
 
   const handleMouseUp = () => {
     setIsDragging(false);
+    setIsResizing(false);
+    setResizeHandle('');
   };
 
   useEffect(() => {
-    if (isDragging) {
+    if (isDragging || isResizing) {
       document.addEventListener('mousemove', handleMouseMove);
       document.addEventListener('mouseup', handleMouseUp);
       return () => {
@@ -81,17 +126,17 @@ export function MinimalChat() {
         document.removeEventListener('mouseup', handleMouseUp);
       };
     }
-  }, [isDragging, dragOffset]);
+  }, [isDragging, isResizing, dragOffset, size, position, resizeHandle]);
 
   // Initialize position when window opens
   useEffect(() => {
     if (isOpen && position.x === 0 && position.y === 0) {
       setPosition({
-        x: window.innerWidth / 2 - 200, // center horizontally
-        y: window.innerHeight / 2 - 250  // center vertically
+        x: window.innerWidth / 2 - size.width / 2, // center horizontally
+        y: window.innerHeight / 2 - size.height / 2  // center vertically
       });
     }
-  }, [isOpen]);
+  }, [isOpen, size]);
 
   const sendMessage = async () => {
     if (!inputValue.trim() || isLoading) return;
@@ -161,12 +206,14 @@ export function MinimalChat() {
               isMaximized 
                 ? 'inset-4' 
                 : isMinimized 
-                  ? 'w-80 h-12' 
-                  : 'w-96 h-[500px]'
+                  ? 'h-12' 
+                  : ''
             } ${isDragging ? 'cursor-grabbing' : ''}`}
             style={isMaximized ? {} : {
               left: `${position.x}px`,
               top: `${position.y}px`,
+              width: isMinimized ? '320px' : `${size.width}px`,
+              height: isMinimized ? '48px' : `${size.height}px`,
             }}
           >
             <CardHeader 
@@ -212,8 +259,8 @@ export function MinimalChat() {
             </CardHeader>
             
             {!isMinimized && (
-              <CardContent className="flex-1 flex flex-col p-4">
-                <div className="flex-1 overflow-y-auto space-y-3 mb-4">
+              <CardContent className="flex-1 flex flex-col p-4 min-h-0">
+                <div className="flex-1 overflow-y-auto overflow-x-hidden space-y-3 mb-4 pr-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
                 {messages.map((message) => (
                   <div
                     key={message.id}
@@ -274,6 +321,47 @@ export function MinimalChat() {
                 </Button>
                 </div>
               </CardContent>
+            )}
+            
+            {/* Resize handles - only show when not minimized/maximized */}
+            {!isMinimized && !isMaximized && (
+              <>
+                {/* Corner handles */}
+                <div 
+                  className="absolute bottom-0 right-0 w-3 h-3 cursor-nw-resize bg-gray-300 opacity-50 hover:opacity-100"
+                  onMouseDown={(e) => handleResizeMouseDown(e, 'bottom-right')}
+                />
+                <div 
+                  className="absolute bottom-0 left-0 w-3 h-3 cursor-ne-resize bg-gray-300 opacity-50 hover:opacity-100"
+                  onMouseDown={(e) => handleResizeMouseDown(e, 'bottom-left')}
+                />
+                <div 
+                  className="absolute top-0 right-0 w-3 h-3 cursor-sw-resize bg-gray-300 opacity-50 hover:opacity-100"
+                  onMouseDown={(e) => handleResizeMouseDown(e, 'top-right')}
+                />
+                <div 
+                  className="absolute top-0 left-0 w-3 h-3 cursor-se-resize bg-gray-300 opacity-50 hover:opacity-100"
+                  onMouseDown={(e) => handleResizeMouseDown(e, 'top-left')}
+                />
+                
+                {/* Edge handles */}
+                <div 
+                  className="absolute right-0 top-3 bottom-3 w-1 cursor-ew-resize bg-gray-300 opacity-0 hover:opacity-50"
+                  onMouseDown={(e) => handleResizeMouseDown(e, 'right')}
+                />
+                <div 
+                  className="absolute left-0 top-3 bottom-3 w-1 cursor-ew-resize bg-gray-300 opacity-0 hover:opacity-50"
+                  onMouseDown={(e) => handleResizeMouseDown(e, 'left')}
+                />
+                <div 
+                  className="absolute bottom-0 left-3 right-3 h-1 cursor-ns-resize bg-gray-300 opacity-0 hover:opacity-50"
+                  onMouseDown={(e) => handleResizeMouseDown(e, 'bottom')}
+                />
+                <div 
+                  className="absolute top-0 left-3 right-3 h-1 cursor-ns-resize bg-gray-300 opacity-0 hover:opacity-50"
+                  onMouseDown={(e) => handleResizeMouseDown(e, 'top')}
+                />
+              </>
             )}
           </Card>
         </div>
