@@ -742,6 +742,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Project Sharing routes
+  app.patch("/api/projects/:projectId/privacy", isAuthenticated, async (req: any, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      const { isPublic } = req.body;
+      const userId = req.user.claims.sub;
+      
+      // Check if user owns the project
+      const project = await storage.getProject(projectId);
+      if (!project || project.ownerId !== userId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const updatedProject = await storage.updateProjectPrivacy(projectId, isPublic);
+      res.json(updatedProject);
+    } catch (error) {
+      console.error("Error updating project privacy:", error);
+      res.status(500).json({ message: "Failed to update privacy settings" });
+    }
+  });
+
+  app.post("/api/projects/:projectId/invite", isAuthenticated, async (req: any, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      const { email } = req.body;
+      const userId = req.user.claims.sub;
+      
+      // Check if user owns the project
+      const project = await storage.getProject(projectId);
+      if (!project || project.ownerId !== userId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const sharing = await storage.createProjectSharing({
+        projectId,
+        email,
+        invitedBy: userId,
+        accessLevel: "viewer",
+        status: "pending"
+      });
+      
+      // TODO: Send email invitation here
+      // This would require email service integration
+      
+      res.json(sharing);
+    } catch (error) {
+      console.error("Error inviting stakeholder:", error);
+      res.status(500).json({ message: "Failed to send invitation" });
+    }
+  });
+
+  app.get("/api/sharing-settings", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Get all projects owned by the user
+      const projects = await storage.getUserProjects(userId);
+      const allSharing = [];
+      
+      for (const project of projects) {
+        const sharing = await storage.getProjectSharing(project.id);
+        allSharing.push(...sharing);
+      }
+      
+      res.json(allSharing);
+    } catch (error) {
+      console.error("Error fetching sharing settings:", error);
+      res.status(500).json({ message: "Failed to fetch sharing settings" });
+    }
+  });
+
+  app.delete("/api/projects/:projectId/access", isAuthenticated, async (req: any, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      const { email } = req.body;
+      const userId = req.user.claims.sub;
+      
+      // Check if user owns the project
+      const project = await storage.getProject(projectId);
+      if (!project || project.ownerId !== userId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      await storage.removeProjectSharing(projectId, email);
+      res.json({ message: "Access removed successfully" });
+    } catch (error) {
+      console.error("Error removing access:", error);
+      res.status(500).json({ message: "Failed to remove access" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

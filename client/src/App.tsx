@@ -13,6 +13,7 @@ import Cascade from "@/pages/cascade";
 import Execute from "@/pages/execute";
 import Navigate from "@/pages/navigate";
 import Deliver from "@/pages/deliver";
+import Settings from "@/pages/settings";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -39,6 +40,7 @@ function Router() {
           <Route path="/execute" component={Execute} />
           <Route path="/navigate" component={Navigate} />
           <Route path="/deliver" component={Deliver} />
+          <Route path="/settings" component={Settings} />
         </Layout>
       )}
       <Route component={NotFound} />

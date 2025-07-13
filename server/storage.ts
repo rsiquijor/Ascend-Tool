@@ -14,6 +14,7 @@ import {
   processMaps,
   valueMetrics,
   documents,
+  projectSharing,
   type User,
   type UpsertUser,
   type Organization,
@@ -44,6 +45,8 @@ import {
   type InsertValueMetric,
   type Document,
   type InsertDocument,
+  type ProjectSharing,
+  type InsertProjectSharing,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, asc } from "drizzle-orm";
@@ -148,6 +151,12 @@ export interface IStorage {
   getProjectDocuments(projectId: number): Promise<Document[]>;
   updateDocument(id: number, updates: Partial<InsertDocument>): Promise<Document>;
   deleteDocument(id: number): Promise<void>;
+  
+  // Project Sharing operations
+  createProjectSharing(sharing: InsertProjectSharing): Promise<ProjectSharing>;
+  getProjectSharing(projectId: number): Promise<ProjectSharing[]>;
+  removeProjectSharing(projectId: number, email: string): Promise<void>;
+  updateProjectPrivacy(projectId: number, isPublic: boolean): Promise<Project>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -493,6 +502,42 @@ export class DatabaseStorage implements IStorage {
 
   async deleteDocument(id: number): Promise<void> {
     await db.delete(documents).where(eq(documents.id, id));
+  }
+
+  // Project Sharing operations
+  async createProjectSharing(sharing: InsertProjectSharing): Promise<ProjectSharing> {
+    const [newSharing] = await db
+      .insert(projectSharing)
+      .values(sharing)
+      .returning();
+    return newSharing;
+  }
+
+  async getProjectSharing(projectId: number): Promise<ProjectSharing[]> {
+    return await db
+      .select()
+      .from(projectSharing)
+      .where(eq(projectSharing.projectId, projectId));
+  }
+
+  async removeProjectSharing(projectId: number, email: string): Promise<void> {
+    await db
+      .delete(projectSharing)
+      .where(
+        and(
+          eq(projectSharing.projectId, projectId),
+          eq(projectSharing.email, email)
+        )
+      );
+  }
+
+  async updateProjectPrivacy(projectId: number, isPublic: boolean): Promise<Project> {
+    const [updatedProject] = await db
+      .update(projects)
+      .set({ isPublic, updatedAt: new Date() })
+      .where(eq(projects.id, projectId))
+      .returning();
+    return updatedProject;
   }
 }
 

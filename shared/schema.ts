@@ -62,6 +62,7 @@ export const projects = pgTable("projects", {
   teamSize: integer("team_size"),
   currentPhase: varchar("current_phase", { length: 50 }).default("assess"),
   status: varchar("status", { length: 50 }).default("active"),
+  isPublic: boolean("is_public").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -281,6 +282,17 @@ export const documents = pgTable("documents", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Project Sharing Settings
+export const projectSharing = pgTable("project_sharing", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id),
+  email: varchar("email", { length: 255 }).notNull(),
+  status: varchar("status", { length: 50 }).default("pending"), // pending, accepted, declined
+  invitedBy: varchar("invited_by").notNull().references(() => users.id),
+  invitedAt: timestamp("invited_at").defaultNow(),
+  accessLevel: varchar("access_level", { length: 50 }).default("viewer"), // viewer, collaborator
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   ownedOrganizations: many(organizations),
@@ -391,6 +403,11 @@ export const documentsRelations = relations(documents, ({ one }) => ({
   uploader: one(users, { fields: [documents.uploadedBy], references: [users.id] }),
 }));
 
+export const projectSharingRelations = relations(projectSharing, ({ one }) => ({
+  project: one(projects, { fields: [projectSharing.projectId], references: [projects.id] }),
+  inviter: one(users, { fields: [projectSharing.invitedBy], references: [users.id] }),
+}));
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -437,6 +454,9 @@ export type InsertValueMetric = typeof valueMetrics.$inferInsert;
 export type Document = typeof documents.$inferSelect;
 export type InsertDocument = typeof documents.$inferInsert;
 
+export type ProjectSharing = typeof projectSharing.$inferSelect;
+export type InsertProjectSharing = typeof projectSharing.$inferInsert;
+
 // Zod schemas
 export const insertOrganizationSchema = createInsertSchema(organizations).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertProjectSchema = createInsertSchema(projects).omit({ id: true, createdAt: true, updatedAt: true });
@@ -452,3 +472,4 @@ export const insertIssueSchema = createInsertSchema(issues).omit({ id: true, cre
 export const insertProcessMapSchema = createInsertSchema(processMaps).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertValueMetricSchema = createInsertSchema(valueMetrics).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertDocumentSchema = createInsertSchema(documents).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertProjectSharingSchema = createInsertSchema(projectSharing).omit({ id: true, invitedAt: true });
