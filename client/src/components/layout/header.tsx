@@ -4,7 +4,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
 import { MinimalChat } from "@/components/chat/minimal-chat";
 import { useAuth } from "@/hooks/useAuth";
-import { Plus, LogOut, Settings, User, Menu } from "lucide-react";
+import { Plus, LogOut, Settings, User, Menu, Home, ChevronLeft, ChevronRight } from "lucide-react";
+import { Link } from "wouter";
 import ascendLogo from "@assets/Screenshot 2025-07-11 081115_1752235929155.png";
 
 interface HeaderProps {
@@ -65,6 +66,31 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
                 alt="ASCEND" 
                 className="h-10 sm:h-12 lg:h-16 w-auto object-contain"
               />
+            </div>
+            
+            {/* Navigation buttons */}
+            <div className="hidden sm:flex items-center space-x-1 ml-4">
+              <Link href="/">
+                <Button variant="ghost" size="sm" className="p-2">
+                  <Home className="h-4 w-4" />
+                </Button>
+              </Link>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="p-2" 
+                onClick={() => window.history.back()}
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="p-2" 
+                onClick={() => window.history.forward()}
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
             </div>
           </div>
           
