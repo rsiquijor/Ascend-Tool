@@ -82,9 +82,7 @@ export default function Home() {
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
-          <p className="text-gray-600 dark:text-gray-300">
-            Manage your digital transformation projects using the ASCEND framework
-          </p>
+          <p className="text-gray-600 dark:text-gray-300">Transform and evolve using the ASCEND framework</p>
         </div>
         <CreateVisionDialog>
           <Button className="bg-primary text-white hover:bg-blue-700">
@@ -93,7 +91,6 @@ export default function Home() {
           </Button>
         </CreateVisionDialog>
       </div>
-
       {/* ASCEND Framework Overview */}
       <Card>
         <CardHeader>
@@ -124,7 +121,6 @@ export default function Home() {
           </div>
         </CardContent>
       </Card>
-
       {/* Active Projects */}
       <Card>
         <CardHeader>
@@ -177,7 +173,6 @@ export default function Home() {
           )}
         </CardContent>
       </Card>
-
       {/* Quick Actions */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card>
