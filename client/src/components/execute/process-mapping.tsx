@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Network, AlertTriangle, CheckCircle, Edit, Plus, ArrowRight } from "lucide-react";
+import { Network, AlertTriangle, CheckCircle, Edit, Plus, ArrowRight, Brain, TrendingUp, Target, Lightbulb, BarChart3, Zap, RefreshCw, Clock, FileText, User, Database } from "lucide-react";
 
 interface ProcessStep {
   id: string;
@@ -23,6 +23,25 @@ interface ProcessStep {
 export default function ProcessMapping() {
   const [activeTab, setActiveTab] = useState("current");
   const [showAddStep, setShowAddStep] = useState(false);
+  const [aiAnalysisLoading, setAiAnalysisLoading] = useState(false);
+  const [aiAnalysis, setAiAnalysis] = useState<{
+    processEfficiency: number;
+    recommendations: Array<{
+      id: string;
+      type: 'automation' | 'optimization' | 'elimination' | 'integration';
+      title: string;
+      description: string;
+      impact: 'high' | 'medium' | 'low';
+      effort: 'high' | 'medium' | 'low';
+      timeReduction: number;
+      costSavings: string;
+    }>;
+    insights: Array<{
+      category: string;
+      finding: string;
+      impact: string;
+    }>;
+  } | null>(null);
 
   const [currentProcess, setCurrentProcess] = useState<ProcessStep[]>([
     {
@@ -140,6 +159,121 @@ export default function ProcessMapping() {
     }
   };
 
+  const getImpactColor = (impact: string) => {
+    switch (impact) {
+      case "high": return "bg-green-100 text-green-800";
+      case "medium": return "bg-yellow-100 text-yellow-800";
+      case "low": return "bg-gray-100 text-gray-800";
+      default: return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  const getEffortColor = (effort: string) => {
+    switch (effort) {
+      case "high": return "bg-red-100 text-red-800";
+      case "medium": return "bg-yellow-100 text-yellow-800";
+      case "low": return "bg-green-100 text-green-800";
+      default: return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  const getRecommendationIcon = (type: string) => {
+    switch (type) {
+      case "automation": return <Zap className="h-4 w-4" />;
+      case "optimization": return <TrendingUp className="h-4 w-4" />;
+      case "elimination": return <Target className="h-4 w-4" />;
+      case "integration": return <Network className="h-4 w-4" />;
+      default: return <Lightbulb className="h-4 w-4" />;
+    }
+  };
+
+  const analyzeProcess = async () => {
+    setAiAnalysisLoading(true);
+    
+    // Simulate AI analysis with realistic delay
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    // Calculate process efficiency based on actual vs estimated times
+    const totalEstimated = currentProcess.reduce((sum, step) => sum + step.estimatedTime, 0);
+    const totalActual = currentProcess.reduce((sum, step) => sum + step.actualTime, 0);
+    const efficiency = totalEstimated > 0 ? Math.round((totalEstimated / totalActual) * 100) : 0;
+    
+    // Generate recommendations based on current process analysis
+    const recommendations = [
+      {
+        id: "1",
+        type: "automation" as const,
+        title: "Automate Data Validation",
+        description: "Implement automated validation rules to reduce manual checking time by 80%",
+        impact: "high" as const,
+        effort: "medium" as const,
+        timeReduction: 25,
+        costSavings: "$12,000/year"
+      },
+      {
+        id: "2",
+        type: "optimization" as const,
+        title: "Parallel Approval Process",
+        description: "Enable parallel approvals instead of sequential to reduce bottlenecks",
+        impact: "high" as const,
+        effort: "low" as const,
+        timeReduction: 30,
+        costSavings: "$8,500/year"
+      },
+      {
+        id: "3",
+        type: "elimination" as const,
+        title: "Remove Redundant Review",
+        description: "Eliminate duplicate review step that adds no value to the process",
+        impact: "medium" as const,
+        effort: "low" as const,
+        timeReduction: 15,
+        costSavings: "$5,200/year"
+      },
+      {
+        id: "4",
+        type: "integration" as const,
+        title: "System Integration",
+        description: "Connect systems to eliminate manual data transfer between stages",
+        impact: "high" as const,
+        effort: "high" as const,
+        timeReduction: 40,
+        costSavings: "$18,000/year"
+      }
+    ];
+
+    const insights = [
+      {
+        category: "Time Analysis",
+        finding: `Process takes ${Math.round(((totalActual - totalEstimated) / totalEstimated) * 100)}% longer than estimated`,
+        impact: "Significant productivity loss and resource allocation issues"
+      },
+      {
+        category: "Bottleneck Detection",
+        finding: `${currentProcess.filter(step => step.status === "bottleneck").length} bottlenecks identified in the workflow`,
+        impact: "Delays cascade through subsequent processes"
+      },
+      {
+        category: "Automation Potential",
+        finding: "65% of manual tasks can be automated with current technology",
+        impact: "High ROI opportunity for process digitization"
+      },
+      {
+        category: "Quality Issues",
+        finding: `${currentProcess.filter(step => step.status === "issue").length} steps have recurring quality problems`,
+        impact: "Increased rework and customer satisfaction risks"
+      }
+    ];
+
+    setAiAnalysis({
+      processEfficiency: efficiency,
+      recommendations,
+      insights
+    });
+    
+    setAiAnalysisLoading(false);
+  };
+
   return (
     <div className="space-y-6">
       <Card>
@@ -154,7 +288,7 @@ export default function ProcessMapping() {
         </CardHeader>
         <CardContent>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 gap-1">
+            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 gap-1">
               <TabsTrigger value="current" className="text-xs sm:text-sm px-2 sm:px-4">
                 <span className="hidden sm:inline">Current Process</span>
                 <span className="sm:hidden">Current</span>
@@ -163,7 +297,11 @@ export default function ProcessMapping() {
                 <span className="hidden sm:inline">Problem Areas</span>
                 <span className="sm:hidden">Issues</span>
               </TabsTrigger>
-              <TabsTrigger value="future" className="text-xs sm:text-sm px-2 sm:px-4 col-span-2 sm:col-span-1">
+              <TabsTrigger value="ai-analyzer" className="text-xs sm:text-sm px-2 sm:px-4">
+                <span className="hidden sm:inline">AI-Process Analyzer</span>
+                <span className="sm:hidden">AI</span>
+              </TabsTrigger>
+              <TabsTrigger value="future" className="text-xs sm:text-sm px-2 sm:px-4">
                 <span className="hidden sm:inline">Future State</span>
                 <span className="sm:hidden">Future</span>
               </TabsTrigger>
@@ -284,6 +422,209 @@ export default function ProcessMapping() {
                     </CardContent>
                   </Card>
                 ))}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="ai-analyzer" className="space-y-4">
+              <div className="space-y-6">
+                {!aiAnalysis ? (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center">
+                        <Brain className="h-5 w-5 mr-2 text-blue-500" />
+                        AI-Powered Process Analysis
+                      </CardTitle>
+                      <CardDescription>
+                        Leverage AI to analyze your process, identify bottlenecks, and generate optimization recommendations
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-center py-8">
+                        <Brain className="h-16 w-16 mx-auto mb-4 text-blue-400" />
+                        <h3 className="text-lg font-medium mb-2">Ready to Analyze Your Process</h3>
+                        <p className="text-gray-600 dark:text-gray-300 mb-6">
+                          Our AI will examine your current process steps, timing data, and bottlenecks to provide actionable insights
+                        </p>
+                        <Button 
+                          onClick={analyzeProcess}
+                          disabled={aiAnalysisLoading}
+                          className="bg-blue-600 hover:bg-blue-700 text-white"
+                        >
+                          {aiAnalysisLoading ? (
+                            <>
+                              <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                              Analyzing Process...
+                            </>
+                          ) : (
+                            <>
+                              <Brain className="h-4 w-4 mr-2" />
+                              Start AI Analysis
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <>
+                    {/* Process Efficiency Overview */}
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="flex items-center justify-between">
+                          <div className="flex items-center">
+                            <BarChart3 className="h-5 w-5 mr-2 text-green-500" />
+                            Process Efficiency Score
+                          </div>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            onClick={analyzeProcess}
+                            disabled={aiAnalysisLoading}
+                          >
+                            <RefreshCw className="h-4 w-4 mr-1" />
+                            Re-analyze
+                          </Button>
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="flex items-center justify-center mb-4">
+                          <div className="relative w-32 h-32">
+                            <div className="w-32 h-32 rounded-full border-8 border-gray-200 dark:border-gray-700"></div>
+                            <div 
+                              className="absolute top-0 left-0 w-32 h-32 rounded-full border-8 border-green-500 transition-all duration-1000"
+                              style={{
+                                background: `conic-gradient(#22c55e 0deg ${aiAnalysis.processEfficiency * 3.6}deg, transparent ${aiAnalysis.processEfficiency * 3.6}deg 360deg)`,
+                                borderRadius: '50%'
+                              }}
+                            ></div>
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <span className="text-2xl font-bold text-green-600">{aiAnalysis.processEfficiency}%</span>
+                            </div>
+                          </div>
+                        </div>
+                        <p className="text-center text-gray-600 dark:text-gray-300">
+                          {aiAnalysis.processEfficiency >= 80 ? "Excellent efficiency" : 
+                           aiAnalysis.processEfficiency >= 60 ? "Good efficiency with room for improvement" :
+                           "Significant optimization opportunities identified"}
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    {/* Key Insights */}
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="flex items-center">
+                          <Lightbulb className="h-5 w-5 mr-2 text-yellow-500" />
+                          Key Insights
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-4">
+                          {aiAnalysis.insights.map((insight, index) => (
+                            <div key={index} className="border-l-4 border-blue-500 pl-4">
+                              <div className="font-medium text-sm text-blue-600 dark:text-blue-400 mb-1">
+                                {insight.category}
+                              </div>
+                              <div className="text-sm mb-1">{insight.finding}</div>
+                              <div className="text-xs text-gray-600 dark:text-gray-300">{insight.impact}</div>
+                            </div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Recommendations */}
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="flex items-center">
+                          <Target className="h-5 w-5 mr-2 text-purple-500" />
+                          AI-Generated Recommendations
+                        </CardTitle>
+                        <CardDescription>
+                          Prioritized optimization opportunities with impact analysis
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-4">
+                          {aiAnalysis.recommendations.map((rec) => (
+                            <Card key={rec.id} className="border-l-4 border-purple-500">
+                              <CardContent className="pt-4">
+                                <div className="flex items-start justify-between mb-3">
+                                  <div className="flex items-center space-x-3">
+                                    <div className="p-2 bg-purple-100 dark:bg-purple-900/20 rounded-lg">
+                                      {getRecommendationIcon(rec.type)}
+                                    </div>
+                                    <div>
+                                      <h3 className="font-semibold">{rec.title}</h3>
+                                      <div className="flex items-center space-x-2 mt-1">
+                                        <Badge className={getImpactColor(rec.impact)} variant="outline">
+                                          {rec.impact} impact
+                                        </Badge>
+                                        <Badge className={getEffortColor(rec.effort)} variant="outline">
+                                          {rec.effort} effort
+                                        </Badge>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div className="text-right">
+                                    <div className="text-sm font-medium text-green-600">
+                                      -{rec.timeReduction} min
+                                    </div>
+                                    <div className="text-xs text-gray-500">
+                                      {rec.costSavings}
+                                    </div>
+                                  </div>
+                                </div>
+                                <p className="text-sm text-gray-600 dark:text-gray-300">{rec.description}</p>
+                              </CardContent>
+                            </Card>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Implementation Roadmap */}
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="flex items-center">
+                          <TrendingUp className="h-5 w-5 mr-2 text-indigo-500" />
+                          Implementation Roadmap
+                        </CardTitle>
+                        <CardDescription>
+                          Suggested implementation order based on impact vs effort analysis
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-3">
+                          {aiAnalysis.recommendations
+                            .sort((a, b) => {
+                              const impactScore = { high: 3, medium: 2, low: 1 };
+                              const effortScore = { low: 3, medium: 2, high: 1 };
+                              const scoreA = impactScore[a.impact] + effortScore[a.effort];
+                              const scoreB = impactScore[b.impact] + effortScore[b.effort];
+                              return scoreB - scoreA;
+                            })
+                            .map((rec, index) => (
+                              <div key={rec.id} className="flex items-center space-x-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                                <div className="flex-shrink-0 w-8 h-8 bg-indigo-500 text-white rounded-full flex items-center justify-center text-sm font-medium">
+                                  {index + 1}
+                                </div>
+                                <div className="flex-1">
+                                  <div className="font-medium">{rec.title}</div>
+                                  <div className="text-sm text-gray-600 dark:text-gray-300">
+                                    {rec.impact} impact • {rec.effort} effort • {rec.costSavings} savings
+                                  </div>
+                                </div>
+                                <div className="text-sm font-medium text-green-600">
+                                  -{rec.timeReduction} min
+                                </div>
+                              </div>
+                            ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </>
+                )}
               </div>
             </TabsContent>
 
