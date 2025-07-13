@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { MessageCircle, Send, X, Bot, User } from "lucide-react";
+import { MessageCircle, Send, X, Bot, User, Minus, Maximize2, Minimize2 } from "lucide-react";
 
 interface ChatMessage {
   id: string;
@@ -23,6 +23,13 @@ const formatMessage = (content: string) => {
 
 export function MinimalChat() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
+  const [isMaximized, setIsMaximized] = useState(false);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const chatWindowRef = useRef<HTMLDivElement>(null);
+  
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: '1',
@@ -32,6 +39,59 @@ export function MinimalChat() {
   ]);
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+
+  // Drag functionality
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (!chatWindowRef.current) return;
+    
+    const rect = chatWindowRef.current.getBoundingClientRect();
+    setDragOffset({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    });
+    setIsDragging(true);
+  };
+
+  const handleMouseMove = (e: MouseEvent) => {
+    if (!isDragging) return;
+    
+    const newX = e.clientX - dragOffset.x;
+    const newY = e.clientY - dragOffset.y;
+    
+    // Keep window within viewport bounds
+    const maxX = window.innerWidth - 400; // account for window width
+    const maxY = window.innerHeight - 500; // account for window height
+    
+    setPosition({
+      x: Math.max(0, Math.min(newX, maxX)),
+      y: Math.max(0, Math.min(newY, maxY))
+    });
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  useEffect(() => {
+    if (isDragging) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+      };
+    }
+  }, [isDragging, dragOffset]);
+
+  // Initialize position when window opens
+  useEffect(() => {
+    if (isOpen && position.x === 0 && position.y === 0) {
+      setPosition({
+        x: window.innerWidth / 2 - 200, // center horizontally
+        y: window.innerHeight / 2 - 250  // center vertically
+      });
+    }
+  }, [isOpen]);
 
   const sendMessage = async () => {
     if (!inputValue.trim() || isLoading) return;
@@ -94,22 +154,66 @@ export function MinimalChat() {
         AI Assist
       </Button>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/20">
-          <Card className="w-full max-w-md h-96 flex flex-col">
-            <CardHeader className="pb-3">
+        <div className="fixed inset-0 z-50 pointer-events-none">
+          <Card 
+            ref={chatWindowRef}
+            className={`absolute flex flex-col pointer-events-auto shadow-2xl border-2 ${
+              isMaximized 
+                ? 'inset-4' 
+                : isMinimized 
+                  ? 'w-80 h-12' 
+                  : 'w-96 h-[500px]'
+            } ${isDragging ? 'cursor-grabbing' : ''}`}
+            style={isMaximized ? {} : {
+              left: `${position.x}px`,
+              top: `${position.y}px`,
+            }}
+          >
+            <CardHeader 
+              className="pb-2 cursor-grab active:cursor-grabbing select-none border-b"
+              onMouseDown={handleMouseDown}
+            >
               <div className="flex items-center justify-between">
                 <CardTitle className="text-sm flex items-center">
                   <Bot className="h-4 w-4 mr-2 text-primary" />
                   ASCEND AI Assistant
                 </CardTitle>
-                <Button variant="ghost" size="sm" onClick={() => setIsOpen(false)}>
-                  <X className="h-4 w-4" />
-                </Button>
+                <div className="flex space-x-1">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={() => setIsMinimized(!isMinimized)}
+                    className="h-6 w-6 p-0"
+                  >
+                    <Minus className="h-3 w-3" />
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={() => setIsMaximized(!isMaximized)}
+                    className="h-6 w-6 p-0"
+                  >
+                    {isMaximized ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={() => {
+                      setIsOpen(false);
+                      setIsMinimized(false);
+                      setIsMaximized(false);
+                    }}
+                    className="h-6 w-6 p-0"
+                  >
+                    <X className="h-3 w-3" />
+                  </Button>
+                </div>
               </div>
             </CardHeader>
             
-            <CardContent className="flex-1 flex flex-col p-4">
-              <div className="flex-1 overflow-y-auto space-y-3 mb-4">
+            {!isMinimized && (
+              <CardContent className="flex-1 flex flex-col p-4">
+                <div className="flex-1 overflow-y-auto space-y-3 mb-4">
                 {messages.map((message) => (
                   <div
                     key={message.id}
@@ -168,8 +272,9 @@ export function MinimalChat() {
                 >
                   <Send className="h-4 w-4" />
                 </Button>
-              </div>
-            </CardContent>
+                </div>
+              </CardContent>
+            )}
           </Card>
         </div>
       )}

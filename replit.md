@@ -216,3 +216,7 @@ Changelog:
   - Enhanced response formatting with markdown support for better readability
   - Structured responses include Key Points, ASCEND Framework Relevance, Actionable Recommendations, and Next Steps
   - Context-aware responses that reference specific user data and project status
+  - Made AI Assist window draggable, collapsible, and maximizable with advanced window controls
+  - Added minimize, maximize, and close buttons with proper window state management
+  - Implemented drag functionality with viewport boundary constraints
+  - Window automatically centers on first open and maintains position during drag operations
