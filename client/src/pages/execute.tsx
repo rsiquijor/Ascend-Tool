@@ -7,6 +7,7 @@ import SolutionDesign from "@/components/execute/solution-design";
 import ProjectCharter from "@/components/execute/project-charter";
 import OKRTracker from "@/components/execute/okr-tracker";
 import TaskManagement from "@/components/execute/task-management";
+import RFQAndSoW from "@/components/execute/rfq-and-sow";
 
 export default function Execute() {
   return (
@@ -44,7 +45,7 @@ export default function Execute() {
       </Card>
 
       <Tabs defaultValue="process-mapping" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1 h-auto p-1">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1 h-auto p-1">
           <TabsTrigger value="process-mapping" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
             <span className="hidden sm:inline">Process Mapping</span>
             <span className="sm:hidden">Process</span>
@@ -62,6 +63,10 @@ export default function Execute() {
           </TabsTrigger>
           <TabsTrigger value="tasks" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
             Tasks
+          </TabsTrigger>
+          <TabsTrigger value="rfq-sow" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
+            <span className="hidden sm:inline">RFQ and SoW</span>
+            <span className="sm:hidden">RFQ</span>
           </TabsTrigger>
         </TabsList>
 
@@ -83,6 +88,10 @@ export default function Execute() {
 
         <TabsContent value="tasks">
           <TaskManagement />
+        </TabsContent>
+
+        <TabsContent value="rfq-sow">
+          <RFQAndSoW />
         </TabsContent>
       </Tabs>
     </div>
