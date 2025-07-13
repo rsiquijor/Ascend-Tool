@@ -97,7 +97,7 @@ export default function Home() {
             <Activity className="h-5 w-5 mr-2" />
             ASCEND Framework Steps:
           </CardTitle>
-          <CardDescription>Six structured phases to drive your successful transformation</CardDescription>
+          <CardDescription>Six structured phases to help you drive towards a successful transformation journey and create real value.  </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
