@@ -242,18 +242,16 @@ export function HierarchyDiagram({
                 <div key={objective.id} className="space-y-3 mb-4">
                   {/* Orphaned Objective */}
                   <div className="flex justify-center px-2">
-                    <Card className="w-full max-w-lg border-2 border-orange-200 bg-orange-50">
-                      <CardContent className="p-3">
-                        <div className="flex items-center mb-2">
-                          {getTypeIcon('objective')}
-                          <Badge className="bg-orange-600 text-white ml-2 text-xs">Unlinked Objective</Badge>
-                          <span className="ml-2 text-xs text-orange-600 font-medium">
-                            {childMetrics.length} {childMetrics.length === 1 ? 'Metric' : 'Metrics'}
-                          </span>
-                        </div>
-                        <h5 className="font-medium text-orange-900 text-sm mb-1">{objective.title}</h5>
-                        <p className="text-xs text-orange-700">{objective.description}</p>
-                      </CardContent>
+                    <Card className="w-full max-w-lg border-2 border-orange-200 bg-orange-50 p-3">
+                      <div className="flex items-center mb-2">
+                        {getTypeIcon('objective')}
+                        <Badge className="bg-orange-600 text-white ml-2 text-xs">Unlinked Objective</Badge>
+                        <span className="ml-2 text-xs text-orange-600 font-medium">
+                          {childMetrics.length} {childMetrics.length === 1 ? 'Metric' : 'Metrics'}
+                        </span>
+                      </div>
+                      <h5 className="font-medium text-orange-900 text-sm mb-1">{objective.title}</h5>
+                      <p className="text-xs text-orange-700">{objective.description}</p>
                     </Card>
                   </div>
 
