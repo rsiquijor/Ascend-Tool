@@ -258,9 +258,7 @@ export default function Assess() {
                   };
                   handleAssessmentComplete(testResults);
                 }}
-              >
-                Low Maturity
-              </Button>
+              >Low Maturity Sample</Button>
               <Button 
                 size="sm" 
                 variant="outline"
@@ -274,7 +272,7 @@ export default function Assess() {
                   };
                   handleAssessmentComplete(testResults);
                 }}
-              >High Maturity</Button>
+              >High Maturity Sample</Button>
             </div>
           </div>
           
