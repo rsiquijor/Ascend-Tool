@@ -141,31 +141,29 @@ export default function Home() {
       {/* Active Projects */}
       <Card>
         {projects && projects.length > 0 ? (
-          <div className="space-y-4">
-            {projects.slice(0, 3).map((project: Project) => (
-              <>
-                <div className="flex-1">
-                  <h3 className="font-semibold">{project.name}</h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">{project.description}</p>
-                  <div className="flex items-center space-x-4">
-                    <Badge variant="secondary">{project.currentPhase}</Badge>
-                    <div className="flex items-center space-x-2">
-                      <span className="text-sm text-gray-500">Progress</span>
-                      <Progress value={getPhaseProgress(project.currentPhase || "assess")} className="w-20" />
-                      <span className="text-sm text-gray-500">{Math.round(getPhaseProgress(project.currentPhase || "assess"))}%</span>
-                    </div>
+          projects.slice(0, 3).map((project: Project) => (
+            <div key={project.id} className="flex items-center justify-between p-4 border-b last:border-b-0">
+              <div className="flex-1">
+                <h3 className="font-semibold">{project.name}</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">{project.description}</p>
+                <div className="flex items-center space-x-4">
+                  <Badge variant="secondary">{project.currentPhase}</Badge>
+                  <div className="flex items-center space-x-2">
+                    <span className="text-sm text-gray-500">Progress</span>
+                    <Progress value={getPhaseProgress(project.currentPhase || "assess")} className="w-20" />
+                    <span className="text-sm text-gray-500">{Math.round(getPhaseProgress(project.currentPhase || "assess"))}%</span>
                   </div>
                 </div>
-                <Button 
-                  variant="ghost" 
-                  size="sm"
-                  onClick={() => openProject(project)}
-                >
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </>
-            ))}
-          </div>
+              </div>
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => openProject(project)}
+              >
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </div>
+          ))
         ) : (
           <div className="text-center py-8">
             <div className="text-gray-500 dark:text-gray-400 mb-4">
