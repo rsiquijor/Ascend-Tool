@@ -387,7 +387,7 @@ export default function Assess() {
                     <p>No assessment data available</p>
                   </div>
                   <Button onClick={() => setActiveSection("assessment")}>
-                    Take Assessment
+                    Recommendations
                   </Button>
                 </div>
               </CardContent>
