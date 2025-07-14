@@ -161,7 +161,7 @@ export default function Strategize() {
               <CardHeader>
                 <CardTitle className="flex items-center">
                   <Target className="h-5 w-5 mr-2" />
-                  Vision & Goals
+                  Vision Plotter
                 </CardTitle>
                 <CardDescription>
                   Define your transformation vision and strategic objectives
@@ -666,21 +666,6 @@ export default function Strategize() {
                   </div>
                 </div>
               </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <TrendingUp className="h-5 w-5 mr-2" />
-                Hierarchy Visualization
-              </CardTitle>
-              <CardDescription>
-                Visual representation of your strategic hierarchy
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <HierarchyDiagram projectId={projectId} />
             </CardContent>
           </Card>
           

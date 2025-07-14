@@ -259,3 +259,5 @@ Changelog:
   - Simplified Overview tab to show strategic planning navigation cards
   - Consolidated all strategic planning functionality under single Goals & Objectives tab
   - Enhanced UI organization for better user workflow and content grouping
+  - Fixed duplicate content issue and removed extra hierarchy visualization card
+  - Changed "Vision & Goals" card label to "Vision Plotter" in Overview tab
