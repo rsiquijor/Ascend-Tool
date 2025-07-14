@@ -147,9 +147,7 @@ export default function Strategize() {
         <Button
           variant={activeSection === "goals" ? "default" : "outline"}
           onClick={() => setActiveSection("goals")}
-        >
-          Goals & Objectives
-        </Button>
+        >Vision Plotter</Button>
         <Button
           variant={activeSection === "roadmap" ? "default" : "outline"}
           onClick={() => setActiveSection("roadmap")}
