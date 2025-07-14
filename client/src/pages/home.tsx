@@ -142,7 +142,7 @@ export default function Home() {
       <Card>
         {projects && projects.length > 0 ? (
           projects.slice(0, 3).map((project: Project) => (
-            <div key={project.id}>
+            <>
               <div className="flex-1">
                 <h3 className="font-semibold">{project.name}</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">{project.description}</p>
@@ -162,7 +162,7 @@ export default function Home() {
               >
                 <ArrowRight className="h-4 w-4" />
               </Button>
-            </div>
+            </>
           ))
         ) : (
           <div className="text-center py-8">
