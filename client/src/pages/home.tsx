@@ -70,16 +70,21 @@ export default function Home() {
   };
 
   const openProject = (project: Project) => {
+    console.log("Opening project:", project);
+    
     // Store selected project in localStorage for access across pages
     localStorage.setItem('selectedProject', JSON.stringify(project));
     
     // Navigate to the project's current phase
     const phase = project.currentPhase || "assess";
-    setLocation(`/${phase}?project=${project.id}`);
+    const targetUrl = `/${phase}?project=${project.id}`;
+    
+    console.log("Navigating to:", targetUrl);
+    setLocation(targetUrl);
     
     toast({
       title: "Project Opened",
-      description: `Navigating to ${project.name} - ${phase} phase`
+      description: `Opening ${project.name} in ${phase} phase`
     });
   };
 

@@ -8,7 +8,7 @@ export function useSelectedProject() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   // Get project ID from URL params or localStorage
-  const urlParams = new URLSearchParams(location.split('?')[1] || '');
+  const urlParams = new URLSearchParams(window.location.search);
   const projectIdFromUrl = urlParams.get('project');
 
   const { data: projects } = useQuery({
@@ -16,11 +16,19 @@ export function useSelectedProject() {
   });
 
   useEffect(() => {
+    if (!projects || projects.length === 0) {
+      setSelectedProject(null);
+      return;
+    }
+
     let project: Project | null = null;
+
+    console.log("useSelectedProject effect - projectIdFromUrl:", projectIdFromUrl, "projects:", projects);
 
     // First try to get project from URL parameter
     if (projectIdFromUrl && projects) {
       project = projects.find((p: Project) => p.id.toString() === projectIdFromUrl) || null;
+      console.log("Found project from URL:", project);
     }
 
     // If no URL param, try localStorage
@@ -32,6 +40,7 @@ export function useSelectedProject() {
           // Verify project still exists in current projects list
           if (projects && projects.find((p: Project) => p.id === parsed.id)) {
             project = parsed;
+            console.log("Found project from localStorage:", project);
           }
         }
       } catch (e) {
@@ -43,6 +52,7 @@ export function useSelectedProject() {
     // If we have projects but no selected project, select the first one
     if (!project && projects && projects.length > 0) {
       project = projects[0];
+      console.log("Selected first project:", project);
     }
 
     // Update localStorage if we have a project
@@ -50,6 +60,7 @@ export function useSelectedProject() {
       localStorage.setItem('selectedProject', JSON.stringify(project));
     }
 
+    console.log("Setting selected project:", project);
     setSelectedProject(project);
   }, [projectIdFromUrl, projects]);
 
