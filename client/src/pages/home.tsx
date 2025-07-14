@@ -5,8 +5,6 @@ import { isUnauthorizedError } from "@/lib/authUtils";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
 import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
 import { Link, useLocation } from "wouter";
 import { 
@@ -17,10 +15,8 @@ import {
   Compass, 
   Trophy,
   Plus,
-  ArrowRight,
   Activity
 } from "lucide-react";
-import type { Project } from "@shared/schema";
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -42,11 +38,7 @@ export default function Home() {
     }
   }, [isAuthenticated, isLoading, toast]);
 
-  const { data: projects, isLoading: projectsLoading } = useQuery({
-    queryKey: ["/api/projects"],
-    enabled: isAuthenticated,
-    retry: false,
-  });
+  
 
   const phases = [
     { name: "Assess", icon: CheckCircle2, color: "text-primary", description: "Digital Maturity Index" },
@@ -57,38 +49,9 @@ export default function Home() {
     { name: "Deliver", icon: Trophy, color: "text-success", description: "Value Dashboard" },
   ];
 
-  const getPhaseProgress = (phase: string) => {
-    switch (phase) {
-      case "assess": return 16.67;
-      case "strategize": return 33.33;
-      case "cascade": return 50;
-      case "execute": return 66.67;
-      case "navigate": return 83.33;
-      case "deliver": return 100;
-      default: return 0;
-    }
-  };
+  
 
-  const openProject = (project: Project) => {
-    console.log("Opening project:", project);
-    
-    // Store selected project in localStorage for access across pages
-    localStorage.setItem('selectedProject', JSON.stringify(project));
-    
-    // Navigate to the project's current phase
-    const phase = project.currentPhase || "assess";
-    const targetUrl = `/${phase}?project=${project.id}`;
-    
-    console.log("Navigating to:", targetUrl);
-    setLocation(targetUrl);
-    
-    toast({
-      title: "Project Opened",
-      description: `Opening ${project.name} in ${phase} phase`
-    });
-  };
-
-  if (isLoading || projectsLoading) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -138,45 +101,7 @@ export default function Home() {
           </div>
         </CardContent>
       </Card>
-      {/* Active Projects */}
-      <Card>
-        {projects && projects.length > 0 ? (
-          projects.slice(0, 3).map((project: Project) => (
-            <>
-              <div className="flex-1">
-                <div className="flex items-center space-x-4">
-                  <Badge variant="secondary">{project.currentPhase}</Badge>
-                  <div className="flex items-center space-x-2">
-                    <span className="text-sm text-gray-500">Progress</span>
-                    <Progress value={getPhaseProgress(project.currentPhase || "assess")} className="w-20" />
-                    <span className="text-sm text-gray-500">{Math.round(getPhaseProgress(project.currentPhase || "assess"))}%</span>
-                  </div>
-                </div>
-              </div>
-              <Button 
-                variant="ghost" 
-                size="sm"
-                onClick={() => openProject(project)}
-              >
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </>
-          ))
-        ) : (
-          <div className="text-center py-8">
-            <div className="text-gray-500 dark:text-gray-400 mb-4">
-              <Target className="h-12 w-12 mx-auto mb-2" />
-              <p>No projects yet</p>
-            </div>
-            <CreateVisionDialog>
-              <Button className="bg-primary text-white hover:bg-blue-700">
-                <Plus className="h-4 w-4 mr-2" />
-                Create Your First Vision
-              </Button>
-            </CreateVisionDialog>
-          </div>
-        )}
-      </Card>
+      
       {/* Quick Actions */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card>
