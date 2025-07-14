@@ -140,59 +140,46 @@ export default function Home() {
       </Card>
       {/* Active Projects */}
       <Card>
-        <CardHeader>
-          <div className="flex justify-between items-center">
-            <div>
-              <CardTitle>Active Projects</CardTitle>
-              <CardDescription>Your current digital transformation initiatives</CardDescription>
-            </div>
-            <Button variant="outline" size="sm">
-              View All
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {projects && projects.length > 0 ? (
-            <div className="space-y-4">
-              {projects.slice(0, 3).map((project: Project) => (
-                <div key={project.id} className="flex items-center justify-between p-4 border rounded-lg">
-                  <div className="flex-1">
-                    <h3 className="font-semibold">{project.name}</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">{project.description}</p>
-                    <div className="flex items-center space-x-4">
-                      <Badge variant="secondary">{project.currentPhase}</Badge>
-                      <div className="flex items-center space-x-2">
-                        <span className="text-sm text-gray-500">Progress</span>
-                        <Progress value={getPhaseProgress(project.currentPhase || "assess")} className="w-20" />
-                        <span className="text-sm text-gray-500">{Math.round(getPhaseProgress(project.currentPhase || "assess"))}%</span>
-                      </div>
+        {projects && projects.length > 0 ? (
+          <div className="space-y-4">
+            {projects.slice(0, 3).map((project: Project) => (
+              <div key={project.id} className="flex items-center justify-between p-4 border rounded-lg">
+                <div className="flex-1">
+                  <h3 className="font-semibold">{project.name}</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">{project.description}</p>
+                  <div className="flex items-center space-x-4">
+                    <Badge variant="secondary">{project.currentPhase}</Badge>
+                    <div className="flex items-center space-x-2">
+                      <span className="text-sm text-gray-500">Progress</span>
+                      <Progress value={getPhaseProgress(project.currentPhase || "assess")} className="w-20" />
+                      <span className="text-sm text-gray-500">{Math.round(getPhaseProgress(project.currentPhase || "assess"))}%</span>
                     </div>
                   </div>
-                  <Button 
-                    variant="ghost" 
-                    size="sm"
-                    onClick={() => openProject(project)}
-                  >
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-8">
-              <div className="text-gray-500 dark:text-gray-400 mb-4">
-                <Target className="h-12 w-12 mx-auto mb-2" />
-                <p>No projects yet</p>
-              </div>
-              <CreateVisionDialog>
-                <Button className="bg-primary text-white hover:bg-blue-700">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Create Your First Vision
+                <Button 
+                  variant="ghost" 
+                  size="sm"
+                  onClick={() => openProject(project)}
+                >
+                  <ArrowRight className="h-4 w-4" />
                 </Button>
-              </CreateVisionDialog>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-8">
+            <div className="text-gray-500 dark:text-gray-400 mb-4">
+              <Target className="h-12 w-12 mx-auto mb-2" />
+              <p>No projects yet</p>
             </div>
-          )}
-        </CardContent>
+            <CreateVisionDialog>
+              <Button className="bg-primary text-white hover:bg-blue-700">
+                <Plus className="h-4 w-4 mr-2" />
+                Create Your First Vision
+              </Button>
+            </CreateVisionDialog>
+          </div>
+        )}
       </Card>
       {/* Quick Actions */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
