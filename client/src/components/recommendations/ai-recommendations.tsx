@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,7 @@ import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { apiRequest, getQueryFn } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
 import { isUnauthorizedError } from "@/lib/authUtils";
+import { ImplementationRoadmapGantt } from "@/components/roadmap/implementation-roadmap-gantt";
 import { 
   Brain, 
   TrendingUp, 
@@ -19,7 +21,8 @@ import {
   CheckCircle2,
   AlertCircle,
   Lightbulb,
-  Star
+  Star,
+  Calendar
 } from "lucide-react";
 
 interface AssessmentScores {
@@ -51,6 +54,7 @@ export function AIRecommendations({ scores }: AIRecommendationsProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { isAuthenticated } = useAuth();
+  const [showRoadmapGantt, setShowRoadmapGantt] = useState(false);
   
   // Fetch user's projects to get a project ID for roadmap creation
   const { data: projects } = useQuery({
@@ -633,24 +637,43 @@ export function AIRecommendations({ scores }: AIRecommendationsProps) {
               These AI-powered recommendations are tailored to your organization's current digital maturity. 
               Start with high-priority items for maximum impact.
             </p>
-            <Button 
-              size="lg" 
-              className="bg-primary text-white hover:bg-blue-700"
-              onClick={() => {
-                const roadmapItems = generateRoadmapTemplate(scores);
-                if (roadmapItems.length > 0) {
-                  createRoadmapMutation.mutate(roadmapItems);
-                }
-              }}
-              disabled={createRoadmapMutation.isPending || !projects || projects.length === 0}
-            >
-              {createRoadmapMutation.isPending ? "Creating Roadmap..." : 
-               (!projects || projects.length === 0) ? "No Project Available" : 
-               "Create Implementation Roadmap"}
-            </Button>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Button 
+                size="lg" 
+                className="bg-primary text-white hover:bg-blue-700"
+                onClick={() => {
+                  const roadmapItems = generateRoadmapTemplate(scores);
+                  if (roadmapItems.length > 0) {
+                    createRoadmapMutation.mutate(roadmapItems);
+                  }
+                }}
+                disabled={createRoadmapMutation.isPending || !projects || projects.length === 0}
+              >
+                {createRoadmapMutation.isPending ? "Creating Roadmap..." : 
+                 (!projects || projects.length === 0) ? "No Project Available" : 
+                 "Create Implementation Roadmap"}
+              </Button>
+              
+              <Button 
+                size="lg" 
+                variant="outline"
+                className="border-primary text-primary hover:bg-primary hover:text-white"
+                onClick={() => setShowRoadmapGantt(true)}
+              >
+                <Calendar className="h-4 w-4 mr-2" />
+                View GANTT Chart & Benefits
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
+      
+      {/* Implementation Roadmap GANTT Chart */}
+      <ImplementationRoadmapGantt 
+        scores={scores}
+        isOpen={showRoadmapGantt}
+        onClose={() => setShowRoadmapGantt(false)}
+      />
     </div>
   );
 }
