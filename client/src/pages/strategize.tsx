@@ -751,29 +751,457 @@ export default function Strategize() {
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center">
-                <TrendingUp className="h-5 w-5 mr-2" />
-                Goals & Objectives
+              <CardTitle className="flex items-center text-xl">
+                <Eye className="h-6 w-6 mr-2" />
+                Vision & Strategic Planning
               </CardTitle>
-              <CardDescription>
-                Define and prioritize your digital transformation objectives
+              <CardDescription className="text-purple-700 dark:text-purple-300">
+                Define your organization's transformational vision and strategic direction
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <HierarchyDiagram 
-                projectId={projectId}
-                onAddGoal={() => setShowCreateGoalDialog(true)}
-                onAddObjective={(goalId) => {
-                  setSelectedParentGoal(goalId);
-                  setCreateGoalType('objective');
-                  setShowCreateGoalDialog(true);
-                }}
-                onAddMetric={(objectiveId) => {
-                  setSelectedParentGoal(objectiveId);
-                  setCreateGoalType('metric');
-                  setShowCreateGoalDialog(true);
-                }}
-              />
+              <div className="space-y-4">
+                <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="font-semibold text-gray-900 dark:text-white">Vision Statement</h4>
+                    <CreateVisionDialog 
+                      projectId={projectId}
+                      trigger={
+                        <Button size="sm" variant="outline" className="border-purple-300 text-purple-700 hover:bg-purple-50 dark:border-purple-600 dark:text-purple-300 dark:hover:bg-purple-900/30">
+                          <Plus className="w-3 h-3 mr-1" />
+                          New Vision
+                        </Button>
+                      }
+                    />
+                    
+                    {/* Edit Vision Dialog */}
+                    {editingVision && (
+                      <CreateVisionDialog 
+                        projectId={projectId} 
+                        editingVision={editingVision}
+                        onClose={() => setEditingVision(null)}
+                        isOpen={true}
+                      />
+                    )}
+                  </div>
+                  <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
+                    Craft compelling visions that align your digital transformation with business objectives
+                  </p>
+                  
+                  {isLoadingVisions ? (
+                    <div className="space-y-2">
+                      <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                      <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-3/4"></div>
+                    </div>
+                  ) : masterVisions && masterVisions.length > 0 ? (
+                    <div className="space-y-3">
+                      {masterVisions.map((vision) => (
+                        <div key={vision.id} className="bg-purple-50 dark:bg-purple-900/30 p-3 rounded-lg border border-purple-200 dark:border-purple-700">
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <h5 className="font-medium text-purple-900 dark:text-purple-100 mb-1">{vision.title}</h5>
+                              <p className="text-base font-bold text-purple-700 dark:text-purple-300 mb-2">{vision.visionStatement}</p>
+                              <div className="flex items-center space-x-2">
+                                <Badge variant="secondary" className="text-xs">
+                                  Master Vision
+                                </Badge>
+                              </div>
+                            </div>
+                            <div className="flex items-center space-x-1 ml-2">
+                              <Button 
+                                size="sm" 
+                                variant="ghost" 
+                                className="h-6 w-6 p-0 text-purple-600 hover:text-purple-700"
+                                onClick={() => setEditingVision(vision)}
+                              >
+                                <Edit className="w-3 h-3" />
+                              </Button>
+                              <Button 
+                                size="sm" 
+                                variant="ghost" 
+                                className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
+                                onClick={() => handleDeleteVision(vision)}
+                                disabled={deleteMasterVisionMutation.isPending}
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-4 text-gray-500 dark:text-gray-400">
+                      <Eye className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                      <p className="text-sm">No visions created yet</p>
+                    </div>
+                  )}
+                </div>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                  <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
+                    <div className="flex items-center justify-between mb-2">
+                      <h5 className="font-medium text-gray-900 dark:text-white">Goals</h5>
+                      {masterVisions && masterVisions.length > 0 && (
+                        <CreateVisionGoalDialog 
+                          masterVisionId={masterVisions[0].id}
+                          trigger={
+                            <Button size="sm" variant="ghost" className="text-purple-600 hover:text-purple-700 dark:text-purple-400 p-0 h-auto">
+                              + Add Goal
+                            </Button>
+                          }
+                        />
+                      )}
+                    </div>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 mb-3">
+                      Core focus areas driving transformation
+                    </p>
+
+                    {/* Display existing goals */}
+                    {isLoadingGoals ? (
+                      <div className="space-y-2">
+                        <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                        <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-3/4"></div>
+                      </div>
+                    ) : visionGoals && visionGoals.filter(goal => goal.type === 'goal').length > 0 ? (
+                      <div className="space-y-2">
+                        {visionGoals.filter(goal => goal.type === 'goal').map((goal) => (
+                          <div key={goal.id} className="bg-purple-50 dark:bg-purple-900/30 p-2 rounded border border-purple-200 dark:border-purple-700">
+                            <div className="flex items-start justify-between">
+                              <div className="flex-1 min-w-0 cursor-pointer" onClick={() => setEditingGoal(goal)}>
+                                <h6 className="text-sm font-medium text-gray-900 dark:text-white truncate hover:text-purple-700 dark:hover:text-purple-200 transition-colors">
+                                  {goal.title}
+                                </h6>
+                                {goal.description && (
+                                  <p className="text-xs text-gray-600 dark:text-gray-300 mt-1 line-clamp-2">
+                                    {goal.description}
+                                  </p>
+                                )}
+                                <div className="flex items-center gap-2 mt-1">
+                                  <Badge variant="outline" className="text-xs">
+                                    Priority: {goal.priority}
+                                  </Badge>
+                                  <Badge variant="secondary" className="text-xs">
+                                    {goal.status}
+                                  </Badge>
+                                </div>
+                              </div>
+                              <div className="flex items-center space-x-1 ml-2">
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                                  onClick={() => setEditingGoal(goal)}
+                                >
+                                  <Edit className="h-3 w-3" />
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0 text-red-400 hover:text-red-600 dark:hover:text-red-300"
+                                  onClick={() => handleDeleteGoal(goal)}
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : masterVisions && masterVisions.length > 0 ? (
+                      <p className="text-xs text-gray-500 dark:text-gray-400 italic">
+                        No goals created yet
+                      </p>
+                    ) : (
+                      <p className="text-xs text-gray-500 dark:text-gray-400 italic">
+                        Create a Master Vision first
+                      </p>
+                    )}
+                  </div>
+                  
+                  {/* Edit Vision Goal Dialog */}
+                  {editingGoal && (
+                    <CreateVisionGoalDialog 
+                      masterVisionId={editingGoal.masterVisionId}
+                      editingGoal={editingGoal}
+                      onClose={() => setEditingGoal(null)}
+                    />
+                  )}
+                  
+                  <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
+                    <div className="flex items-center justify-between mb-2">
+                      <h5 className="font-medium text-gray-900 dark:text-white">Objectives</h5>
+                      {masterVisions && masterVisions.length > 0 && (
+                        <CreateVisionGoalDialog 
+                          masterVisionId={masterVisions[0].id} 
+                          defaultType="objective"
+                          trigger={
+                            <Button size="sm" variant="ghost" className="text-purple-600 hover:text-purple-700 dark:text-purple-400 p-0 h-auto">
+                              + Add Objective
+                            </Button>
+                          }
+                        />
+                      )}
+                    </div>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 mb-3">
+                      Specific measurable outcomes
+                    </p>
+
+                    {/* Display existing objectives */}
+                    {isLoadingGoals ? (
+                      <div className="space-y-2">
+                        <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                        <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-3/4"></div>
+                      </div>
+                    ) : visionGoals && visionGoals.filter(goal => goal.type === 'objective').length > 0 ? (
+                      <div className="space-y-2">
+                        {visionGoals.filter(goal => goal.type === 'objective').map((objective) => (
+                          <div key={objective.id} className="bg-purple-50 dark:bg-purple-900/30 p-2 rounded border border-purple-200 dark:border-purple-700">
+                            <div className="flex items-start justify-between">
+                              <div className="flex-1 min-w-0">
+                                <h6 className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                                  {objective.title}
+                                </h6>
+                                {objective.description && (
+                                  <p className="text-xs text-gray-600 dark:text-gray-300 mt-1 line-clamp-2">
+                                    {objective.description}
+                                  </p>
+                                )}
+                                <div className="flex items-center gap-2 mt-1">
+                                  <Badge variant="outline" className="text-xs">
+                                    Priority: {objective.priority}
+                                  </Badge>
+                                  <Badge variant="secondary" className="text-xs">
+                                    {objective.status}
+                                  </Badge>
+                                </div>
+                              </div>
+                              <div className="flex items-center space-x-1 ml-2">
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                                  onClick={() => setEditingGoal(objective)}
+                                >
+                                  <Edit className="h-3 w-3" />
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0 text-red-400 hover:text-red-600 dark:hover:text-red-300"
+                                  onClick={() => handleDeleteGoal(objective)}
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : masterVisions && masterVisions.length > 0 ? (
+                      <p className="text-xs text-gray-500 dark:text-gray-400 italic">
+                        No objectives created yet
+                      </p>
+                    ) : (
+                      <p className="text-xs text-gray-500 dark:text-gray-400 italic">
+                        Create a Master Vision first
+                      </p>
+                    )}
+                  </div>
+                  
+                  <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
+                    <div className="flex items-center justify-between mb-2">
+                      <h5 className="font-medium text-gray-900 dark:text-white">Success Metrics</h5>
+                      {masterVisions && masterVisions.length > 0 && (
+                        <CreateVisionGoalDialog 
+                          masterVisionId={masterVisions[0].id} 
+                          defaultType="metric"
+                          trigger={
+                            <Button size="sm" variant="ghost" className="text-purple-600 hover:text-purple-700 dark:text-purple-400 p-0 h-auto">
+                              + Define Success Metrics
+                            </Button>
+                          }
+                        />
+                      )}
+                    </div>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 mb-3">
+                      Key indicators of transformation success
+                    </p>
+
+                    {/* Display existing success metrics */}
+                    {isLoadingGoals ? (
+                      <div className="space-y-2">
+                        <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                        <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-3/4"></div>
+                      </div>
+                    ) : visionGoals && visionGoals.filter(goal => goal.type === 'metric').length > 0 ? (
+                      <div className="space-y-2">
+                        {visionGoals.filter(goal => goal.type === 'metric').map((metric) => (
+                          <div key={metric.id} className="bg-purple-50 dark:bg-purple-900/30 p-2 rounded border border-purple-200 dark:border-purple-700">
+                            <div className="flex items-start justify-between">
+                              <div className="flex-1 min-w-0">
+                                <h6 className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                                  {metric.title}
+                                </h6>
+                                {metric.description && (
+                                  <p className="text-xs text-gray-600 dark:text-gray-300 mt-1 line-clamp-2">
+                                    {metric.description}
+                                  </p>
+                                )}
+                                <div className="flex items-center gap-2 mt-1">
+                                  <Badge variant="outline" className="text-xs">
+                                    Priority: {metric.priority}
+                                  </Badge>
+                                  <Badge variant="secondary" className="text-xs">
+                                    {metric.status}
+                                  </Badge>
+                                </div>
+                              </div>
+                              <div className="flex items-center space-x-1 ml-2">
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                                  onClick={() => setEditingGoal(metric)}
+                                >
+                                  <Edit className="h-3 w-3" />
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0 text-red-400 hover:text-red-600 dark:hover:text-red-300"
+                                  onClick={() => handleDeleteGoal(metric)}
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : masterVisions && masterVisions.length > 0 ? (
+                      <p className="text-xs text-gray-500 dark:text-gray-400 italic">
+                        No success metrics created yet
+                      </p>
+                    ) : (
+                      <p className="text-xs text-gray-500 dark:text-gray-400 italic">
+                        Create a Master Vision first
+                      </p>
+                    )}
+                  </div>
+                  
+                  <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
+                    <div className="flex items-center justify-between mb-2">
+                      <h5 className="font-medium text-gray-900 dark:text-white">Projects</h5>
+                      {masterVisions && masterVisions.length > 0 && (
+                        <CreateVisionGoalDialog 
+                          masterVisionId={masterVisions[0].id} 
+                          defaultType="project"
+                          trigger={
+                            <Button size="sm" variant="ghost" className="text-purple-600 hover:text-purple-700 dark:text-purple-400 p-0 h-auto">
+                              + Add Project
+                            </Button>
+                          }
+                        />
+                      )}
+                    </div>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 mb-3">
+                      Specific initiatives to achieve objectives
+                    </p>
+
+                    {/* Display existing projects */}
+                    {isLoadingGoals ? (
+                      <div className="space-y-2">
+                        <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                        <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-3/4"></div>
+                      </div>
+                    ) : visionGoals && visionGoals.filter(goal => goal.type === 'project').length > 0 ? (
+                      <div className="space-y-2">
+                        {visionGoals.filter(goal => goal.type === 'project').map((project) => (
+                          <div key={project.id} className="bg-purple-50 dark:bg-purple-900/30 p-2 rounded border border-purple-200 dark:border-purple-700">
+                            <div className="flex items-start justify-between">
+                              <div className="flex-1 min-w-0">
+                                <h6 className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                                  {project.title}
+                                </h6>
+                                {project.description && (
+                                  <p className="text-xs text-gray-600 dark:text-gray-300 mt-1 line-clamp-2">
+                                    {project.description}
+                                  </p>
+                                )}
+                                <div className="flex items-center gap-2 mt-1">
+                                  <Badge variant="outline" className="text-xs">
+                                    Priority: {project.priority}
+                                  </Badge>
+                                  <Badge variant="secondary" className="text-xs">
+                                    {project.status}
+                                  </Badge>
+                                </div>
+                              </div>
+                              <div className="flex items-center space-x-1 ml-2">
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                                  onClick={() => setEditingGoal(project)}
+                                >
+                                  <Edit className="h-3 w-3" />
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0 text-red-400 hover:text-red-600 dark:hover:text-red-300"
+                                  onClick={() => handleDeleteGoal(project)}
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : masterVisions && masterVisions.length > 0 ? (
+                      <p className="text-xs text-gray-500 dark:text-gray-400 italic">
+                        No projects created yet
+                      </p>
+                    ) : (
+                      <p className="text-xs text-gray-500 dark:text-gray-400 italic">
+                        Create a Master Vision first
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <TrendingUp className="h-5 w-5 mr-2" />
+                Hierarchy Visualization
+              </CardTitle>
+              <CardDescription>
+                Visual representation of your strategic hierarchy
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <HierarchyDiagram projectId={projectId} />
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <TrendingUp className="h-5 w-5 mr-2" />
+                Hierarchy Visualization
+              </CardTitle>
+              <CardDescription>
+                Visual representation of your strategic hierarchy
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <HierarchyDiagram projectId={projectId} />
             </CardContent>
           </Card>
         </div>

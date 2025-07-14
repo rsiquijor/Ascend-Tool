@@ -253,3 +253,9 @@ Changelog:
   - Fixed cascade delete functionality to properly handle parent-child relationships
   - Updated cache invalidation to ensure hierarchy diagram refreshes after deletions
   - Established complete hierarchy: Master Vision → Goals → Objectives → Success Metrics/Projects
+- July 14, 2025. Reorganized strategic planning UI layout:
+  - Moved entire Master Vision section from Overview tab to Goals & Objectives tab
+  - Relocated all Goals, Objectives, Success Metrics, and Projects sections to Goals & Objectives tab
+  - Simplified Overview tab to show strategic planning navigation cards
+  - Consolidated all strategic planning functionality under single Goals & Objectives tab
+  - Enhanced UI organization for better user workflow and content grouping
