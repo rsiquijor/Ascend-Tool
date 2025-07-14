@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -70,9 +70,16 @@ interface CreateVisionGoalDialogProps {
 }
 
 export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, onClose, defaultType = "goal" }: CreateVisionGoalDialogProps) {
-  const [open, setOpen] = useState(!!editingGoal);
+  const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Handle opening dialog when editing
+  useEffect(() => {
+    if (editingGoal) {
+      setOpen(true);
+    }
+  }, [editingGoal]);
 
   // Fetch master vision data
   const { data: masterVision } = useQuery({
@@ -83,7 +90,7 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
   // Fetch parent records for dropdown 
   const { data: goalRecords } = useQuery({
     queryKey: ['/api/master-visions', masterVisionId, 'goals'],
-    enabled: (defaultType === 'objective' || defaultType === 'metric') && !editingGoal,
+    enabled: (defaultType === 'objective' || defaultType === 'metric') || !!editingGoal,
   });
 
   const form = useForm<VisionGoalFormData>({
@@ -95,7 +102,9 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
       type: editingGoal.type,
       priority: editingGoal.priority,
       status: editingGoal.status,
-      dueDate: editingGoal.dueDate ? new Date(editingGoal.dueDate) : undefined,
+      dueDate: editingGoal.dueDate ? (
+        !isNaN(new Date(editingGoal.dueDate).getTime()) ? new Date(editingGoal.dueDate) : undefined
+      ) : undefined,
       parentGoalId: editingGoal.parentGoalId || undefined,
     } : {
       masterVisionId,
@@ -104,6 +113,7 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
       type: defaultType,
       priority: 1,
       status: "draft",
+      dueDate: undefined,
       parentGoalId: undefined,
     },
   });
