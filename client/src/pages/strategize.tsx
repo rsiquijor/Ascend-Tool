@@ -324,8 +324,8 @@ export default function Strategize() {
                             {visionGoals.filter(goal => goal.type === 'goal').map((goal) => (
                               <div key={goal.id} className="bg-purple-50 dark:bg-purple-900/20 p-2 rounded text-xs">
                                 <div className="flex items-start justify-between">
-                                  <div className="flex-1">
-                                    <div className="font-medium text-purple-900 dark:text-purple-100">{goal.title}</div>
+                                  <div className="flex-1 cursor-pointer" onClick={() => setEditingGoal(goal)}>
+                                    <div className="font-medium text-purple-900 dark:text-purple-100 hover:text-purple-700 dark:hover:text-purple-200 transition-colors">{goal.title}</div>
                                     {goal.description && (
                                       <div className="text-purple-700 dark:text-purple-300 mt-1 line-clamp-2">{goal.description}</div>
                                     )}
