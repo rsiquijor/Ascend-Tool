@@ -144,7 +144,6 @@ export default function Home() {
           projects.slice(0, 3).map((project: Project) => (
             <>
               <div className="flex-1">
-                <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">{project.description}</p>
                 <div className="flex items-center space-x-4">
                   <Badge variant="secondary">{project.currentPhase}</Badge>
                   <div className="flex items-center space-x-2">
