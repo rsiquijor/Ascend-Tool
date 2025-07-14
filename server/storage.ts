@@ -265,6 +265,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteVisionGoal(id: number): Promise<void> {
+    // First, delete all child records that reference this goal
+    await db.delete(visionGoals).where(eq(visionGoals.parentGoalId, id));
+    
+    // Then delete the goal itself
     await db.delete(visionGoals).where(eq(visionGoals.id, id));
   }
 
