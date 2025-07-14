@@ -78,9 +78,8 @@ export function HierarchyDiagram({
     <div className="space-y-6">
       <div className="text-center">
         <h3 className="text-lg font-semibold text-purple-800 mb-2">ASCEND Hierarchy</h3>
-        <p className="text-sm text-gray-600">Master Vision → Goals → Objectives → Success Metrics</p>
+        <p className="text-sm text-gray-600">Master Vision → Goals → Objectives → Projects  → Success Metrics </p>
       </div>
-
       {/* Master Vision */}
       <div className="flex justify-center px-2">
         <Card className="w-full max-w-md border-2 border-purple-200 bg-purple-50">
@@ -94,14 +93,12 @@ export function HierarchyDiagram({
           </CardContent>
         </Card>
       </div>
-
       {/* Connector Line */}
       {goals.length > 0 && (
         <div className="flex justify-center">
           <ChevronDown className="h-6 w-6 text-gray-400" />
         </div>
       )}
-
       {/* Goals Level */}
       <div className="space-y-4">
         {goals.length > 0 ? (
