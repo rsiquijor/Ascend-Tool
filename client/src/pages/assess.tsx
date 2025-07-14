@@ -386,9 +386,7 @@ export default function Assess() {
                     <BarChart3 className="h-12 w-12 mx-auto mb-2" />
                     <p>No assessment data available</p>
                   </div>
-                  <Button onClick={() => setActiveSection("assessment")}>
-                    Recommendations
-                  </Button>
+                  <Button onClick={() => setActiveSection("assessment")}>Take Assessment</Button>
                 </div>
               </CardContent>
             </Card>
