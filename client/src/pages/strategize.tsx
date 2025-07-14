@@ -588,6 +588,87 @@ export default function Strategize() {
                       </p>
                     )}
                   </div>
+                  
+                  <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
+                    <div className="flex items-center justify-between mb-2">
+                      <h5 className="font-medium text-gray-900 dark:text-white">Projects</h5>
+                      {masterVisions && masterVisions.length > 0 && (
+                        <CreateVisionGoalDialog 
+                          masterVisionId={masterVisions[0].id} 
+                          defaultType="project"
+                          trigger={
+                            <Button size="sm" variant="ghost" className="text-purple-600 hover:text-purple-700 dark:text-purple-400 p-0 h-auto">
+                              + Add Project
+                            </Button>
+                          }
+                        />
+                      )}
+                    </div>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 mb-3">
+                      Specific initiatives to achieve objectives
+                    </p>
+
+                    {/* Display existing projects */}
+                    {isLoadingGoals ? (
+                      <div className="space-y-2">
+                        <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                        <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-3/4"></div>
+                      </div>
+                    ) : visionGoals && visionGoals.filter(goal => goal.type === 'project').length > 0 ? (
+                      <div className="space-y-2">
+                        {visionGoals.filter(goal => goal.type === 'project').map((project) => (
+                          <div key={project.id} className="bg-purple-50 dark:bg-purple-900/30 p-2 rounded border border-purple-200 dark:border-purple-700">
+                            <div className="flex items-start justify-between">
+                              <div className="flex-1 min-w-0">
+                                <h6 className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                                  {project.title}
+                                </h6>
+                                {project.description && (
+                                  <p className="text-xs text-gray-600 dark:text-gray-300 mt-1 line-clamp-2">
+                                    {project.description}
+                                  </p>
+                                )}
+                                <div className="flex items-center gap-2 mt-1">
+                                  <Badge variant="outline" className="text-xs">
+                                    Priority: {project.priority}
+                                  </Badge>
+                                  <Badge variant="secondary" className="text-xs">
+                                    {project.status}
+                                  </Badge>
+                                </div>
+                              </div>
+                              <div className="flex items-center space-x-1 ml-2">
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                                  onClick={() => setEditingGoal(project)}
+                                >
+                                  <Edit className="h-3 w-3" />
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0 text-red-400 hover:text-red-600 dark:hover:text-red-300"
+                                  onClick={() => handleDeleteGoal(project)}
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : masterVisions && masterVisions.length > 0 ? (
+                      <p className="text-xs text-gray-500 dark:text-gray-400 italic">
+                        No projects created yet
+                      </p>
+                    ) : (
+                      <p className="text-xs text-gray-500 dark:text-gray-400 italic">
+                        Create a Master Vision first
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
             </CardContent>

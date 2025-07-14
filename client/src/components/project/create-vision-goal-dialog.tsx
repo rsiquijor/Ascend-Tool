@@ -46,16 +46,19 @@ const visionGoalFormSchema = insertVisionGoalSchema.extend({
   dueDate: z.date().optional(),
   parentGoalId: z.number().optional(),
 }).omit({ createdBy: true }).refine((data) => {
-  // Enforce hierarchy: Objectives must have parent Goals, Metrics must have parent Objectives
+  // Enforce hierarchy: Objectives must have parent Goals, Metrics must have parent Objectives, Projects must have parent Objectives
   if (data.type === 'objective' && !data.parentGoalId) {
     return false;
   }
   if (data.type === 'metric' && !data.parentGoalId) {
     return false;
   }
+  if (data.type === 'project' && !data.parentGoalId) {
+    return false;
+  }
   return true;
 }, {
-  message: "Parent selection is required for objectives and metrics",
+  message: "Parent selection is required for objectives, metrics, and projects",
   path: ["parentGoalId"],
 });
 
@@ -66,7 +69,7 @@ interface CreateVisionGoalDialogProps {
   trigger?: React.ReactNode;
   editingGoal?: VisionGoal;
   onClose?: () => void;
-  defaultType?: "goal" | "objective" | "metric";
+  defaultType?: "goal" | "objective" | "metric" | "project";
 }
 
 export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, onClose, defaultType = "goal" }: CreateVisionGoalDialogProps) {
@@ -90,7 +93,7 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
   // Fetch parent records for dropdown 
   const { data: goalRecords } = useQuery({
     queryKey: ['/api/master-visions', masterVisionId, 'goals'],
-    enabled: (defaultType === 'objective' || defaultType === 'metric') || !!editingGoal,
+    enabled: (defaultType === 'objective' || defaultType === 'metric' || defaultType === 'project') || !!editingGoal,
   });
 
   const form = useForm<VisionGoalFormData>({
@@ -173,8 +176,8 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
         <DialogHeader>
           <DialogTitle>
             {editingGoal 
-              ? `Edit ${editingGoal.type === 'goal' ? 'Goal' : editingGoal.type === 'objective' ? 'Objective' : 'Success Metric'}`
-              : `Add ${defaultType === 'goal' ? 'Goal' : defaultType === 'objective' ? 'Objective' : 'Success Metric'}`
+              ? `Edit ${editingGoal.type === 'goal' ? 'Goal' : editingGoal.type === 'objective' ? 'Objective' : editingGoal.type === 'project' ? 'Project' : 'Success Metric'}`
+              : `Add ${defaultType === 'goal' ? 'Goal' : defaultType === 'objective' ? 'Objective' : defaultType === 'project' ? 'Project' : 'Success Metric'}`
             }
           </DialogTitle>
         </DialogHeader>
@@ -187,8 +190,8 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
                 <FormItem>
                   <FormLabel>
                     {editingGoal 
-                      ? `${editingGoal.type === 'goal' ? 'Goal' : editingGoal.type === 'objective' ? 'Objective' : 'Success Metric'} Title`
-                      : `${defaultType === 'goal' ? 'Goal' : defaultType === 'objective' ? 'Objective' : 'Success Metric'} Title`
+                      ? `${editingGoal.type === 'goal' ? 'Goal' : editingGoal.type === 'objective' ? 'Objective' : editingGoal.type === 'project' ? 'Project' : 'Success Metric'} Title`
+                      : `${defaultType === 'goal' ? 'Goal' : defaultType === 'objective' ? 'Objective' : defaultType === 'project' ? 'Project' : 'Success Metric'} Title`
                     }
                   </FormLabel>
                   <FormControl>
@@ -279,6 +282,34 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
               />
             )}
 
+            {/* Projects must link to Objectives */}
+            {(defaultType === 'project' || (editingGoal && editingGoal.type === 'project')) && (
+              <FormField
+                control={form.control}
+                name="parentGoalId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Parent Objective</FormLabel>
+                    <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString()}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a parent objective" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {goalRecords?.filter(goal => goal.type === 'objective').map((objective) => (
+                          <SelectItem key={objective.id} value={objective.id.toString()}>
+                            {objective.title}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
+
             <FormField
               control={form.control}
               name="description"
@@ -314,6 +345,7 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
                         <SelectItem value="goal">Goal</SelectItem>
                         <SelectItem value="objective">Objective</SelectItem>
                         <SelectItem value="metric">Success Metric</SelectItem>
+                        <SelectItem value="project">Project</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -426,7 +458,7 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
               >
                 {createVisionGoalMutation.isPending 
                   ? "Saving..." 
-                  : `Save ${editingGoal?.type === 'goal' ? 'Goal' : editingGoal?.type === 'objective' ? 'Objective' : editingGoal?.type === 'metric' ? 'Success Metric' : defaultType === 'goal' ? 'Goal' : defaultType === 'objective' ? 'Objective' : 'Success Metric'}`
+                  : `Save ${editingGoal?.type === 'goal' ? 'Goal' : editingGoal?.type === 'objective' ? 'Objective' : editingGoal?.type === 'project' ? 'Project' : editingGoal?.type === 'metric' ? 'Success Metric' : defaultType === 'goal' ? 'Goal' : defaultType === 'objective' ? 'Objective' : defaultType === 'project' ? 'Project' : 'Success Metric'}`
                 }
               </Button>
             </div>
