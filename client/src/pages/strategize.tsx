@@ -80,7 +80,10 @@ export default function Strategize() {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/master-visions/${masterVisions?.[0]?.id}/goals`] });
+      // Invalidate all related queries to refresh the hierarchy diagram and lists
+      queryClient.invalidateQueries({ queryKey: ["/api/master-visions", masterVisions?.[0]?.id, "goals"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/master-visions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
       toast({
         title: "Success",
         description: "Goal deleted successfully",

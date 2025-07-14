@@ -33,7 +33,12 @@ export function HierarchyDiagram({
   const metrics = visionGoals.filter(item => item.type === 'metric');
 
   // Show orphaned objectives (not linked to any goal)
-  const orphanedObjectives = objectives.filter(obj => obj.parentGoalId === null || !goals.find(g => g.id === obj.parentGoalId));
+  const orphanedObjectives = objectives.filter(obj => {
+    // If parentGoalId is null, it's definitely orphaned
+    if (obj.parentGoalId === null) return true;
+    // If we can't find the parent goal, it's orphaned (parent was deleted)
+    return !goals.find(g => g.id === obj.parentGoalId);
+  });
   
   const getChildrenForGoal = (goalId: number) => {
     return objectives.filter(obj => obj.parentGoalId === goalId);
