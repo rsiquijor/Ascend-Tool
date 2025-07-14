@@ -236,3 +236,12 @@ Changelog:
   - Updated hero tagline from "Transform and Evolve using:" to "Don't just evolve. Disrupt. ASCEND."
   - Strengthened brand messaging to emphasize disruption over gradual evolution
   - Improved visual representation of comprehensive stakeholder management capabilities
+- July 14, 2025. Implemented comprehensive process mapping with AI analysis and future state visualization:
+  - Created AI-Process Analyzer tab with efficiency scoring, bottleneck detection, and automated improvement recommendations
+  - Built interactive visual SVG diagram system for future state process mapping with connected workflows
+  - Added hover tooltips with Info icons explaining why each process improvement is needed (automation, optimization, integration)
+  - Implemented editable diagram features with save and export functionality
+  - Created project navigation system allowing users to click arrow buttons on home page to open and edit projects
+  - Added ProjectSelector component and useSelectedProject hook for cross-page project context management
+  - Enhanced Execute page with project-aware interface showing current project name and allowing project switching
+  - Fixed "Generate Future Process" button functionality - now properly generates optimized process diagrams based on AI recommendations

@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { 
   CheckCircle2, 
   Target, 
@@ -23,6 +23,7 @@ import {
 import type { Project } from "@shared/schema";
 
 export default function Home() {
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { isAuthenticated, isLoading } = useAuth();
 
@@ -66,6 +67,20 @@ export default function Home() {
       case "deliver": return 100;
       default: return 0;
     }
+  };
+
+  const openProject = (project: Project) => {
+    // Store selected project in localStorage for access across pages
+    localStorage.setItem('selectedProject', JSON.stringify(project));
+    
+    // Navigate to the project's current phase
+    const phase = project.currentPhase || "assess";
+    setLocation(`/${phase}?project=${project.id}`);
+    
+    toast({
+      title: "Project Opened",
+      description: `Navigating to ${project.name} - ${phase} phase`
+    });
   };
 
   if (isLoading || projectsLoading) {
@@ -148,7 +163,11 @@ export default function Home() {
                       </div>
                     </div>
                   </div>
-                  <Button variant="ghost" size="sm">
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    onClick={() => openProject(project)}
+                  >
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </div>

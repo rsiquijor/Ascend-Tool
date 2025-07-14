@@ -297,9 +297,7 @@ export default function ProcessMapping() {
   };
 
   const generateFutureProcess = () => {
-    console.log("generateFutureProcess called, aiAnalysis:", aiAnalysis);
     if (!aiAnalysis) {
-      console.log("No AI analysis available, returning early");
       return;
     }
 
@@ -386,7 +384,6 @@ export default function ProcessMapping() {
       }
     ];
 
-    console.log("Setting future process with steps:", optimizedSteps);
     setFutureProcess(optimizedSteps);
     toast({
       title: "Future Process Generated",
@@ -857,10 +854,7 @@ export default function ProcessMapping() {
                           Create a future state process diagram based on AI recommendations
                         </p>
                         <Button 
-                          onClick={() => {
-                            console.log("Generate Future Process clicked, aiAnalysis:", aiAnalysis);
-                            generateFutureProcess();
-                          }}
+                          onClick={generateFutureProcess}
                           disabled={!aiAnalysis}
                           className="bg-green-600 hover:bg-green-700 text-white"
                         >
@@ -872,9 +866,6 @@ export default function ProcessMapping() {
                             Run AI analysis first to generate recommendations
                           </p>
                         )}
-                        <div className="mt-2 text-xs text-gray-400">
-                          Debug: AI Analysis {aiAnalysis ? "available" : "not available"}
-                        </div>
                       </div>
                     ) : (
                       <div className="space-y-6">
