@@ -275,9 +275,6 @@ export default function Strategize() {
                                 <Badge variant="secondary" className="text-xs">
                                   Master Vision
                                 </Badge>
-                                <span className="text-xs text-purple-600 dark:text-purple-400">
-                                  Priority: {vision.priority}
-                                </span>
                               </div>
                             </div>
                             <div className="flex items-center space-x-1 ml-2">
