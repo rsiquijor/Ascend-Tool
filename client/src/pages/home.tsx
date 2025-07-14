@@ -143,7 +143,7 @@ export default function Home() {
         {projects && projects.length > 0 ? (
           <div className="space-y-4">
             {projects.slice(0, 3).map((project: Project) => (
-              <div key={project.id} className="flex items-center justify-between p-4 border rounded-lg">
+              <>
                 <div className="flex-1">
                   <h3 className="font-semibold">{project.name}</h3>
                   <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">{project.description}</p>
@@ -163,7 +163,7 @@ export default function Home() {
                 >
                   <ArrowRight className="h-4 w-4" />
                 </Button>
-              </div>
+              </>
             ))}
           </div>
         ) : (
