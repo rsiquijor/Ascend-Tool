@@ -72,6 +72,35 @@ export default function Strategize() {
     }
   };
 
+  // Delete Vision Goal mutation
+  const deleteVisionGoalMutation = useMutation({
+    mutationFn: async (goalId: number) => {
+      await apiRequest(`/api/vision-goals/${goalId}`, {
+        method: "DELETE",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/master-visions/${masterVisions?.[0]?.id}/goals`] });
+      toast({
+        title: "Success",
+        description: "Goal deleted successfully",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to delete goal",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDeleteGoal = (goal: VisionGoal) => {
+    if (confirm(`Are you sure you want to delete "${goal.title}"? This action cannot be undone.`)) {
+      deleteVisionGoalMutation.mutate(goal.id);
+    }
+  };
+
   return (
     <div className="space-y-8">
       {/* Header */}
