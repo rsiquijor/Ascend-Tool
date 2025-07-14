@@ -74,6 +74,12 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  // Fetch master vision data
+  const { data: masterVision } = useQuery({
+    queryKey: ['/api/master-visions', masterVisionId],
+    enabled: !!masterVisionId,
+  });
+
   // Fetch parent records for dropdown 
   const { data: goalRecords } = useQuery({
     queryKey: ['/api/master-visions', masterVisionId, 'goals'],
@@ -185,6 +191,26 @@ export function CreateVisionGoalDialog({ masterVisionId, trigger, editingGoal, o
                 </FormItem>
               )}
             />
+
+            {/* Parent Vision Display Box */}
+            <div className="bg-purple-50 dark:bg-purple-900/30 p-3 rounded-lg border border-purple-200 dark:border-purple-700">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="text-sm font-medium text-purple-900 dark:text-purple-100">Parent Vision</h4>
+                  <p className="text-xs text-purple-700 dark:text-purple-300 mt-1">
+                    {masterVision?.title || 'Loading...'}
+                  </p>
+                  {masterVision?.visionStatement && (
+                    <p className="text-xs text-purple-600 dark:text-purple-400 mt-1 italic">
+                      "{masterVision.visionStatement}"
+                    </p>
+                  )}
+                </div>
+                <div className="px-2 py-1 bg-purple-100 dark:bg-purple-800 rounded text-xs text-purple-800 dark:text-purple-200">
+                  Master Vision
+                </div>
+              </div>
+            </div>
 
             {/* Parent Selection - enforce proper hierarchy */}
             {/* Objectives link to Goals, Metrics link to Objectives */}
