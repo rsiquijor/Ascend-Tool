@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
@@ -23,7 +24,8 @@ import {
   Plus,
   Target,
   Zap,
-  Award
+  Award,
+  Settings
 } from "lucide-react";
 
 interface ROIMetric {
@@ -74,6 +76,21 @@ export default function ROIDashboard() {
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingMetric, setEditingMetric] = useState<ROIMetric | null>(null);
+  const [showBusinessMetricsDialog, setShowBusinessMetricsDialog] = useState(false);
+  const [businessMetrics, setBusinessMetrics] = useState({
+    initialInvestment: 100000,
+    operationalCostMonthly: 5000,
+    maintenanceCostAnnual: 10000,
+    trainingCost: 15000,
+    expectedRevenueLift: 200000,
+    costSavingsAnnual: 75000,
+    efficiencyGainPercent: 25,
+    npsBaselineScore: 10,
+    npsTargetScore: 50,
+    processTimeReductionPercent: 35,
+    implementationTimeMonths: 12,
+    riskLevel: 0.2
+  });
 
   const [formData, setFormData] = useState<ROIFormData>({
     metricName: "",
@@ -111,46 +128,84 @@ export default function ROIDashboard() {
     retry: false,
   });
 
-  // AI-Generated ROI Calculations
+  // AI-Generated ROI Calculations using business metrics
   const generateROIMetrics = (projectId: number) => {
-    if (!valueMetrics || !Array.isArray(valueMetrics) || valueMetrics.length === 0) return [];
-
-    return valueMetrics.map((metric: any, index: number) => {
-      const baselineValue = parseFloat(metric.baselineValue || 0);
-      const currentValue = parseFloat(metric.currentValue || 0);
-      const targetValue = parseFloat(metric.targetValue || 0);
-      
-      // AI-generated realistic investment costs based on metric type
-      const investmentCost = getAIInvestmentCost(metric.category, baselineValue);
-      const currentBenefit = Math.max(0, currentValue - baselineValue);
-      const projectedBenefit = Math.max(0, targetValue - baselineValue);
-      
-      // Calculate ROI
-      const currentROI = investmentCost > 0 ? ((currentBenefit - investmentCost) / investmentCost) * 100 : 0;
-      const projectedROI = investmentCost > 0 ? ((projectedBenefit - investmentCost) / investmentCost) * 100 : 0;
-      
-      // AI-generated NPS and delivery time improvements
-      const npsImprovements = getAINPSImprovements(metric.category);
-      const deliveryImprovements = getAIDeliveryImprovements(metric.category);
-      
-      return {
-        id: index + 1,
+    // Generate comprehensive ROI analysis based on business metrics
+    const metrics = [
+      {
+        id: 1,
         projectId,
-        metricName: metric.metricName,
-        category: getCategoryMapping(metric.category),
-        investmentCost,
-        currentBenefit,
-        projectedBenefit,
-        currentROI,
-        projectedROI,
-        timeToRealization: getAITimeToRealization(metric.category),
-        riskFactor: getAIRiskFactor(metric.category),
-        ...npsImprovements,
-        ...deliveryImprovements,
-        unit: metric.unit || "USD",
-        notes: `AI-generated ROI analysis based on ${metric.metricName} improvements`,
+        metricName: "Digital Transformation Initiative",
+        category: "strategic" as const,
+        investmentCost: businessMetrics.initialInvestment,
+        currentBenefit: businessMetrics.costSavingsAnnual * 0.6, // Assume 60% current achievement
+        projectedBenefit: businessMetrics.expectedRevenueLift + businessMetrics.costSavingsAnnual,
+        timeToRealization: businessMetrics.implementationTimeMonths,
+        riskFactor: businessMetrics.riskLevel,
+        npsBaseline: businessMetrics.npsBaselineScore,
+        npsCurrent: businessMetrics.npsBaselineScore + (businessMetrics.npsTargetScore - businessMetrics.npsBaselineScore) * 0.4,
+        npsTarget: businessMetrics.npsTargetScore,
+        deliveryTimeBaseline: 30,
+        deliveryTimeCurrent: 30 * (1 - businessMetrics.processTimeReductionPercent / 100),
+        deliveryTimeTarget: 30 * (1 - businessMetrics.processTimeReductionPercent / 100),
+        unit: "USD",
+        notes: "Comprehensive digital transformation ROI based on your business metrics inputs",
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
+      },
+      {
+        id: 2,
+        projectId,
+        metricName: "Operational Efficiency Improvements",
+        category: "operational" as const,
+        investmentCost: businessMetrics.operationalCostMonthly * businessMetrics.implementationTimeMonths,
+        currentBenefit: businessMetrics.costSavingsAnnual * 0.5,
+        projectedBenefit: businessMetrics.costSavingsAnnual,
+        timeToRealization: Math.round(businessMetrics.implementationTimeMonths * 0.8),
+        riskFactor: businessMetrics.riskLevel * 0.8,
+        npsBaseline: businessMetrics.npsBaselineScore,
+        npsCurrent: businessMetrics.npsBaselineScore + 10,
+        npsTarget: businessMetrics.npsTargetScore * 0.8,
+        deliveryTimeBaseline: 45,
+        deliveryTimeCurrent: 45 * (1 - businessMetrics.efficiencyGainPercent / 100),
+        deliveryTimeTarget: 45 * (1 - businessMetrics.efficiencyGainPercent / 100),
+        unit: "USD",
+        notes: "Process optimization and efficiency gains from digital transformation",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      {
+        id: 3,
+        projectId,
+        metricName: "Customer Experience Enhancement",
+        category: "customer" as const,
+        investmentCost: businessMetrics.trainingCost + businessMetrics.maintenanceCostAnnual,
+        currentBenefit: businessMetrics.expectedRevenueLift * 0.3,
+        projectedBenefit: businessMetrics.expectedRevenueLift * 0.7,
+        timeToRealization: businessMetrics.implementationTimeMonths,
+        riskFactor: businessMetrics.riskLevel * 1.2,
+        npsBaseline: businessMetrics.npsBaselineScore,
+        npsCurrent: businessMetrics.npsBaselineScore + (businessMetrics.npsTargetScore - businessMetrics.npsBaselineScore) * 0.6,
+        npsTarget: businessMetrics.npsTargetScore,
+        deliveryTimeBaseline: 35,
+        deliveryTimeCurrent: 35 * (1 - businessMetrics.processTimeReductionPercent / 150),
+        deliveryTimeTarget: 20,
+        unit: "USD",
+        notes: "Revenue growth and customer satisfaction improvements from enhanced digital experiences",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    ];
+
+    // Calculate ROI for each metric
+    return metrics.map(metric => {
+      const currentROI = metric.investmentCost > 0 ? ((metric.currentBenefit - metric.investmentCost) / metric.investmentCost) * 100 : 0;
+      const projectedROI = metric.investmentCost > 0 ? ((metric.projectedBenefit - metric.investmentCost) / metric.investmentCost) * 100 : 0;
+      
+      return {
+        ...metric,
+        currentROI,
+        projectedROI,
       };
     });
   };
@@ -302,14 +357,23 @@ export default function ROIDashboard() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex items-end">
+            <div className="flex items-end space-x-2">
+              <Button 
+                onClick={() => setShowBusinessMetricsDialog(true)}
+                disabled={!selectedProjectId}
+                variant="outline"
+                className="flex-1"
+              >
+                <Settings className="h-4 w-4 mr-2" />
+                Configure Metrics
+              </Button>
               <Button 
                 onClick={() => selectedProjectId && queryClient.invalidateQueries({ queryKey: ["/api/projects", selectedProjectId, "value-metrics"] })}
                 disabled={!selectedProjectId}
-                className="w-full"
+                className="flex-1"
               >
                 <Zap className="h-4 w-4 mr-2" />
-                Generate AI ROI Analysis
+                Generate Analysis
               </Button>
             </div>
           </div>
@@ -587,6 +651,257 @@ export default function ROIDashboard() {
           </CardContent>
         </Card>
       )}
+
+      {/* Business Metrics Configuration Dialog */}
+      <Dialog open={showBusinessMetricsDialog} onOpenChange={setShowBusinessMetricsDialog}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center">
+              <Settings className="h-5 w-5 mr-2" />
+              Configure Business Metrics for ROI Analysis
+            </DialogTitle>
+            <DialogDescription>
+              Input your project's financial data to generate accurate TCO and ROI calculations
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-6">
+            {/* Financial Investment Section */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center">
+                  <DollarSign className="h-4 w-4 mr-2" />
+                  Investment & Costs (USD)
+                </CardTitle>
+                <CardDescription>Initial and ongoing costs for the digital transformation project</CardDescription>
+              </CardHeader>
+              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="initialInvestment">Initial Investment</Label>
+                  <Input
+                    id="initialInvestment"
+                    type="number"
+                    value={businessMetrics.initialInvestment}
+                    onChange={(e) => setBusinessMetrics(prev => ({
+                      ...prev,
+                      initialInvestment: parseFloat(e.target.value) || 0
+                    }))}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="operationalCostMonthly">Monthly Operational Cost</Label>
+                  <Input
+                    id="operationalCostMonthly"
+                    type="number"
+                    value={businessMetrics.operationalCostMonthly}
+                    onChange={(e) => setBusinessMetrics(prev => ({
+                      ...prev,
+                      operationalCostMonthly: parseFloat(e.target.value) || 0
+                    }))}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="maintenanceCostAnnual">Annual Maintenance Cost</Label>
+                  <Input
+                    id="maintenanceCostAnnual"
+                    type="number"
+                    value={businessMetrics.maintenanceCostAnnual}
+                    onChange={(e) => setBusinessMetrics(prev => ({
+                      ...prev,
+                      maintenanceCostAnnual: parseFloat(e.target.value) || 0
+                    }))}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="trainingCost">Training & Setup Cost</Label>
+                  <Input
+                    id="trainingCost"
+                    type="number"
+                    value={businessMetrics.trainingCost}
+                    onChange={(e) => setBusinessMetrics(prev => ({
+                      ...prev,
+                      trainingCost: parseFloat(e.target.value) || 0
+                    }))}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Expected Benefits Section */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center">
+                  <TrendingUp className="h-4 w-4 mr-2" />
+                  Expected Benefits & Returns (USD)
+                </CardTitle>
+                <CardDescription>Projected financial returns and operational improvements</CardDescription>
+              </CardHeader>
+              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="expectedRevenueLift">Expected Annual Revenue Lift</Label>
+                  <Input
+                    id="expectedRevenueLift"
+                    type="number"
+                    value={businessMetrics.expectedRevenueLift}
+                    onChange={(e) => setBusinessMetrics(prev => ({
+                      ...prev,
+                      expectedRevenueLift: parseFloat(e.target.value) || 0
+                    }))}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="costSavingsAnnual">Annual Cost Savings</Label>
+                  <Input
+                    id="costSavingsAnnual"
+                    type="number"
+                    value={businessMetrics.costSavingsAnnual}
+                    onChange={(e) => setBusinessMetrics(prev => ({
+                      ...prev,
+                      costSavingsAnnual: parseFloat(e.target.value) || 0
+                    }))}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="efficiencyGainPercent">Efficiency Gain (%)</Label>
+                  <Input
+                    id="efficiencyGainPercent"
+                    type="number"
+                    value={businessMetrics.efficiencyGainPercent}
+                    onChange={(e) => setBusinessMetrics(prev => ({
+                      ...prev,
+                      efficiencyGainPercent: parseFloat(e.target.value) || 0
+                    }))}
+                    min="0"
+                    max="100"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="processTimeReductionPercent">Process Time Reduction (%)</Label>
+                  <Input
+                    id="processTimeReductionPercent"
+                    type="number"
+                    value={businessMetrics.processTimeReductionPercent}
+                    onChange={(e) => setBusinessMetrics(prev => ({
+                      ...prev,
+                      processTimeReductionPercent: parseFloat(e.target.value) || 0
+                    }))}
+                    min="0"
+                    max="100"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Customer & Performance Metrics */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center">
+                  <Users className="h-4 w-4 mr-2" />
+                  Customer & Performance Metrics
+                </CardTitle>
+                <CardDescription>Customer satisfaction and operational performance indicators</CardDescription>
+              </CardHeader>
+              <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <Label htmlFor="npsBaselineScore">NPS Baseline Score</Label>
+                  <Input
+                    id="npsBaselineScore"
+                    type="number"
+                    value={businessMetrics.npsBaselineScore}
+                    onChange={(e) => setBusinessMetrics(prev => ({
+                      ...prev,
+                      npsBaselineScore: parseFloat(e.target.value) || 0
+                    }))}
+                    min="-100"
+                    max="100"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="npsTargetScore">NPS Target Score</Label>
+                  <Input
+                    id="npsTargetScore"
+                    type="number"
+                    value={businessMetrics.npsTargetScore}
+                    onChange={(e) => setBusinessMetrics(prev => ({
+                      ...prev,
+                      npsTargetScore: parseFloat(e.target.value) || 0
+                    }))}
+                    min="-100"
+                    max="100"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="implementationTimeMonths">Implementation Time (Months)</Label>
+                  <Input
+                    id="implementationTimeMonths"
+                    type="number"
+                    value={businessMetrics.implementationTimeMonths}
+                    onChange={(e) => setBusinessMetrics(prev => ({
+                      ...prev,
+                      implementationTimeMonths: parseFloat(e.target.value) || 12
+                    }))}
+                    min="1"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Live ROI Preview */}
+            <Card className="border-blue-200 bg-blue-50 dark:bg-blue-950 dark:border-blue-800">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center">
+                  <Calculator className="h-4 w-4 mr-2" />
+                  Live TCO & ROI Preview
+                </CardTitle>
+                <CardDescription>Real-time calculations based on your inputs</CardDescription>
+              </CardHeader>
+              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-3 bg-white dark:bg-gray-900 rounded-lg border">
+                  <div className="text-sm text-gray-600 dark:text-gray-400">Total Cost of Ownership (3 Years)</div>
+                  <div className="text-2xl font-bold text-red-600">
+                    ${((businessMetrics.initialInvestment + 
+                        businessMetrics.operationalCostMonthly * 36 + 
+                        businessMetrics.maintenanceCostAnnual * 3 + 
+                        businessMetrics.trainingCost)).toLocaleString()}
+                  </div>
+                </div>
+                <div className="p-3 bg-white dark:bg-gray-900 rounded-lg border">
+                  <div className="text-sm text-gray-600 dark:text-gray-400">Projected 3-Year ROI</div>
+                  <div className={`text-2xl font-bold ${
+                    ((businessMetrics.expectedRevenueLift + businessMetrics.costSavingsAnnual) * 3) > 
+                    (businessMetrics.initialInvestment + businessMetrics.operationalCostMonthly * 36 + businessMetrics.maintenanceCostAnnual * 3 + businessMetrics.trainingCost)
+                    ? 'text-green-600' : 'text-red-600'
+                  }`}>
+                    {(((((businessMetrics.expectedRevenueLift + businessMetrics.costSavingsAnnual) * 3) - 
+                        (businessMetrics.initialInvestment + businessMetrics.operationalCostMonthly * 36 + businessMetrics.maintenanceCostAnnual * 3 + businessMetrics.trainingCost)) / 
+                        (businessMetrics.initialInvestment + businessMetrics.operationalCostMonthly * 36 + businessMetrics.maintenanceCostAnnual * 3 + businessMetrics.trainingCost)) * 100).toFixed(1)}%
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setShowBusinessMetricsDialog(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                setShowBusinessMetricsDialog(false);
+                toast({
+                  title: "Success",
+                  description: "Business metrics updated! Generate analysis to see results.",
+                });
+              }}
+            >
+              Save Metrics
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
