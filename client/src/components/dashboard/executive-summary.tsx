@@ -389,41 +389,38 @@ export default function ExecutiveSummary({ projectId, onClose }: ExecutiveSummar
 
             {/* Action Buttons */}
             <div className="flex justify-end space-x-3 pt-4 border-t">
-              <Link href="/deliver">
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  onClick={() => {
-                    onClose?.();
-                    // Allow navigation to proceed
-                    setTimeout(() => {
-                      // Switch to ROI tab after navigation
-                      const roiTab = document.querySelector('[value="roi"]') as HTMLElement;
-                      roiTab?.click();
-                    }, 100);
-                  }}
-                >
-                  <DollarSign className="h-4 w-4 mr-2" />
-                  View Full ROI Analysis
-                </Button>
-              </Link>
-              <Link href="/deliver">
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  onClick={() => {
-                    onClose?.();
-                    // Switch to momentum tab after navigation
-                    setTimeout(() => {
-                      const momentumTab = document.querySelector('[value="momentum"]') as HTMLElement;
-                      momentumTab?.click();
-                    }, 100);
-                  }}
-                >
-                  <Activity className="h-4 w-4 mr-2" />
-                  View Momentum Details
-                </Button>
-              </Link>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => {
+                  onClose?.();
+                  // Set project context in localStorage for the deliver page to pick up
+                  if (projectId) {
+                    localStorage.setItem('selectedProjectId', projectId.toString());
+                  }
+                  // Navigate to deliver page with ROI tab parameter
+                  window.location.href = '/deliver?tab=roi';
+                }}
+              >
+                <DollarSign className="h-4 w-4 mr-2" />
+                View Full ROI Analysis
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => {
+                  onClose?.();
+                  // Set project context in localStorage for the deliver page to pick up
+                  if (projectId) {
+                    localStorage.setItem('selectedProjectId', projectId.toString());
+                  }
+                  // Navigate to deliver page with momentum tab parameter
+                  window.location.href = '/deliver?tab=momentum';
+                }}
+              >
+                <Activity className="h-4 w-4 mr-2" />
+                View Momentum Details
+              </Button>
               <Button 
                 className="bg-purple-600 hover:bg-purple-700" 
                 size="sm"

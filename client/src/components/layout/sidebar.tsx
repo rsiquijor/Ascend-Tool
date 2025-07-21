@@ -190,7 +190,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
       });
 
       // Add footer
-      const totalPages = pdf.internal.getNumberOfPages();
+      const totalPages = pdf.getNumberOfPages();
       for (let i = 1; i <= totalPages; i++) {
         pdf.setPage(i);
         pdf.setFontSize(8);
@@ -382,7 +382,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
           
           <div className="mt-6">
             <ExecutiveSummary 
-              projectId={selectedProjectId} 
+              projectId={selectedProjectId || undefined} 
               onClose={() => setShowExecutiveSummary(false)}
             />
           </div>

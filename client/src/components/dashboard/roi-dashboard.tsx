@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -73,7 +73,18 @@ export default function ROIDashboard() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
+  
+  // Check for project context from Executive Summary navigation
+  useEffect(() => {
+    const projectIdFromStorage = localStorage.getItem('selectedProjectId');
+    if (projectIdFromStorage && !selectedProjectId) {
+      setSelectedProjectId(Number(projectIdFromStorage));
+      // Clear the stored ID after using it
+      localStorage.removeItem('selectedProjectId');
+    }
+  }, [selectedProjectId]);
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingMetric, setEditingMetric] = useState<ROIMetric | null>(null);
   const [showBusinessMetricsDialog, setShowBusinessMetricsDialog] = useState(false);

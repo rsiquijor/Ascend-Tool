@@ -1,3 +1,4 @@
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -8,6 +9,19 @@ import ROIDashboard from "@/components/dashboard/roi-dashboard";
 import MomentumTracker from "@/components/dashboard/momentum-tracker";
 
 export default function Deliver() {
+  const [activeTab, setActiveTab] = useState("overview");
+
+  useEffect(() => {
+    // Check if we're coming from the Executive Summary navigation
+    const urlParams = new URLSearchParams(window.location.search);
+    const tab = urlParams.get('tab');
+    
+    if (tab && ['overview', 'momentum', 'roi', 'value'].includes(tab)) {
+      setActiveTab(tab);
+      // Clear the URL parameter
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, []);
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -42,7 +56,7 @@ export default function Deliver() {
         </CardContent>
       </Card>
 
-      <Tabs defaultValue="overview" className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 gap-1 h-auto p-1">
           <TabsTrigger value="overview" className="text-xs sm:text-sm py-2 px-2 sm:px-3">
             Overview
