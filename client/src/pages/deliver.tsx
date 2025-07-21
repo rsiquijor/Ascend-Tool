@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trophy } from "lucide-react";
 import ProgressIndicator from "@/components/dashboard/progress-indicator";
 import ValueDashboard from "@/components/dashboard/value-dashboard";
+import ROIDashboard from "@/components/dashboard/roi-dashboard";
 
 export default function Deliver() {
   return (
@@ -88,23 +89,7 @@ export default function Deliver() {
         </TabsContent>
 
         <TabsContent value="roi">
-          <Card>
-            <CardHeader>
-              <CardTitle>ROI Dashboard</CardTitle>
-              <CardDescription>
-                Comprehensive return on investment analysis
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="text-center py-8">
-                <Trophy className="h-12 w-12 mx-auto mb-4 text-gray-400" />
-                <p className="text-gray-500 mb-4">ROI analysis dashboard</p>
-                <p className="text-sm text-gray-400">
-                  Calculate and track return on digital transformation investments
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+          <ROIDashboard />
         </TabsContent>
       </Tabs>
     </div>
