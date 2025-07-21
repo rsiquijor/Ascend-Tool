@@ -3,7 +3,7 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trophy } from "lucide-react";
 import ProgressIndicator from "@/components/dashboard/progress-indicator";
-import ValueDashboard from "@/components/dashboard/value-dashboard";
+import ValueCalculator from "@/components/dashboard/value-calculator";
 import ROIDashboard from "@/components/dashboard/roi-dashboard";
 
 export default function Deliver() {
@@ -85,7 +85,7 @@ export default function Deliver() {
         </TabsContent>
 
         <TabsContent value="value">
-          <ValueDashboard />
+          <ValueCalculator />
         </TabsContent>
 
         <TabsContent value="roi">
