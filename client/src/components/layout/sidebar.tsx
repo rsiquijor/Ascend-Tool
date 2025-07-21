@@ -347,12 +347,15 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
 
       {/* Executive Summary Dialog */}
       <Dialog open={showExecutiveSummary} onOpenChange={setShowExecutiveSummary}>
-        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto" aria-describedby="executive-summary-description">
           <DialogHeader>
             <DialogTitle className="flex items-center">
               <Crown className="h-5 w-5 mr-2 text-purple-600" />
               Executive Summary
             </DialogTitle>
+            <div id="executive-summary-description" className="sr-only">
+              Comprehensive business impact analysis combining momentum tracking and ROI dashboard insights for your digital transformation project.
+            </div>
             <div className="flex items-center space-x-4 mt-4">
               <div className="flex-1">
                 <label className="text-sm font-medium mb-2 block">
@@ -378,7 +381,10 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
           </DialogHeader>
           
           <div className="mt-6">
-            <ExecutiveSummary projectId={selectedProjectId} />
+            <ExecutiveSummary 
+              projectId={selectedProjectId} 
+              onClose={() => setShowExecutiveSummary(false)}
+            />
           </div>
         </DialogContent>
       </Dialog>

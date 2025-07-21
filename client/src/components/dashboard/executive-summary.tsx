@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
+import { Link } from "wouter";
 import {
   Card,
   CardContent,
@@ -33,9 +34,10 @@ import {
 
 interface ExecutiveSummaryProps {
   projectId?: number;
+  onClose?: () => void;
 }
 
-export default function ExecutiveSummary({ projectId }: ExecutiveSummaryProps) {
+export default function ExecutiveSummary({ projectId, onClose }: ExecutiveSummaryProps) {
   const { user } = useAuth();
   const [isOpen, setIsOpen] = useState(true);
 
@@ -387,15 +389,49 @@ export default function ExecutiveSummary({ projectId }: ExecutiveSummaryProps) {
 
             {/* Action Buttons */}
             <div className="flex justify-end space-x-3 pt-4 border-t">
-              <Button variant="outline" size="sm">
-                <DollarSign className="h-4 w-4 mr-2" />
-                View Full ROI Analysis
-              </Button>
-              <Button variant="outline" size="sm">
-                <Activity className="h-4 w-4 mr-2" />
-                View Momentum Details
-              </Button>
-              <Button className="bg-purple-600 hover:bg-purple-700" size="sm">
+              <Link href="/deliver">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => {
+                    onClose?.();
+                    // Allow navigation to proceed
+                    setTimeout(() => {
+                      // Switch to ROI tab after navigation
+                      const roiTab = document.querySelector('[value="roi"]') as HTMLElement;
+                      roiTab?.click();
+                    }, 100);
+                  }}
+                >
+                  <DollarSign className="h-4 w-4 mr-2" />
+                  View Full ROI Analysis
+                </Button>
+              </Link>
+              <Link href="/deliver">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => {
+                    onClose?.();
+                    // Switch to momentum tab after navigation
+                    setTimeout(() => {
+                      const momentumTab = document.querySelector('[value="momentum"]') as HTMLElement;
+                      momentumTab?.click();
+                    }, 100);
+                  }}
+                >
+                  <Activity className="h-4 w-4 mr-2" />
+                  View Momentum Details
+                </Button>
+              </Link>
+              <Button 
+                className="bg-purple-600 hover:bg-purple-700" 
+                size="sm"
+                onClick={() => {
+                  // Export functionality - could integrate with existing PDF export
+                  console.log('Exporting executive report for project:', projectId);
+                }}
+              >
                 <TrendingUp className="h-4 w-4 mr-2" />
                 Export Executive Report
               </Button>
