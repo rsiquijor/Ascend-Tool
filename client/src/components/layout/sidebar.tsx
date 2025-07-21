@@ -1,3 +1,4 @@
+import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { 
@@ -11,12 +12,27 @@ import {
   ChartLine,
   FileText,
   Settings,
-  X
+  X,
+  Crown
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import jsPDF from "jspdf";
 import type { Project, MasterVision, VisionGoal } from "@shared/schema";
+import ExecutiveSummary from "@/components/dashboard/executive-summary";
 
 const navigationItems = [
   { name: "Home", href: "/", icon: Home },
@@ -29,6 +45,7 @@ const navigationItems = [
 ];
 
 const quickActions = [
+  { name: "Executive Summary", icon: Crown },
   { name: "View Progress", icon: ChartLine },
   { name: "Export Report", icon: FileText },
   { name: "Manage Settings", icon: Settings },
@@ -41,6 +58,8 @@ interface SidebarProps {
 
 export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
   const [location] = useLocation();
+  const [showExecutiveSummary, setShowExecutiveSummary] = useState(false);
+  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
 
   // Get projects data for report generation
   const { data: projects = [] } = useQuery<Project[]>({
@@ -312,6 +331,8 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
                   onClick={() => {
                     if (action.name === "Export Report") {
                       handleExportReport();
+                    } else if (action.name === "Executive Summary") {
+                      setShowExecutiveSummary(true);
                     }
                   }}
                 >
@@ -323,6 +344,44 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
           </div>
         </div>
       </aside>
+
+      {/* Executive Summary Dialog */}
+      <Dialog open={showExecutiveSummary} onOpenChange={setShowExecutiveSummary}>
+        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center">
+              <Crown className="h-5 w-5 mr-2 text-purple-600" />
+              Executive Summary
+            </DialogTitle>
+            <div className="flex items-center space-x-4 mt-4">
+              <div className="flex-1">
+                <label className="text-sm font-medium mb-2 block">
+                  Select Project for Executive Summary
+                </label>
+                <Select 
+                  value={selectedProjectId?.toString() || ""} 
+                  onValueChange={(value) => setSelectedProjectId(Number(value))}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choose project to analyze" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Array.isArray(projects) && projects.map((project: any) => (
+                      <SelectItem key={project.id} value={project.id.toString()}>
+                        {project.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </DialogHeader>
+          
+          <div className="mt-6">
+            <ExecutiveSummary projectId={selectedProjectId} />
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
