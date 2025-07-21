@@ -5,6 +5,7 @@ import { Trophy } from "lucide-react";
 import ProgressIndicator from "@/components/dashboard/progress-indicator";
 import ValueCalculator from "@/components/dashboard/value-calculator";
 import ROIDashboard from "@/components/dashboard/roi-dashboard";
+import MomentumTracker from "@/components/dashboard/momentum-tracker";
 
 export default function Deliver() {
   return (
@@ -65,23 +66,7 @@ export default function Deliver() {
         </TabsContent>
 
         <TabsContent value="momentum">
-          <Card>
-            <CardHeader>
-              <CardTitle>Momentum Tracker</CardTitle>
-              <CardDescription>
-                Monitor transformation momentum across all initiatives
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="text-center py-8">
-                <Trophy className="h-12 w-12 mx-auto mb-4 text-gray-400" />
-                <p className="text-gray-500 mb-4">Momentum tracking dashboard</p>
-                <p className="text-sm text-gray-400">
-                  Track initiative velocity and completion rates
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+          <MomentumTracker />
         </TabsContent>
 
         <TabsContent value="value">
