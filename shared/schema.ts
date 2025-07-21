@@ -63,35 +63,6 @@ export const projects = pgTable("projects", {
   currentPhase: varchar("current_phase", { length: 50 }).default("assess"),
   status: varchar("status", { length: 50 }).default("active"),
   isPublic: boolean("is_public").default(false),
-  
-  // Financial Metrics
-  initialInvestment: decimal("initial_investment", { precision: 15, scale: 2 }).default("0"),
-  operationalCostMonthly: decimal("operational_cost_monthly", { precision: 15, scale: 2 }).default("0"),
-  maintenanceCostAnnual: decimal("maintenance_cost_annual", { precision: 15, scale: 2 }).default("0"),
-  trainingCost: decimal("training_cost", { precision: 15, scale: 2 }).default("0"),
-  
-  // Business Impact Metrics
-  expectedRevenueLift: decimal("expected_revenue_lift", { precision: 15, scale: 2 }).default("0"),
-  costSavingsAnnual: decimal("cost_savings_annual", { precision: 15, scale: 2 }).default("0"),
-  efficiencyGainPercent: decimal("efficiency_gain_percent", { precision: 5, scale: 2 }).default("0"),
-  timeToBreakeven: integer("time_to_breakeven").default(12), // months
-  
-  // Customer & Market Metrics
-  customerSatisfactionTarget: decimal("customer_satisfaction_target", { precision: 5, scale: 2 }).default("80"),
-  npsBaselineScore: integer("nps_baseline_score").default(0),
-  npsTargetScore: integer("nps_target_score").default(50),
-  marketShareGrowthTarget: decimal("market_share_growth_target", { precision: 5, scale: 2 }).default("0"),
-  
-  // Operational Metrics
-  processTimeReductionPercent: decimal("process_time_reduction_percent", { precision: 5, scale: 2 }).default("0"),
-  errorReductionPercent: decimal("error_reduction_percent", { precision: 5, scale: 2 }).default("0"),
-  employeeProductivityGain: decimal("employee_productivity_gain", { precision: 5, scale: 2 }).default("0"),
-  
-  // Risk & Timeline
-  riskLevel: varchar("risk_level", { length: 20 }).default("medium"),
-  implementationTimeMonths: integer("implementation_time_months").default(12),
-  confidenceLevel: decimal("confidence_level", { precision: 5, scale: 2 }).default("75"),
-  
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
