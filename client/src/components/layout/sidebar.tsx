@@ -20,6 +20,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -347,15 +348,15 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
 
       {/* Executive Summary Dialog */}
       <Dialog open={showExecutiveSummary} onOpenChange={setShowExecutiveSummary}>
-        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto" aria-describedby="executive-summary-description">
+        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center">
               <Crown className="h-5 w-5 mr-2 text-purple-600" />
               Executive Summary
             </DialogTitle>
-            <div id="executive-summary-description" className="sr-only">
+            <DialogDescription>
               Comprehensive business impact analysis combining momentum tracking and ROI dashboard insights for your digital transformation project.
-            </div>
+            </DialogDescription>
             <div className="flex items-center space-x-4 mt-4">
               <div className="flex-1">
                 <label className="text-sm font-medium mb-2 block">

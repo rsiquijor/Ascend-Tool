@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { Link } from "wouter";
+import jsPDF from "jspdf";
 import {
   Card,
   CardContent,
@@ -108,6 +109,190 @@ export default function ExecutiveSummary({ projectId, onClose }: ExecutiveSummar
   const selectedProject = Array.isArray(projects) 
     ? projects.find((p: any) => p.id === projectId)
     : null;
+
+  const exportExecutiveSummaryToPDF = async () => {
+    if (!selectedProject || !projectId) {
+      console.error('No project selected for export');
+      return;
+    }
+
+    try {
+      const pdf = new jsPDF();
+      const pageWidth = pdf.internal.pageSize.width;
+      const pageHeight = pdf.internal.pageSize.height;
+      let yPosition = 20;
+
+      // Header
+      pdf.setFillColor(139, 92, 246); // Purple color
+      pdf.rect(0, 0, pageWidth, 30, 'F');
+      
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFontSize(20);
+      pdf.text('EXECUTIVE SUMMARY', 20, 18);
+      pdf.setFontSize(12);
+      pdf.text(`${selectedProject.name} - Digital Transformation Report`, 20, 25);
+      
+      yPosition = 45;
+      pdf.setTextColor(0, 0, 0);
+
+      // Date and overall health
+      pdf.setFontSize(10);
+      pdf.text(`Generated on: ${new Date().toLocaleDateString()}`, 20, yPosition);
+      pdf.text(`Overall Health Score: ${executiveSummary.healthScore}% (${executiveSummary.overallHealth})`, pageWidth - 80, yPosition);
+      yPosition += 15;
+
+      // Key Achievements Section
+      pdf.setFontSize(14);
+      pdf.setTextColor(34, 197, 94); // Green
+      pdf.text('KEY ACHIEVEMENTS', 20, yPosition);
+      yPosition += 8;
+
+      pdf.setFontSize(10);
+      pdf.setTextColor(0, 0, 0);
+      executiveSummary.keyHighlights.forEach((achievement, index) => {
+        if (yPosition > pageHeight - 30) {
+          pdf.addPage();
+          yPosition = 20;
+        }
+        pdf.text(`✓ ${achievement}`, 25, yPosition);
+        yPosition += 6;
+      });
+      yPosition += 10;
+
+      // Critical Issues Section
+      if (executiveSummary.criticalIssues.length > 0) {
+        pdf.setFontSize(14);
+        pdf.setTextColor(239, 68, 68); // Red
+        pdf.text('AREAS REQUIRING ATTENTION', 20, yPosition);
+        yPosition += 8;
+
+        pdf.setFontSize(10);
+        pdf.setTextColor(0, 0, 0);
+        executiveSummary.criticalIssues.forEach((issue, index) => {
+          if (yPosition > pageHeight - 30) {
+            pdf.addPage();
+            yPosition = 20;
+          }
+          pdf.text(`⚠ ${issue}`, 25, yPosition);
+          yPosition += 6;
+        });
+        yPosition += 10;
+      }
+
+      // Business Impact Overview
+      if (yPosition > pageHeight - 80) {
+        pdf.addPage();
+        yPosition = 20;
+      }
+
+      pdf.setFontSize(14);
+      pdf.setTextColor(59, 130, 246); // Blue
+      pdf.text('BUSINESS IMPACT OVERVIEW', 20, yPosition);
+      yPosition += 10;
+
+      // Financial Performance
+      pdf.setFontSize(12);
+      pdf.setTextColor(34, 197, 94); // Green
+      pdf.text('Financial Performance', 20, yPosition);
+      yPosition += 8;
+
+      pdf.setFontSize(10);
+      pdf.setTextColor(0, 0, 0);
+      pdf.text(`3-Year ROI: ${executiveSummary.businessImpact.financial.projectedROI}%`, 25, yPosition);
+      yPosition += 5;
+      pdf.text(`Cost Savings Achieved: ${formatCurrency(executiveSummary.businessImpact.financial.costSavingsRealized)}`, 25, yPosition);
+      yPosition += 5;
+      pdf.text(`Revenue Growth: ${executiveSummary.businessImpact.financial.revenueGrowth}%`, 25, yPosition);
+      yPosition += 5;
+      pdf.text(`Investment Recovery: 83%`, 25, yPosition);
+      yPosition += 12;
+
+      // Operational Excellence
+      pdf.setFontSize(12);
+      pdf.setTextColor(251, 146, 60); // Orange
+      pdf.text('Operational Excellence', 20, yPosition);
+      yPosition += 8;
+
+      pdf.setFontSize(10);
+      pdf.setTextColor(0, 0, 0);
+      pdf.text(`Process Efficiency Gain: ${executiveSummary.businessImpact.operational.processEfficiency}%`, 25, yPosition);
+      yPosition += 5;
+      pdf.text(`Cycle Time Reduction: ${executiveSummary.businessImpact.operational.cycleTimeReduction}%`, 25, yPosition);
+      yPosition += 5;
+      pdf.text(`Automation Level: ${executiveSummary.businessImpact.operational.automationLevel}%`, 25, yPosition);
+      yPosition += 12;
+
+      // Customer Impact
+      pdf.setFontSize(12);
+      pdf.setTextColor(59, 130, 246); // Blue
+      pdf.text('Customer Impact', 20, yPosition);
+      yPosition += 8;
+
+      pdf.setFontSize(10);
+      pdf.setTextColor(0, 0, 0);
+      pdf.text(`Customer Satisfaction: ${executiveSummary.businessImpact.customer.satisfactionScore}/10`, 25, yPosition);
+      yPosition += 5;
+      pdf.text(`NPS Improvement: +${executiveSummary.businessImpact.customer.npsImprovement} points`, 25, yPosition);
+      yPosition += 5;
+      pdf.text(`Customer Retention: ${executiveSummary.businessImpact.customer.retentionRate}%`, 25, yPosition);
+      yPosition += 12;
+
+      // Momentum & Innovation
+      pdf.setFontSize(12);
+      pdf.setTextColor(139, 92, 246); // Purple
+      pdf.text('Momentum & Innovation', 20, yPosition);
+      yPosition += 8;
+
+      pdf.setFontSize(10);
+      pdf.setTextColor(0, 0, 0);
+      pdf.text(`Initiatives On Track: ${executiveSummary.momentum.initiativesOnTrack}%`, 25, yPosition);
+      yPosition += 5;
+      pdf.text(`Team Engagement: ${executiveSummary.momentum.teamEngagement}%`, 25, yPosition);
+      yPosition += 5;
+      pdf.text(`Change Readiness: ${executiveSummary.momentum.changeReadiness}/10`, 25, yPosition);
+      yPosition += 5;
+      pdf.text(`Experiments Launched: ${executiveSummary.businessImpact.innovation.experimentsLaunched} per quarter`, 25, yPosition);
+      yPosition += 15;
+
+      // Strategic Next Steps
+      if (yPosition > pageHeight - 60) {
+        pdf.addPage();
+        yPosition = 20;
+      }
+
+      pdf.setFontSize(14);
+      pdf.setTextColor(139, 92, 246); // Purple
+      pdf.text('STRATEGIC NEXT STEPS', 20, yPosition);
+      yPosition += 10;
+
+      pdf.setFontSize(10);
+      pdf.setTextColor(0, 0, 0);
+      executiveSummary.nextSteps.forEach((step, index) => {
+        if (yPosition > pageHeight - 30) {
+          pdf.addPage();
+          yPosition = 20;
+        }
+        pdf.text(`${index + 1}. ${step}`, 25, yPosition);
+        yPosition += 6;
+      });
+
+      // Footer
+      const totalPages = pdf.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i++) {
+        pdf.setPage(i);
+        pdf.setFontSize(8);
+        pdf.setTextColor(128, 128, 128);
+        pdf.text(`Page ${i} of ${totalPages}`, pageWidth - 30, pageHeight - 10);
+        pdf.text(`Executive Summary - ${selectedProject.name}`, 20, pageHeight - 10);
+      }
+
+      // Save the PDF
+      pdf.save(`Executive_Summary_${selectedProject.name}_${new Date().toISOString().split('T')[0]}.pdf`);
+      
+    } catch (error) {
+      console.error("Error generating executive summary PDF:", error);
+    }
+  };
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -424,10 +609,8 @@ export default function ExecutiveSummary({ projectId, onClose }: ExecutiveSummar
               <Button 
                 className="bg-purple-600 hover:bg-purple-700" 
                 size="sm"
-                onClick={() => {
-                  // Export functionality - could integrate with existing PDF export
-                  console.log('Exporting executive report for project:', projectId);
-                }}
+                onClick={exportExecutiveSummaryToPDF}
+                disabled={!selectedProject || !projectId}
               >
                 <TrendingUp className="h-4 w-4 mr-2" />
                 Export Executive Report

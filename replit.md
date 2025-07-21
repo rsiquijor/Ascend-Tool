@@ -310,3 +310,11 @@ Changelog:
   - Built comprehensive dashboard cards showing real-time progress indicators and performance metrics
   - Added strategic next steps section with prioritized action items for continued transformation success
   - Integrated project selection functionality with responsive dialog interface and professional purple-themed design
+- July 21, 2025. Enhanced Executive Summary with comprehensive PDF export functionality and improved navigation:
+  - Implemented full PDF export for Executive Summary with professional formatting including purple-themed headers
+  - PDF includes all key sections: achievements, critical issues, business impact overview, financial performance, operational excellence, customer impact, momentum & innovation, and strategic next steps
+  - Fixed navigation buttons to properly navigate to ROI Dashboard and Momentum Tracker with project context preservation
+  - Enhanced Deliver page with URL parameter detection to automatically open correct tab (roi/momentum/value/overview)
+  - ROI Dashboard now automatically picks up selected project from Executive Summary navigation via localStorage
+  - Fixed accessibility warnings by adding proper DialogDescription components
+  - Enhanced user experience with seamless navigation between Executive Summary and detailed dashboards
