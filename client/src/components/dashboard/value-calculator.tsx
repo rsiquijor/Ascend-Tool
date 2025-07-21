@@ -37,7 +37,26 @@ import {
   BarChart3,
   Zap,
   PieChart,
+  LineChart,
+  Activity,
 } from "lucide-react";
+import {
+  ResponsiveContainer,
+  PieChart as RechartsPieChart,
+  Pie,
+  Cell,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  LineChart as RechartsLineChart,
+  Line,
+  Area,
+  AreaChart,
+} from "recharts";
 
 export default function ValueCalculator() {
   const { user } = useAuth();
@@ -45,6 +64,7 @@ export default function ValueCalculator() {
   const queryClient = useQueryClient();
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
   const [showMetricsDialog, setShowMetricsDialog] = useState(false);
+  const [showGraphs, setShowGraphs] = useState(false);
   const [businessMetrics, setBusinessMetrics] = useState({
     // Investment Costs
     initialInvestment: 150000,
@@ -163,11 +183,12 @@ export default function ValueCalculator() {
                 Configure Metrics
               </Button>
               <Button 
+                onClick={() => setShowGraphs(!showGraphs)}
                 disabled={!selectedProjectId}
                 className="flex-1 bg-purple-600 hover:bg-purple-700"
               >
-                <BarChart3 className="h-4 w-4 mr-2" />
-                Generate Report
+                {showGraphs ? <Activity className="h-4 w-4 mr-2" /> : <BarChart3 className="h-4 w-4 mr-2" />}
+                {showGraphs ? "Hide Charts" : "View Charts"}
               </Button>
             </div>
           </div>
@@ -348,6 +369,244 @@ export default function ValueCalculator() {
               </div>
             </CardContent>
           </Card>
+
+          {/* Comprehensive Chart Visualizations */}
+          {showGraphs && (
+            <>
+              {/* Financial Overview Charts */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center text-lg">
+                      <PieChart className="h-5 w-5 mr-2 text-purple-600" />
+                      Investment vs Returns Breakdown
+                    </CardTitle>
+                    <CardDescription>Visual comparison of costs and benefits</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <ResponsiveContainer width="100%" height={300}>
+                      <RechartsPieChart>
+                        <Pie
+                          data={[
+                            {
+                              name: "Total Investment",
+                              value: valueMetrics.totalCosts3Year,
+                              fill: "#ef4444"
+                            },
+                            {
+                              name: "Expected Returns",
+                              value: valueMetrics.totalBenefits3Year,
+                              fill: "#10b981"
+                            }
+                          ]}
+                          cx="50%"
+                          cy="50%"
+                          labelLine={false}
+                          label={({name, value}) => `${name}: ${formatCurrency(value)}`}
+                          outerRadius={100}
+                          dataKey="value"
+                        >
+                        </Pie>
+                        <Tooltip formatter={(value) => formatCurrency(value as number)} />
+                        <Legend />
+                      </RechartsPieChart>
+                    </ResponsiveContainer>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center text-lg">
+                      <BarChart3 className="h-5 w-5 mr-2 text-blue-600" />
+                      Cost Structure Analysis
+                    </CardTitle>
+                    <CardDescription>Detailed breakdown of investment components</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <ResponsiveContainer width="100%" height={300}>
+                      <BarChart
+                        data={[
+                          {
+                            name: "Initial",
+                            amount: businessMetrics.initialInvestment,
+                            fill: "#dc2626"
+                          },
+                          {
+                            name: "Operational (3yr)",
+                            amount: businessMetrics.operationalCostMonthly * 36,
+                            fill: "#ea580c"
+                          },
+                          {
+                            name: "Maintenance (3yr)",
+                            amount: businessMetrics.maintenanceCostAnnual * 3,
+                            fill: "#d97706"
+                          },
+                          {
+                            name: "Training",
+                            amount: businessMetrics.trainingCost,
+                            fill: "#ca8a04"
+                          }
+                        ]}
+                        margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+                      >
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="name" />
+                        <YAxis tickFormatter={(value) => `$${(value/1000).toFixed(0)}K`} />
+                        <Tooltip formatter={(value) => formatCurrency(value as number)} />
+                        <Bar dataKey="amount" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Performance Trends */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center text-lg">
+                    <LineChart className="h-5 w-5 mr-2 text-green-600" />
+                    ROI Projection Over Time
+                  </CardTitle>
+                  <CardDescription>Expected return on investment trajectory over 3 years</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={350}>
+                    <AreaChart
+                      data={[
+                        { month: "Month 0", investment: valueMetrics.totalCosts3Year, returns: 0, cumulative: -valueMetrics.totalCosts3Year },
+                        { month: "Month 6", investment: valueMetrics.totalCosts3Year, returns: (businessMetrics.expectedRevenueLift + businessMetrics.costSavingsAnnual) * 0.5, cumulative: -valueMetrics.totalCosts3Year + (businessMetrics.expectedRevenueLift + businessMetrics.costSavingsAnnual) * 0.5 },
+                        { month: "Month 12", investment: valueMetrics.totalCosts3Year, returns: (businessMetrics.expectedRevenueLift + businessMetrics.costSavingsAnnual) * 1, cumulative: -valueMetrics.totalCosts3Year + (businessMetrics.expectedRevenueLift + businessMetrics.costSavingsAnnual) * 1 },
+                        { month: "Month 18", investment: valueMetrics.totalCosts3Year, returns: (businessMetrics.expectedRevenueLift + businessMetrics.costSavingsAnnual) * 1.5, cumulative: -valueMetrics.totalCosts3Year + (businessMetrics.expectedRevenueLift + businessMetrics.costSavingsAnnual) * 1.5 },
+                        { month: "Month 24", investment: valueMetrics.totalCosts3Year, returns: (businessMetrics.expectedRevenueLift + businessMetrics.costSavingsAnnual) * 2, cumulative: -valueMetrics.totalCosts3Year + (businessMetrics.expectedRevenueLift + businessMetrics.costSavingsAnnual) * 2 },
+                        { month: "Month 30", investment: valueMetrics.totalCosts3Year, returns: (businessMetrics.expectedRevenueLift + businessMetrics.costSavingsAnnual) * 2.5, cumulative: -valueMetrics.totalCosts3Year + (businessMetrics.expectedRevenueLift + businessMetrics.costSavingsAnnual) * 2.5 },
+                        { month: "Month 36", investment: valueMetrics.totalCosts3Year, returns: (businessMetrics.expectedRevenueLift + businessMetrics.costSavingsAnnual) * 3, cumulative: valueMetrics.netValue }
+                      ]}
+                      margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="month" />
+                      <YAxis tickFormatter={(value) => `$${(value/1000).toFixed(0)}K`} />
+                      <Tooltip 
+                        formatter={(value) => formatCurrency(value as number)}
+                        labelFormatter={(label) => `Timeline: ${label}`}
+                      />
+                      <Legend />
+                      <Area
+                        type="monotone"
+                        dataKey="cumulative"
+                        stroke="#10b981"
+                        fill="#10b981"
+                        fillOpacity={0.6}
+                        name="Cumulative Net Value"
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="investment"
+                        stroke="#ef4444"
+                        strokeWidth={2}
+                        dot={{ fill: "#ef4444" }}
+                        name="Total Investment"
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+
+              {/* Performance Metrics Comparison */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center text-lg">
+                      <TrendingUp className="h-5 w-5 mr-2 text-orange-600" />
+                      Performance Improvements
+                    </CardTitle>
+                    <CardDescription>Key performance indicators and improvements</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <ResponsiveContainer width="100%" height={300}>
+                      <BarChart
+                        data={[
+                          {
+                            metric: "Efficiency",
+                            baseline: 100,
+                            target: 100 + businessMetrics.efficiencyGainPercent,
+                            improvement: businessMetrics.efficiencyGainPercent
+                          },
+                          {
+                            metric: "Process Time",
+                            baseline: 100,
+                            target: 100 - businessMetrics.processTimeReductionPercent,
+                            improvement: businessMetrics.processTimeReductionPercent
+                          },
+                          {
+                            metric: "Productivity",
+                            baseline: 100,
+                            target: 100 + businessMetrics.employeeProductivityGain,
+                            improvement: businessMetrics.employeeProductivityGain
+                          },
+                          {
+                            metric: "Market Share",
+                            baseline: 100,
+                            target: 100 + businessMetrics.marketShareGrowthPercent,
+                            improvement: businessMetrics.marketShareGrowthPercent
+                          }
+                        ]}
+                        margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+                      >
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="metric" />
+                        <YAxis />
+                        <Tooltip />
+                        <Legend />
+                        <Bar dataKey="baseline" fill="#94a3b8" name="Baseline" />
+                        <Bar dataKey="target" fill="#3b82f6" name="Target" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center text-lg">
+                      <Users className="h-5 w-5 mr-2 text-purple-600" />
+                      Customer Satisfaction Trajectory
+                    </CardTitle>
+                    <CardDescription>NPS improvement over implementation timeline</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <ResponsiveContainer width="100%" height={300}>
+                      <RechartsLineChart
+                        data={[
+                          { month: "Start", nps: businessMetrics.npsBaselineScore },
+                          { month: "3 Months", nps: businessMetrics.npsBaselineScore + (businessMetrics.npsTargetScore - businessMetrics.npsBaselineScore) * 0.2 },
+                          { month: "6 Months", nps: businessMetrics.npsBaselineScore + (businessMetrics.npsTargetScore - businessMetrics.npsBaselineScore) * 0.4 },
+                          { month: "12 Months", nps: businessMetrics.npsBaselineScore + (businessMetrics.npsTargetScore - businessMetrics.npsBaselineScore) * 0.7 },
+                          { month: "18 Months", nps: businessMetrics.npsBaselineScore + (businessMetrics.npsTargetScore - businessMetrics.npsBaselineScore) * 0.9 },
+                          { month: "24+ Months", nps: businessMetrics.npsTargetScore }
+                        ]}
+                        margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+                      >
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="month" />
+                        <YAxis domain={[-100, 100]} />
+                        <Tooltip 
+                          formatter={(value) => [`${value}`, "NPS Score"]}
+                          labelFormatter={(label) => `Timeline: ${label}`}
+                        />
+                        <Line
+                          type="monotone"
+                          dataKey="nps"
+                          stroke="#8b5cf6"
+                          strokeWidth={3}
+                          dot={{ fill: "#8b5cf6", strokeWidth: 2, r: 6 }}
+                        />
+                      </RechartsLineChart>
+                    </ResponsiveContainer>
+                  </CardContent>
+                </Card>
+              </div>
+            </>
+          )}
         </>
       )}
 
