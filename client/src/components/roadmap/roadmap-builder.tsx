@@ -270,9 +270,10 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
         });
 
         setRoadmapItems(importedItems);
+        setViewMode("gantt"); // Automatically switch to GANTT view after import
         toast({
           title: "Roadmap Imported",
-          description: `Successfully imported ${importedItems.length} initiatives from Excel.`,
+          description: `Successfully imported ${importedItems.length} initiatives from Excel. Showing in GANTT view.`,
         });
       } catch (error) {
         console.error('Excel import error:', error);
