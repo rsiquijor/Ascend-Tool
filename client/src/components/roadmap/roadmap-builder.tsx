@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,8 +8,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar, Plus, Edit, Trash2, Clock, DollarSign, Users, BarChart3 } from "lucide-react";
+import { Calendar, Plus, Edit, Trash2, Clock, DollarSign, Users, BarChart3, Upload } from "lucide-react";
 import type { MasterVision, VisionGoal } from "@shared/schema";
+import * as XLSX from "xlsx";
 
 interface RoadmapItem {
   id: string;
@@ -31,6 +32,7 @@ interface RoadmapBuilderProps {
 export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
   const { toast } = useToast();
   const [viewMode, setViewMode] = useState<"list" | "gantt">("list");
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   // Fetch master visions for the project
   const { data: masterVisions = [] } = useQuery<MasterVision[]>({
@@ -224,6 +226,93 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
     });
   };
 
+  const handleExcelUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = new Uint8Array(e.target?.result as ArrayBuffer);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+        const jsonData = XLSX.utils.sheet_to_json(worksheet);
+
+        if (jsonData.length === 0) {
+          toast({
+            title: "Empty File",
+            description: "The Excel file appears to be empty. Please add data and try again.",
+            variant: "destructive",
+          });
+          return;
+        }
+
+        const importedItems: RoadmapItem[] = jsonData.map((row: any, index) => {
+          const priority = (row.Priority || row.priority || 'medium').toLowerCase();
+          const validPriority = ['high', 'medium', 'low'].includes(priority) ? priority : 'medium';
+          
+          const status = (row.Status || row.status || 'planned').toLowerCase().replace(' ', '-');
+          const validStatus = ['planned', 'in-progress', 'completed'].includes(status) ? status : 'planned';
+
+          return {
+            id: `imported-${Date.now()}-${index}`,
+            title: row.Title || row.title || row.Initiative || row.initiative || `Initiative ${index + 1}`,
+            description: row.Description || row.description || '',
+            category: row.Category || row.category || 'Strategy',
+            priority: validPriority as "high" | "medium" | "low",
+            startDate: formatExcelDate(row['Start Date'] || row.StartDate || row.startDate || row.Start || ''),
+            endDate: formatExcelDate(row['End Date'] || row.EndDate || row.endDate || row.End || ''),
+            status: validStatus as "planned" | "in-progress" | "completed",
+            assignee: row.Assignee || row.assignee || row.Owner || row.owner || 'TBD',
+            estimatedCost: parseFloat(String(row.Cost || row.cost || row['Estimated Cost'] || row.EstimatedCost || 0).replace(/[^0-9.-]/g, '')) || 0
+          };
+        });
+
+        setRoadmapItems(importedItems);
+        toast({
+          title: "Roadmap Imported",
+          description: `Successfully imported ${importedItems.length} initiatives from Excel.`,
+        });
+      } catch (error) {
+        console.error('Excel import error:', error);
+        toast({
+          title: "Import Failed",
+          description: "Failed to parse the Excel file. Please check the format and try again.",
+          variant: "destructive",
+        });
+      }
+    };
+    reader.readAsArrayBuffer(file);
+    
+    // Reset file input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const formatExcelDate = (dateValue: any): string => {
+    if (!dateValue) return new Date().toISOString().split('T')[0];
+    
+    // If it's already a string date
+    if (typeof dateValue === 'string') {
+      const parsed = new Date(dateValue);
+      if (!isNaN(parsed.getTime())) {
+        return parsed.toISOString().split('T')[0];
+      }
+      return dateValue;
+    }
+    
+    // Excel serial date number conversion
+    if (typeof dateValue === 'number') {
+      const excelEpoch = new Date(1899, 11, 30);
+      const date = new Date(excelEpoch.getTime() + dateValue * 24 * 60 * 60 * 1000);
+      return date.toISOString().split('T')[0];
+    }
+    
+    return new Date().toISOString().split('T')[0];
+  };
+
   const totalCost = roadmapItems.reduce((sum, item) => sum + item.estimatedCost, 0);
 
   // Helper function to get date range for GANTT chart
@@ -266,6 +355,23 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
               </CardDescription>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 sm:space-x-2 sm:gap-0">
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleExcelUpload}
+                accept=".xlsx,.xls,.csv"
+                className="hidden"
+              />
+              <Button 
+                onClick={() => fileInputRef.current?.click()} 
+                variant="outline" 
+                className="border-orange-500 text-orange-600 hover:bg-orange-50 text-xs sm:text-sm py-2 px-3"
+                size="sm"
+              >
+                <Upload className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                <span className="hidden sm:inline">Upload Excel</span>
+                <span className="sm:hidden">Upload</span>
+              </Button>
               <Button 
                 onClick={handleBuildRoadmap} 
                 variant="outline" 
