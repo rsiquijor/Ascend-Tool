@@ -614,7 +614,8 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
                 <h3 className="font-semibold mb-4">GANTT Chart View</h3>
                 {roadmapItems.length === 0 ? (
                   <div className="text-center text-gray-500 py-8">
-                    No roadmap items to display. Click "Build Roadmap" to generate items from your goals.
+                    <p>No initiatives to display.</p>
+                    <p className="mt-2 text-sm">Click "Upload Excel" to import initiatives or "Build Roadmap" to generate from your goals.</p>
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
