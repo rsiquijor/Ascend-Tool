@@ -6,7 +6,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Target, Plus, Calendar, DollarSign, Users, TrendingUp, Eye, Edit, Trash2 } from "lucide-react";
+import { Target, Plus, Calendar, DollarSign, Users, TrendingUp, Eye, Edit, Trash2, ArrowLeft, CheckCircle, AlertCircle, Grid3X3 } from "lucide-react";
 import RoadmapBuilder from "@/components/roadmap/roadmap-builder";
 import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
 import { CreateVisionGoalDialog } from "@/components/project/create-vision-goal-dialog";
@@ -14,7 +14,7 @@ import { HierarchyDiagram } from "@/components/project/hierarchy-diagram";
 import type { MasterVision, VisionGoal } from "@shared/schema";
 
 export default function Strategize() {
-  const [activeSection, setActiveSection] = useState<"overview" | "roadmap" | "goals">("overview");
+  const [activeSection, setActiveSection] = useState<"overview" | "roadmap" | "goals" | "analysis">("overview");
   const [editingVision, setEditingVision] = useState<MasterVision | null>(null);
   const [editingGoal, setEditingGoal] = useState<VisionGoal | null>(null);
   const queryClient = useQueryClient();
@@ -207,7 +207,7 @@ export default function Strategize() {
               </CardContent>
             </Card>
 
-            <Card className="cursor-pointer hover:shadow-lg transition-shadow border-purple-200 dark:border-purple-700">
+            <Card className="cursor-pointer hover:shadow-lg transition-shadow border-purple-200 dark:border-purple-700" onClick={() => setActiveSection("analysis")}>
               <CardHeader>
                 <CardTitle className="flex items-center">
                   <TrendingUp className="h-5 w-5 mr-2" />
@@ -683,6 +683,283 @@ export default function Strategize() {
               <HierarchyDiagram projectId={projectId} />
             </CardContent>
           </Card>
+        </div>
+      )}
+      {/* Strategic Analysis Section */}
+      {activeSection === "analysis" && (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <Button 
+              variant="ghost" 
+              onClick={() => setActiveSection("overview")}
+              className="text-purple-600 hover:text-purple-700"
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Overview
+            </Button>
+          </div>
+
+          {/* Prioritization Matrix */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Grid3X3 className="h-5 w-5 mr-2" />
+                Prioritization Matrix
+              </CardTitle>
+              <CardDescription>
+                Analyze initiatives by impact vs effort to optimize resource allocation
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 gap-1 h-96 border-2 border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
+                {/* High Impact, Low Effort - Quick Wins */}
+                <div className="bg-green-50 dark:bg-green-900/30 p-4 border-r border-b border-gray-200 dark:border-gray-700">
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="font-semibold text-green-800 dark:text-green-200">Quick Wins</h4>
+                    <Badge className="bg-green-500 text-white">High Impact / Low Effort</Badge>
+                  </div>
+                  <div className="space-y-2 max-h-32 overflow-y-auto">
+                    {visionGoals?.filter(g => g.priority === 'high' && g.type === 'goal').slice(0, 3).map(goal => (
+                      <div key={goal.id} className="bg-white dark:bg-gray-800 p-2 rounded text-sm border border-green-200 dark:border-green-700">
+                        <div className="font-medium text-gray-900 dark:text-white truncate">{goal.title}</div>
+                        <Badge variant="outline" className="text-xs mt-1">{goal.type}</Badge>
+                      </div>
+                    ))}
+                    {(!visionGoals || visionGoals.filter(g => g.priority === 'high' && g.type === 'goal').length === 0) && (
+                      <p className="text-sm text-green-600 dark:text-green-300 italic">No quick wins identified yet</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* High Impact, High Effort - Major Projects */}
+                <div className="bg-blue-50 dark:bg-blue-900/30 p-4 border-b border-gray-200 dark:border-gray-700">
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="font-semibold text-blue-800 dark:text-blue-200">Major Projects</h4>
+                    <Badge className="bg-blue-500 text-white">High Impact / High Effort</Badge>
+                  </div>
+                  <div className="space-y-2 max-h-32 overflow-y-auto">
+                    {visionGoals?.filter(g => g.priority === 'high' && g.type === 'objective').slice(0, 3).map(goal => (
+                      <div key={goal.id} className="bg-white dark:bg-gray-800 p-2 rounded text-sm border border-blue-200 dark:border-blue-700">
+                        <div className="font-medium text-gray-900 dark:text-white truncate">{goal.title}</div>
+                        <Badge variant="outline" className="text-xs mt-1">{goal.type}</Badge>
+                      </div>
+                    ))}
+                    {(!visionGoals || visionGoals.filter(g => g.priority === 'high' && g.type === 'objective').length === 0) && (
+                      <p className="text-sm text-blue-600 dark:text-blue-300 italic">No major projects identified yet</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Low Impact, Low Effort - Fill-ins */}
+                <div className="bg-yellow-50 dark:bg-yellow-900/30 p-4 border-r border-gray-200 dark:border-gray-700">
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="font-semibold text-yellow-800 dark:text-yellow-200">Fill-ins</h4>
+                    <Badge className="bg-yellow-500 text-white">Low Impact / Low Effort</Badge>
+                  </div>
+                  <div className="space-y-2 max-h-32 overflow-y-auto">
+                    {visionGoals?.filter(g => g.priority === 'low').slice(0, 3).map(goal => (
+                      <div key={goal.id} className="bg-white dark:bg-gray-800 p-2 rounded text-sm border border-yellow-200 dark:border-yellow-700">
+                        <div className="font-medium text-gray-900 dark:text-white truncate">{goal.title}</div>
+                        <Badge variant="outline" className="text-xs mt-1">{goal.type}</Badge>
+                      </div>
+                    ))}
+                    {(!visionGoals || visionGoals.filter(g => g.priority === 'low').length === 0) && (
+                      <p className="text-sm text-yellow-600 dark:text-yellow-300 italic">No fill-in items identified yet</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Low Impact, High Effort - Avoid */}
+                <div className="bg-red-50 dark:bg-red-900/30 p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="font-semibold text-red-800 dark:text-red-200">Consider Carefully</h4>
+                    <Badge className="bg-red-500 text-white">Low Impact / High Effort</Badge>
+                  </div>
+                  <div className="space-y-2 max-h-32 overflow-y-auto">
+                    {visionGoals?.filter(g => g.priority === 'medium' && g.type === 'project').slice(0, 3).map(goal => (
+                      <div key={goal.id} className="bg-white dark:bg-gray-800 p-2 rounded text-sm border border-red-200 dark:border-red-700">
+                        <div className="font-medium text-gray-900 dark:text-white truncate">{goal.title}</div>
+                        <Badge variant="outline" className="text-xs mt-1">{goal.type}</Badge>
+                      </div>
+                    ))}
+                    {(!visionGoals || visionGoals.filter(g => g.priority === 'medium' && g.type === 'project').length === 0) && (
+                      <p className="text-sm text-red-600 dark:text-red-300 italic">No items requiring careful consideration</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Axis Labels */}
+              <div className="flex justify-between mt-2 text-xs text-gray-500">
+                <span>← Low Effort</span>
+                <span className="font-semibold">EFFORT</span>
+                <span>High Effort →</span>
+              </div>
+              <div className="flex flex-col items-start -mt-40 -ml-6 text-xs text-gray-500">
+                <span className="transform -rotate-90 origin-center">↑ High Impact</span>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Hierarchy Visualization */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <TrendingUp className="h-5 w-5 mr-2" />
+                Hierarchy Visualization
+              </CardTitle>
+              <CardDescription>
+                Visual representation of your strategic hierarchy from Vision to Projects
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <HierarchyDiagram projectId={projectId} />
+            </CardContent>
+          </Card>
+
+          {/* Strategic Alignment to Vision */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Eye className="h-5 w-5 mr-2" />
+                Strategic Alignment to Vision
+              </CardTitle>
+              <CardDescription>
+                How your initiatives align with your Master Vision
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {masterVisions && masterVisions.length > 0 ? (
+                <div className="space-y-6">
+                  {masterVisions.map((vision) => (
+                    <div key={vision.id} className="border border-purple-200 dark:border-purple-700 rounded-lg p-4">
+                      <div className="flex items-start space-x-3 mb-4">
+                        <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/50 rounded-full flex items-center justify-center">
+                          <Eye className="h-5 w-5 text-purple-600 dark:text-purple-300" />
+                        </div>
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-purple-900 dark:text-purple-100">{vision.title}</h4>
+                          <p className="text-sm text-purple-700 dark:text-purple-300 italic">"{vision.visionStatement}"</p>
+                        </div>
+                      </div>
+
+                      {/* Goals aligned to this vision */}
+                      <div className="ml-6 border-l-2 border-purple-300 dark:border-purple-600 pl-4 space-y-3">
+                        {visionGoals?.filter(g => g.type === 'goal').map((goal) => {
+                          const alignedObjectives = visionGoals?.filter(o => o.type === 'objective' && o.parentGoalId === goal.id);
+                          const alignedMetrics = visionGoals?.filter(m => m.type === 'metric');
+                          const alignedProjects = visionGoals?.filter(p => p.type === 'project');
+                          
+                          const alignmentScore = ((alignedObjectives?.length || 0) > 0 ? 25 : 0) + 
+                                                  ((alignedMetrics?.length || 0) > 0 ? 25 : 0) + 
+                                                  ((alignedProjects?.length || 0) > 0 ? 25 : 0) + 
+                                                  (goal.description ? 25 : 0);
+
+                          return (
+                            <div key={goal.id} className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+                              <div className="flex items-center justify-between mb-2">
+                                <div className="flex items-center space-x-2">
+                                  <Target className="h-4 w-4 text-purple-600" />
+                                  <span className="font-medium text-gray-900 dark:text-white">{goal.title}</span>
+                                  <Badge variant="outline" className="text-xs">
+                                    {goal.priority} priority
+                                  </Badge>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                  {alignmentScore >= 75 ? (
+                                    <CheckCircle className="h-4 w-4 text-green-500" />
+                                  ) : alignmentScore >= 50 ? (
+                                    <AlertCircle className="h-4 w-4 text-yellow-500" />
+                                  ) : (
+                                    <AlertCircle className="h-4 w-4 text-red-500" />
+                                  )}
+                                  <span className="text-xs font-medium">
+                                    {alignmentScore}% aligned
+                                  </span>
+                                </div>
+                              </div>
+                              
+                              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-2">
+                                <div 
+                                  className={`h-2 rounded-full ${
+                                    alignmentScore >= 75 ? 'bg-green-500' : 
+                                    alignmentScore >= 50 ? 'bg-yellow-500' : 'bg-red-500'
+                                  }`}
+                                  style={{ width: `${alignmentScore}%` }}
+                                ></div>
+                              </div>
+
+                              <div className="flex items-center space-x-4 text-xs text-gray-500 dark:text-gray-400">
+                                <span>{alignedObjectives?.length || 0} objectives</span>
+                                <span>{alignedMetrics?.length || 0} metrics</span>
+                                <span>{alignedProjects?.length || 0} projects</span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                        
+                        {(!visionGoals || visionGoals.filter(g => g.type === 'goal').length === 0) && (
+                          <p className="text-sm text-gray-500 dark:text-gray-400 italic py-2">
+                            No goals created yet. Create goals to see alignment.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8 text-gray-500 dark:text-gray-400">
+                  <Eye className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                  <p>No Master Vision created yet.</p>
+                  <p className="text-sm">Create a Master Vision in the Goals & Objectives section to see strategic alignment.</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Summary Stats */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <Card className="bg-purple-50 dark:bg-purple-900/30 border-purple-200 dark:border-purple-700">
+              <CardContent className="pt-6">
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-purple-600 dark:text-purple-300">
+                    {visionGoals?.filter(g => g.type === 'goal').length || 0}
+                  </div>
+                  <p className="text-sm text-purple-700 dark:text-purple-400">Total Goals</p>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-700">
+              <CardContent className="pt-6">
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-blue-600 dark:text-blue-300">
+                    {visionGoals?.filter(g => g.type === 'objective').length || 0}
+                  </div>
+                  <p className="text-sm text-blue-700 dark:text-blue-400">Objectives</p>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="bg-green-50 dark:bg-green-900/30 border-green-200 dark:border-green-700">
+              <CardContent className="pt-6">
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-green-600 dark:text-green-300">
+                    {visionGoals?.filter(g => g.type === 'metric').length || 0}
+                  </div>
+                  <p className="text-sm text-green-700 dark:text-green-400">Success Metrics</p>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="bg-orange-50 dark:bg-orange-900/30 border-orange-200 dark:border-orange-700">
+              <CardContent className="pt-6">
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-orange-600 dark:text-orange-300">
+                    {visionGoals?.filter(g => g.priority === 'high').length || 0}
+                  </div>
+                  <p className="text-sm text-orange-700 dark:text-orange-400">High Priority Items</p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       )}
     </div>
