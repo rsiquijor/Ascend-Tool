@@ -527,3 +527,6 @@ export const insertDocumentSchema = createInsertSchema(documents).omit({ id: tru
 export const insertProjectSharingSchema = createInsertSchema(projectSharing).omit({ id: true, invitedAt: true });
 export const insertKPISchema = createInsertSchema(kpis).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertWorkspaceCollaboratorSchema = createInsertSchema(workspaceCollaborators).omit({ id: true, invitedAt: true, acceptedAt: true });
+
+// Chat models for AI integrations
+export * from "./models/chat";
