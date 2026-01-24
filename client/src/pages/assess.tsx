@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, Users, Settings, Monitor, BarChart3, Star } from "lucide-react";
+import { CheckCircle2, Users, Settings, Monitor, BarChart3, Star, Save } from "lucide-react";
 import AssessmentForm from "@/components/assessment/assessment-form";
 import { AssessmentHeatmap } from "@/components/assessment/assessment-heatmap";
 import { AIRecommendations } from "@/components/recommendations/ai-recommendations";
@@ -18,12 +21,51 @@ interface AssessmentScores {
 
 export default function Assess() {
   const { user } = useAuth();
+  const { toast } = useToast();
   const [activeSection, setActiveSection] = useState<"overview" | "assessment" | "results">("overview");
   const [assessmentResults, setAssessmentResults] = useState<AssessmentScores | null>(null);
+  const [isSaved, setIsSaved] = useState(false);
+  
+  const projectId = 2;
+
+  const saveAssessmentMutation = useMutation({
+    mutationFn: async (scores: AssessmentScores) => {
+      const response = await apiRequest("POST", `/api/assessments`, {
+        projectId,
+        peopleScore: scores.people,
+        processScore: scores.processes,
+        technologyScore: scores.technology,
+        overallScore: scores.overall
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      setIsSaved(true);
+      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/assessments`] });
+      toast({
+        title: "Assessment Saved",
+        description: "Your Digital Maturity Index has been saved and will appear on your dashboard.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Save Failed",
+        description: "Could not save your assessment. Please try again.",
+        variant: "destructive",
+      });
+    }
+  });
 
   const handleAssessmentComplete = (results: AssessmentScores) => {
     setAssessmentResults(results);
     setActiveSection("results");
+    setIsSaved(false);
+  };
+  
+  const handleSaveAssessment = () => {
+    if (assessmentResults) {
+      saveAssessmentMutation.mutate(assessmentResults);
+    }
   };
 
   // Convert percentage score to star rating (1-5 stars)
@@ -375,6 +417,45 @@ export default function Assess() {
               
               {/* AI-Powered Recommendations */}
               <AIRecommendations scores={assessmentResults} />
+              
+              {/* Save Assessment Button */}
+              <Card className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border-green-200 dark:border-green-700">
+                <CardContent className="py-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-lg font-semibold text-green-800 dark:text-green-200">
+                        {isSaved ? "Assessment Saved!" : "Save Your Assessment"}
+                      </h3>
+                      <p className="text-sm text-green-600 dark:text-green-400">
+                        {isSaved 
+                          ? "Your DMI score is now visible on your dashboard." 
+                          : "Save your results to track progress over time and display on the home dashboard."}
+                      </p>
+                    </div>
+                    <Button 
+                      onClick={handleSaveAssessment}
+                      disabled={saveAssessmentMutation.isPending || isSaved}
+                      className={isSaved 
+                        ? "bg-green-600 hover:bg-green-600 cursor-default" 
+                        : "bg-green-600 hover:bg-green-700"}
+                    >
+                      {saveAssessmentMutation.isPending ? (
+                        <>Saving...</>
+                      ) : isSaved ? (
+                        <>
+                          <CheckCircle2 className="h-4 w-4 mr-2" />
+                          Saved
+                        </>
+                      ) : (
+                        <>
+                          <Save className="h-4 w-4 mr-2" />
+                          Save Assessment
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           ) : (
             <Card>
