@@ -106,15 +106,6 @@ export default function Home() {
         <div>
           <p className="text-gray-600 dark:text-gray-300">Clear vision leads to real results.</p>
         </div>
-        <CreateVisionDialog 
-          projectId={projectId}
-          trigger={
-            <Button className="bg-primary text-white hover:bg-blue-700">
-              <Plus className="h-4 w-4 mr-2" />
-              New Vision
-            </Button>
-          }
-        />
       </div>
       {/* ASCEND Framework Overview */}
       <Card>
