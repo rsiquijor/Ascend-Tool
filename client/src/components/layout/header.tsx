@@ -7,8 +7,12 @@ import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
 import { MinimalChat } from "@/components/chat/minimal-chat";
 import { CollaboratorsDialog } from "@/components/workspace/collaborators-dialog";
 import { useAuth } from "@/hooks/useAuth";
-import { Plus, LogOut, Settings, User, Menu, Home, ChevronLeft, ChevronRight, Moon, Sun, Users } from "lucide-react";
+import { Plus, LogOut, Settings, User, Menu, Home, ChevronLeft, ChevronRight, Moon, Sun, Users, Archive } from "lucide-react";
 import { Link } from "wouter";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import type { MasterVision, VisionGoal } from "@shared/schema";
 import ascendLogo from "@assets/Screenshot 2025-07-11 081115_1752235929155.png";
 
 interface HeaderProps {
@@ -18,6 +22,8 @@ interface HeaderProps {
 
 export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
   const { user, isLoading } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [isDarkMode, setIsDarkMode] = useState(() => {
     if (typeof window !== 'undefined') {
       return localStorage.getItem('theme') === 'dark' || 
@@ -35,6 +41,91 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
       localStorage.setItem('theme', 'light');
     }
   }, [isDarkMode]);
+
+  const { data: projects } = useQuery<any[]>({
+    queryKey: ['/api/projects'],
+  });
+
+  const selectedProjectId = projects?.[0]?.id;
+
+  const { data: masterVisions } = useQuery<MasterVision[]>({
+    queryKey: ['/api/projects', selectedProjectId, 'master-visions'],
+    enabled: !!selectedProjectId,
+  });
+
+  const handleArchiveVision = async () => {
+    const vision = masterVisions?.[0];
+    if (!vision) {
+      toast({
+        title: "No Vision to Archive",
+        description: "There is no Master Vision to archive.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!confirm(`Are you sure you want to archive "${vision.title}"? This will save all data to a file and create a new blank vision.`)) {
+      return;
+    }
+
+    try {
+      const goalsResponse = await fetch(`/api/master-visions/${vision.id}/goals`);
+      const goals: VisionGoal[] = await goalsResponse.json();
+
+      const archiveData = {
+        exportDate: new Date().toISOString(),
+        masterVision: vision,
+        goals: goals.filter(g => g.type === 'goal'),
+        objectives: goals.filter(g => g.type === 'objective'),
+        successMetrics: goals.filter(g => g.type === 'metric'),
+        projects: goals.filter(g => g.type === 'project'),
+        metadata: {
+          totalGoals: goals.filter(g => g.type === 'goal').length,
+          totalObjectives: goals.filter(g => g.type === 'objective').length,
+          totalMetrics: goals.filter(g => g.type === 'metric').length,
+          totalProjects: goals.filter(g => g.type === 'project').length,
+        }
+      };
+
+      const blob = new Blob([JSON.stringify(archiveData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vision-archive-${vision.title.replace(/[^a-z0-9]/gi, '-').toLowerCase()}-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      toast({
+        title: "Vision Archived",
+        description: "Archive file downloaded. Now deleting current vision and creating a new blank one...",
+      });
+
+      await apiRequest("DELETE", `/api/master-visions/${vision.id}`);
+
+      await apiRequest("POST", `/api/projects/${selectedProjectId}/master-visions`, {
+        title: "New Master Vision",
+        description: "Define your new Master Vision here.",
+        visionStatement: "",
+        priority: "medium",
+      });
+
+      queryClient.invalidateQueries({ queryKey: ['/api/projects', selectedProjectId, 'master-visions'] });
+
+      toast({
+        title: "Archive Complete",
+        description: "Vision archived successfully! A new blank Master Vision has been created.",
+      });
+    } catch (error) {
+      console.error("Archive error:", error);
+      toast({
+        title: "Archive Failed",
+        description: "Failed to archive the vision. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
 
   const getInitials = (firstName?: string, lastName?: string, email?: string) => {
     if (firstName && lastName) {
@@ -144,6 +235,15 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
                 <span className="hidden sm:inline">Create New Vision</span>
               </Button>
             </CreateVisionDialog>
+
+            <Button 
+              size="sm" 
+              className="bg-red-600 hover:bg-red-700 text-white"
+              onClick={handleArchiveVision}
+            >
+              <Archive className="h-4 w-4 sm:mr-2" />
+              <span className="hidden sm:inline">Archive Vision</span>
+            </Button>
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
