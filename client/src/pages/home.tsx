@@ -112,44 +112,6 @@ export default function Home() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* DMI Score */}
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-800/30 rounded-xl p-6 border border-blue-200 dark:border-blue-700 min-h-[180px]">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center">
-                  <div className="w-10 h-10 bg-blue-200 dark:bg-blue-800 rounded-lg flex items-center justify-center mr-3">
-                    <BarChart3 className="h-6 w-6 text-blue-600 dark:text-blue-300" />
-                  </div>
-                  <span className="text-lg font-semibold text-blue-900 dark:text-blue-100">Digital Maturity Index</span>
-                </div>
-                {dmi !== null && (
-                  <Badge 
-                    variant="outline" 
-                    className="cursor-pointer hover:bg-blue-200 dark:hover:bg-blue-800 px-3 py-1"
-                    onClick={() => setShowAssessmentDetails(true)}
-                  >
-                    View Details
-                  </Badge>
-                )}
-              </div>
-              {dmi !== null ? (
-                <div className="mt-4">
-                  <div className="text-5xl font-bold text-blue-600 dark:text-blue-300 mb-3">{dmi}%</div>
-                  <Progress value={dmi} className="h-3 mb-2" />
-                  <p className="text-sm text-blue-700 dark:text-blue-400">Current maturity score across People, Process & Technology</p>
-                </div>
-              ) : (
-                <div className="text-center py-6">
-                  <p className="text-base text-blue-600 dark:text-blue-400 mb-4">No assessment completed yet</p>
-                  <Link href="/assess">
-                    <Button variant="outline" className="border-blue-300 text-blue-600 hover:bg-blue-100">
-                      <CheckCircle2 className="h-4 w-4 mr-2" />
-                      Start Assessment
-                    </Button>
-                  </Link>
-                </div>
-              )}
-            </div>
-
             {/* Master Vision */}
             <div className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/30 dark:to-purple-800/30 rounded-xl p-6 border border-purple-200 dark:border-purple-700 min-h-[180px]">
               <div className="flex items-center justify-between mb-4">
