@@ -318,3 +318,12 @@ Changelog:
   - ROI Dashboard now automatically picks up selected project from Executive Summary navigation via localStorage
   - Fixed accessibility warnings by adding proper DialogDescription components
   - Enhanced user experience with seamless navigation between Executive Summary and detailed dashboards
+- January 24, 2026. Implemented comprehensive workspace collaboration and access control:
+  - Added KPI table with objectiveId linking to visionGoals (type='objective') for parent-child hierarchy
+  - Created WorkspaceCollaborators table with invite/accept workflow and role-based access (owner, admin, contributor, viewer)
+  - Implemented hasProjectAccess helper function for consistent access control across all routes
+  - All project-scoped routes now verify access (owner, collaborator with accepted status, or public project)
+  - KPI routes include complete parent-child validation (objective type check, masterVisionId requirement, project linkage verification)
+  - KPI update prevents changing projectId or objectiveId for security
+  - Project listing and chat context include both owned and collaborated projects
+  - Authorization checks added to all CRUD routes: master visions, vision goals, assessments, roadmap items, business cases, solution options, OKRs, tasks, issues, process maps, value metrics, and documents

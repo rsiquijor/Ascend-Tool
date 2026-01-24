@@ -246,6 +246,39 @@ export const processMaps = pgTable("process_maps", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// KPIs (Key Performance Indicators) - linked to objectives
+export const kpis = pgTable("kpis", {
+  id: serial("id").primaryKey(),
+  objectiveId: integer("objective_id").references(() => visionGoals.id),
+  projectId: integer("project_id").references(() => projects.id),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  targetValue: decimal("target_value", { precision: 15, scale: 2 }),
+  currentValue: decimal("current_value", { precision: 15, scale: 2 }),
+  baselineValue: decimal("baseline_value", { precision: 15, scale: 2 }),
+  unit: varchar("unit", { length: 50 }),
+  frequency: varchar("frequency", { length: 50 }).default("monthly"), // daily, weekly, monthly, quarterly
+  status: varchar("status", { length: 50 }).default("on_track"), // on_track, at_risk, off_track
+  trend: varchar("trend", { length: 50 }).default("stable"), // improving, stable, declining
+  owner: varchar("owner").references(() => users.id),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Workspace Collaborators - links users to projects as team members
+export const workspaceCollaborators = pgTable("workspace_collaborators", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  userId: varchar("user_id").references(() => users.id),
+  email: varchar("email", { length: 255 }).notNull(),
+  role: varchar("role", { length: 50 }).default("contributor"), // owner, admin, contributor, viewer
+  inviteStatus: varchar("invite_status", { length: 50 }).default("pending"), // pending, accepted, declined
+  invitedBy: varchar("invited_by").notNull().references(() => users.id),
+  invitedAt: timestamp("invited_at").defaultNow(),
+  acceptedAt: timestamp("accepted_at"),
+});
+
 // Value Tracking
 export const valueMetrics = pgTable("value_metrics", {
   id: serial("id").primaryKey(),
@@ -408,6 +441,19 @@ export const projectSharingRelations = relations(projectSharing, ({ one }) => ({
   inviter: one(users, { fields: [projectSharing.invitedBy], references: [users.id] }),
 }));
 
+export const kpisRelations = relations(kpis, ({ one }) => ({
+  objective: one(visionGoals, { fields: [kpis.objectiveId], references: [visionGoals.id] }),
+  project: one(projects, { fields: [kpis.projectId], references: [projects.id] }),
+  kpiOwner: one(users, { fields: [kpis.owner], references: [users.id] }),
+  creator: one(users, { fields: [kpis.createdBy], references: [users.id] }),
+}));
+
+export const workspaceCollaboratorsRelations = relations(workspaceCollaborators, ({ one }) => ({
+  project: one(projects, { fields: [workspaceCollaborators.projectId], references: [projects.id] }),
+  user: one(users, { fields: [workspaceCollaborators.userId], references: [users.id] }),
+  inviter: one(users, { fields: [workspaceCollaborators.invitedBy], references: [users.id] }),
+}));
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -457,6 +503,12 @@ export type InsertDocument = typeof documents.$inferInsert;
 export type ProjectSharing = typeof projectSharing.$inferSelect;
 export type InsertProjectSharing = typeof projectSharing.$inferInsert;
 
+export type KPI = typeof kpis.$inferSelect;
+export type InsertKPI = typeof kpis.$inferInsert;
+
+export type WorkspaceCollaborator = typeof workspaceCollaborators.$inferSelect;
+export type InsertWorkspaceCollaborator = typeof workspaceCollaborators.$inferInsert;
+
 // Zod schemas
 export const insertOrganizationSchema = createInsertSchema(organizations).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertProjectSchema = createInsertSchema(projects).omit({ id: true, createdAt: true, updatedAt: true });
@@ -473,3 +525,5 @@ export const insertProcessMapSchema = createInsertSchema(processMaps).omit({ id:
 export const insertValueMetricSchema = createInsertSchema(valueMetrics).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertDocumentSchema = createInsertSchema(documents).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertProjectSharingSchema = createInsertSchema(projectSharing).omit({ id: true, invitedAt: true });
+export const insertKPISchema = createInsertSchema(kpis).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertWorkspaceCollaboratorSchema = createInsertSchema(workspaceCollaborators).omit({ id: true, invitedAt: true, acceptedAt: true });

@@ -16,6 +16,8 @@ import {
   insertProcessMapSchema,
   insertValueMetricSchema,
   insertDocumentSchema,
+  insertKPISchema,
+  insertWorkspaceCollaboratorSchema,
 } from "@shared/schema";
 import { getChatResponse } from "./openai";
 
@@ -70,8 +72,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/projects', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const projects = await storage.getUserProjects(userId);
-      res.json(projects);
+      
+      // Get projects the user owns
+      const ownedProjects = await storage.getUserProjects(userId);
+      
+      // Get projects where user is a collaborator
+      const collaborations = await storage.getUserCollaborations(userId);
+      const collaboratorProjectIds = collaborations
+        .filter(c => c.inviteStatus === 'accepted')
+        .map(c => c.projectId);
+      
+      // Fetch collaborated projects that aren't already owned
+      const ownedIds = new Set(ownedProjects.map(p => p.id));
+      const collaboratedProjects = [];
+      for (const projectId of collaboratorProjectIds) {
+        if (!ownedIds.has(projectId)) {
+          const project = await storage.getProject(projectId);
+          if (project) {
+            collaboratedProjects.push(project);
+          }
+        }
+      }
+      
+      // Combine owned and collaborated projects
+      const allProjects = [...ownedProjects, ...collaboratedProjects];
+      res.json(allProjects);
     } catch (error) {
       console.error("Error fetching projects:", error);
       res.status(500).json({ message: "Failed to fetch projects" });
@@ -81,12 +106,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/projects/:id', isAuthenticated, async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
       const project = await storage.getProject(projectId);
       if (!project) {
         return res.status(404).json({ message: "Project not found" });
       }
-      // Check if user owns the project
-      if (project.ownerId !== req.user.claims.sub) {
+      // Use hasProjectAccess for consistency
+      if (!await hasProjectAccess(userId, projectId)) {
         return res.status(403).json({ message: "Access denied" });
       }
       res.json(project);
@@ -122,6 +148,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Creating master vision with request body:", req.body);
       const userId = req.user.claims.sub;
       console.log("User ID:", userId);
+      
+      // Verify user has access to the project
+      const { projectId } = req.body;
+      if (projectId && !await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
       const visionData = insertMasterVisionSchema.parse({ ...req.body, createdBy: userId });
       console.log("Parsed vision data:", visionData);
       const vision = await storage.createMasterVision(visionData);
@@ -137,6 +170,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/projects/:projectId/master-visions', isAuthenticated, async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.projectId);
+      const userId = req.user.claims.sub;
+      
+      if (!await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
       const visions = await storage.getProjectMasterVisions(projectId);
       res.json(visions);
     } catch (error) {
@@ -148,9 +187,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/master-visions/:id', isAuthenticated, async (req: any, res) => {
     try {
       const visionId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
       const vision = await storage.getMasterVision(visionId);
       if (!vision) {
         return res.status(404).json({ message: "Master vision not found" });
+      }
+      if (!await hasProjectAccess(userId, vision.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
       }
       res.json(vision);
     } catch (error) {
@@ -162,6 +205,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/master-visions/:id', isAuthenticated, async (req: any, res) => {
     try {
       const visionId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const vision = await storage.getMasterVision(visionId);
+      if (!vision) {
+        return res.status(404).json({ message: "Master vision not found" });
+      }
+      if (!await hasProjectAccess(userId, vision.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const updates = insertMasterVisionSchema.partial().parse(req.body);
       const updatedVision = await storage.updateMasterVision(visionId, updates);
       res.json(updatedVision);
@@ -174,6 +225,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch('/api/master-visions/:id', isAuthenticated, async (req: any, res) => {
     try {
       const visionId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const vision = await storage.getMasterVision(visionId);
+      if (!vision) {
+        return res.status(404).json({ message: "Master vision not found" });
+      }
+      if (!await hasProjectAccess(userId, vision.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const updates = insertMasterVisionSchema.partial().parse(req.body);
       const updatedVision = await storage.updateMasterVision(visionId, updates);
       res.json(updatedVision);
@@ -186,6 +245,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete('/api/master-visions/:id', isAuthenticated, async (req: any, res) => {
     try {
       const visionId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const vision = await storage.getMasterVision(visionId);
+      if (!vision) {
+        return res.status(404).json({ message: "Master vision not found" });
+      }
+      if (!await hasProjectAccess(userId, vision.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       await storage.deleteMasterVision(visionId);
       res.status(204).send();
     } catch (error) {
@@ -198,6 +265,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/vision-goals', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      const { masterVisionId } = req.body;
+      
+      // Verify access via master vision
+      if (masterVisionId) {
+        const masterVision = await storage.getMasterVision(masterVisionId);
+        if (!masterVision || !await hasProjectAccess(userId, masterVision.projectId)) {
+          return res.status(403).json({ message: "Access denied" });
+        }
+      }
+      
       const requestBody = { ...req.body, createdBy: userId };
       
       // Convert ISO string to Date object if present
@@ -217,6 +294,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/master-visions/:masterVisionId/goals', isAuthenticated, async (req: any, res) => {
     try {
       const masterVisionId = parseInt(req.params.masterVisionId);
+      const userId = req.user.claims.sub;
+      
+      const masterVision = await storage.getMasterVision(masterVisionId);
+      if (!masterVision || !await hasProjectAccess(userId, masterVision.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
       const goals = await storage.getMasterVisionGoals(masterVisionId);
       res.json(goals);
     } catch (error) {
@@ -228,9 +312,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/vision-goals/:id', isAuthenticated, async (req: any, res) => {
     try {
       const goalId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
       const goal = await storage.getVisionGoal(goalId);
       if (!goal) {
         return res.status(404).json({ message: "Vision goal not found" });
+      }
+      if (goal.masterVisionId) {
+        const masterVision = await storage.getMasterVision(goal.masterVisionId);
+        if (!masterVision || !await hasProjectAccess(userId, masterVision.projectId)) {
+          return res.status(403).json({ message: "Access denied" });
+        }
       }
       res.json(goal);
     } catch (error) {
@@ -242,6 +333,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/vision-goals/:id', isAuthenticated, async (req: any, res) => {
     try {
       const goalId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      
+      const goal = await storage.getVisionGoal(goalId);
+      if (!goal) {
+        return res.status(404).json({ message: "Vision goal not found" });
+      }
+      if (goal.masterVisionId) {
+        const masterVision = await storage.getMasterVision(goal.masterVisionId);
+        if (!masterVision || !await hasProjectAccess(userId, masterVision.projectId)) {
+          return res.status(403).json({ message: "Access denied" });
+        }
+      }
+      
       const requestBody = { ...req.body };
       
       // Convert ISO string to Date object if present
@@ -261,6 +365,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete('/api/vision-goals/:id', isAuthenticated, async (req: any, res) => {
     try {
       const goalId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      
+      const goal = await storage.getVisionGoal(goalId);
+      if (!goal) {
+        return res.status(404).json({ message: "Vision goal not found" });
+      }
+      if (goal.masterVisionId) {
+        const masterVision = await storage.getMasterVision(goal.masterVisionId);
+        if (!masterVision || !await hasProjectAccess(userId, masterVision.projectId)) {
+          return res.status(403).json({ message: "Access denied" });
+        }
+      }
+      
       await storage.deleteVisionGoal(goalId);
       res.status(204).send();
     } catch (error) {
@@ -330,8 +447,23 @@ Format your response using markdown for better readability.
     try {
       const context = [];
       
-      // Get user's projects
-      const projects = await storage.getUserProjects(userId);
+      // Get user's owned projects and collaborator projects
+      const ownedProjects = await storage.getUserProjects(userId);
+      const collaborations = await storage.getUserCollaborations(userId);
+      const collaboratorProjectIds = collaborations
+        .filter(c => c.inviteStatus === 'accepted')
+        .map(c => c.projectId);
+      
+      // Fetch collaborated projects
+      const ownedIds = new Set(ownedProjects.map(p => p.id));
+      const collaboratedProjects = [];
+      for (const projectId of collaboratorProjectIds) {
+        if (!ownedIds.has(projectId)) {
+          const project = await storage.getProject(projectId);
+          if (project) collaboratedProjects.push(project);
+        }
+      }
+      const projects = [...ownedProjects, ...collaboratedProjects];
       if (projects.length > 0) {
         context.push(`**Active Projects (${projects.length}):**`);
         projects.slice(0, 3).forEach(project => {
@@ -421,6 +553,10 @@ Format your response using markdown for better readability.
   app.post('/api/assessments', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      const { projectId } = req.body;
+      if (projectId && !await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const assessmentData = insertAssessmentSchema.parse({ ...req.body, createdBy: userId });
       const assessment = await storage.createAssessment(assessmentData);
       res.status(201).json(assessment);
@@ -433,6 +569,10 @@ Format your response using markdown for better readability.
   app.get('/api/projects/:id/assessments', isAuthenticated, async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      if (!await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const assessments = await storage.getProjectAssessments(projectId);
       res.json(assessments);
     } catch (error) {
@@ -444,6 +584,11 @@ Format your response using markdown for better readability.
   // Roadmap routes
   app.post('/api/roadmap-items', isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
+      const { projectId } = req.body;
+      if (projectId && !await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const roadmapData = insertRoadmapItemSchema.parse(req.body);
       const roadmapItem = await storage.createRoadmapItem(roadmapData);
       res.status(201).json(roadmapItem);
@@ -456,6 +601,10 @@ Format your response using markdown for better readability.
   app.get('/api/projects/:id/roadmap-items', isAuthenticated, async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      if (!await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const roadmapItems = await storage.getProjectRoadmapItems(projectId);
       res.json(roadmapItems);
     } catch (error) {
@@ -467,6 +616,12 @@ Format your response using markdown for better readability.
   app.put('/api/roadmap-items/:id', isAuthenticated, async (req: any, res) => {
     try {
       const itemId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const item = await storage.getRoadmapItem(itemId);
+      if (!item) return res.status(404).json({ message: "Roadmap item not found" });
+      if (!await hasProjectAccess(userId, item.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const updates = insertRoadmapItemSchema.partial().parse(req.body);
       const updatedItem = await storage.updateRoadmapItem(itemId, updates);
       res.json(updatedItem);
@@ -479,6 +634,12 @@ Format your response using markdown for better readability.
   app.delete('/api/roadmap-items/:id', isAuthenticated, async (req: any, res) => {
     try {
       const itemId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const item = await storage.getRoadmapItem(itemId);
+      if (!item) return res.status(404).json({ message: "Roadmap item not found" });
+      if (!await hasProjectAccess(userId, item.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       await storage.deleteRoadmapItem(itemId);
       res.status(204).send();
     } catch (error) {
@@ -491,6 +652,10 @@ Format your response using markdown for better readability.
   app.post('/api/business-cases', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      const { projectId } = req.body;
+      if (projectId && !await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const businessCaseData = insertBusinessCaseSchema.parse({ ...req.body, createdBy: userId });
       const businessCase = await storage.createBusinessCase(businessCaseData);
       res.status(201).json(businessCase);
@@ -503,6 +668,10 @@ Format your response using markdown for better readability.
   app.get('/api/projects/:id/business-cases', isAuthenticated, async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      if (!await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const businessCases = await storage.getProjectBusinessCases(projectId);
       res.json(businessCases);
     } catch (error) {
@@ -515,6 +684,10 @@ Format your response using markdown for better readability.
   app.post('/api/solution-options', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      const { projectId } = req.body;
+      if (projectId && !await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const solutionData = insertSolutionOptionSchema.parse({ ...req.body, createdBy: userId });
       const solutionOption = await storage.createSolutionOption(solutionData);
       res.status(201).json(solutionOption);
@@ -527,6 +700,10 @@ Format your response using markdown for better readability.
   app.get('/api/projects/:id/solution-options', isAuthenticated, async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      if (!await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const solutionOptions = await storage.getProjectSolutionOptions(projectId);
       res.json(solutionOptions);
     } catch (error) {
@@ -538,6 +715,12 @@ Format your response using markdown for better readability.
   app.put('/api/solution-options/:id', isAuthenticated, async (req: any, res) => {
     try {
       const optionId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const option = await storage.getSolutionOption(optionId);
+      if (!option) return res.status(404).json({ message: "Solution option not found" });
+      if (!await hasProjectAccess(userId, option.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const updates = insertSolutionOptionSchema.partial().parse(req.body);
       const updatedOption = await storage.updateSolutionOption(optionId, updates);
       res.json(updatedOption);
@@ -550,6 +733,12 @@ Format your response using markdown for better readability.
   app.delete('/api/solution-options/:id', isAuthenticated, async (req: any, res) => {
     try {
       const optionId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const option = await storage.getSolutionOption(optionId);
+      if (!option) return res.status(404).json({ message: "Solution option not found" });
+      if (!await hasProjectAccess(userId, option.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       await storage.deleteSolutionOption(optionId);
       res.status(204).send();
     } catch (error) {
@@ -561,6 +750,11 @@ Format your response using markdown for better readability.
   // OKR routes
   app.post('/api/okrs', isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
+      const { projectId } = req.body;
+      if (projectId && !await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const okrData = insertOKRSchema.parse(req.body);
       const okr = await storage.createOKR(okrData);
       res.status(201).json(okr);
@@ -573,6 +767,10 @@ Format your response using markdown for better readability.
   app.get('/api/projects/:id/okrs', isAuthenticated, async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      if (!await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const okrs = await storage.getProjectOKRs(projectId);
       res.json(okrs);
     } catch (error) {
@@ -584,6 +782,12 @@ Format your response using markdown for better readability.
   app.put('/api/okrs/:id', isAuthenticated, async (req: any, res) => {
     try {
       const okrId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const okr = await storage.getOKR(okrId);
+      if (!okr) return res.status(404).json({ message: "OKR not found" });
+      if (!await hasProjectAccess(userId, okr.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const updates = insertOKRSchema.partial().parse(req.body);
       const updatedOKR = await storage.updateOKR(okrId, updates);
       res.json(updatedOKR);
@@ -596,6 +800,12 @@ Format your response using markdown for better readability.
   app.delete('/api/okrs/:id', isAuthenticated, async (req: any, res) => {
     try {
       const okrId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const okr = await storage.getOKR(okrId);
+      if (!okr) return res.status(404).json({ message: "OKR not found" });
+      if (!await hasProjectAccess(userId, okr.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       await storage.deleteOKR(okrId);
       res.status(204).send();
     } catch (error) {
@@ -608,6 +818,10 @@ Format your response using markdown for better readability.
   app.post('/api/tasks', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      const { projectId } = req.body;
+      if (projectId && !await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const taskData = insertTaskSchema.parse({ ...req.body, createdBy: userId });
       const task = await storage.createTask(taskData);
       res.status(201).json(task);
@@ -620,6 +834,10 @@ Format your response using markdown for better readability.
   app.get('/api/projects/:id/tasks', isAuthenticated, async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      if (!await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const tasks = await storage.getProjectTasks(projectId);
       res.json(tasks);
     } catch (error) {
@@ -642,6 +860,12 @@ Format your response using markdown for better readability.
   app.put('/api/tasks/:id', isAuthenticated, async (req: any, res) => {
     try {
       const taskId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const task = await storage.getTask(taskId);
+      if (!task) return res.status(404).json({ message: "Task not found" });
+      if (task.projectId && !await hasProjectAccess(userId, task.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const updates = insertTaskSchema.partial().parse(req.body);
       const updatedTask = await storage.updateTask(taskId, updates);
       res.json(updatedTask);
@@ -654,6 +878,12 @@ Format your response using markdown for better readability.
   app.delete('/api/tasks/:id', isAuthenticated, async (req: any, res) => {
     try {
       const taskId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const task = await storage.getTask(taskId);
+      if (!task) return res.status(404).json({ message: "Task not found" });
+      if (task.projectId && !await hasProjectAccess(userId, task.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       await storage.deleteTask(taskId);
       res.status(204).send();
     } catch (error) {
@@ -666,6 +896,10 @@ Format your response using markdown for better readability.
   app.post('/api/issues', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      const { projectId } = req.body;
+      if (projectId && !await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const issueData = insertIssueSchema.parse({ ...req.body, reportedBy: userId });
       const issue = await storage.createIssue(issueData);
       res.status(201).json(issue);
@@ -678,6 +912,10 @@ Format your response using markdown for better readability.
   app.get('/api/projects/:id/issues', isAuthenticated, async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      if (!await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const issues = await storage.getProjectIssues(projectId);
       res.json(issues);
     } catch (error) {
@@ -689,6 +927,12 @@ Format your response using markdown for better readability.
   app.put('/api/issues/:id', isAuthenticated, async (req: any, res) => {
     try {
       const issueId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const issue = await storage.getIssue(issueId);
+      if (!issue) return res.status(404).json({ message: "Issue not found" });
+      if (issue.projectId && !await hasProjectAccess(userId, issue.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const updates = insertIssueSchema.partial().parse(req.body);
       const updatedIssue = await storage.updateIssue(issueId, updates);
       res.json(updatedIssue);
@@ -701,6 +945,12 @@ Format your response using markdown for better readability.
   app.delete('/api/issues/:id', isAuthenticated, async (req: any, res) => {
     try {
       const issueId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const issue = await storage.getIssue(issueId);
+      if (!issue) return res.status(404).json({ message: "Issue not found" });
+      if (issue.projectId && !await hasProjectAccess(userId, issue.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       await storage.deleteIssue(issueId);
       res.status(204).send();
     } catch (error) {
@@ -713,6 +963,10 @@ Format your response using markdown for better readability.
   app.post('/api/process-maps', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      const { projectId } = req.body;
+      if (projectId && !await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const processMapData = insertProcessMapSchema.parse({ ...req.body, createdBy: userId });
       const processMap = await storage.createProcessMap(processMapData);
       res.status(201).json(processMap);
@@ -725,6 +979,10 @@ Format your response using markdown for better readability.
   app.get('/api/projects/:id/process-maps', isAuthenticated, async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      if (!await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const processMaps = await storage.getProjectProcessMaps(projectId);
       res.json(processMaps);
     } catch (error) {
@@ -736,6 +994,12 @@ Format your response using markdown for better readability.
   app.put('/api/process-maps/:id', isAuthenticated, async (req: any, res) => {
     try {
       const processMapId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const processMap = await storage.getProcessMap(processMapId);
+      if (!processMap) return res.status(404).json({ message: "Process map not found" });
+      if (processMap.projectId && !await hasProjectAccess(userId, processMap.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const updates = insertProcessMapSchema.partial().parse(req.body);
       const updatedProcessMap = await storage.updateProcessMap(processMapId, updates);
       res.json(updatedProcessMap);
@@ -748,6 +1012,12 @@ Format your response using markdown for better readability.
   app.delete('/api/process-maps/:id', isAuthenticated, async (req: any, res) => {
     try {
       const processMapId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const processMap = await storage.getProcessMap(processMapId);
+      if (!processMap) return res.status(404).json({ message: "Process map not found" });
+      if (processMap.projectId && !await hasProjectAccess(userId, processMap.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       await storage.deleteProcessMap(processMapId);
       res.status(204).send();
     } catch (error) {
@@ -760,6 +1030,10 @@ Format your response using markdown for better readability.
   app.post('/api/value-metrics', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      const { projectId } = req.body;
+      if (projectId && !await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const metricData = insertValueMetricSchema.parse({ ...req.body, createdBy: userId });
       const valueMetric = await storage.createValueMetric(metricData);
       res.status(201).json(valueMetric);
@@ -772,6 +1046,10 @@ Format your response using markdown for better readability.
   app.get('/api/projects/:id/value-metrics', isAuthenticated, async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      if (!await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const valueMetrics = await storage.getProjectValueMetrics(projectId);
       res.json(valueMetrics);
     } catch (error) {
@@ -783,6 +1061,12 @@ Format your response using markdown for better readability.
   app.put('/api/value-metrics/:id', isAuthenticated, async (req: any, res) => {
     try {
       const metricId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const metric = await storage.getValueMetric(metricId);
+      if (!metric) return res.status(404).json({ message: "Value metric not found" });
+      if (metric.projectId && !await hasProjectAccess(userId, metric.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const updates = insertValueMetricSchema.partial().parse(req.body);
       const updatedMetric = await storage.updateValueMetric(metricId, updates);
       res.json(updatedMetric);
@@ -795,6 +1079,12 @@ Format your response using markdown for better readability.
   app.delete('/api/value-metrics/:id', isAuthenticated, async (req: any, res) => {
     try {
       const metricId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const metric = await storage.getValueMetric(metricId);
+      if (!metric) return res.status(404).json({ message: "Value metric not found" });
+      if (metric.projectId && !await hasProjectAccess(userId, metric.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       await storage.deleteValueMetric(metricId);
       res.status(204).send();
     } catch (error) {
@@ -807,6 +1097,10 @@ Format your response using markdown for better readability.
   app.post('/api/documents', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      const { projectId } = req.body;
+      if (projectId && !await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const documentData = insertDocumentSchema.parse({ ...req.body, uploadedBy: userId });
       const document = await storage.createDocument(documentData);
       res.status(201).json(document);
@@ -819,6 +1113,10 @@ Format your response using markdown for better readability.
   app.get('/api/projects/:id/documents', isAuthenticated, async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      if (!await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const documents = await storage.getProjectDocuments(projectId);
       res.json(documents);
     } catch (error) {
@@ -830,9 +1128,13 @@ Format your response using markdown for better readability.
   app.get('/api/documents/:id', isAuthenticated, async (req: any, res) => {
     try {
       const documentId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
       const document = await storage.getDocument(documentId);
       if (!document) {
         return res.status(404).json({ message: "Document not found" });
+      }
+      if (document.projectId && !await hasProjectAccess(userId, document.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
       }
       res.json(document);
     } catch (error) {
@@ -844,6 +1146,12 @@ Format your response using markdown for better readability.
   app.put('/api/documents/:id', isAuthenticated, async (req: any, res) => {
     try {
       const documentId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const document = await storage.getDocument(documentId);
+      if (!document) return res.status(404).json({ message: "Document not found" });
+      if (document.projectId && !await hasProjectAccess(userId, document.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       const updates = insertDocumentSchema.partial().parse(req.body);
       const updatedDocument = await storage.updateDocument(documentId, updates);
       res.json(updatedDocument);
@@ -856,6 +1164,12 @@ Format your response using markdown for better readability.
   app.delete('/api/documents/:id', isAuthenticated, async (req: any, res) => {
     try {
       const documentId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const document = await storage.getDocument(documentId);
+      if (!document) return res.status(404).json({ message: "Document not found" });
+      if (document.projectId && !await hasProjectAccess(userId, document.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
       await storage.deleteDocument(documentId);
       res.status(204).send();
     } catch (error) {
@@ -952,6 +1266,330 @@ Format your response using markdown for better readability.
     } catch (error) {
       console.error("Error removing access:", error);
       res.status(500).json({ message: "Failed to remove access" });
+    }
+  });
+
+  // Helper function to check if user has access to project
+  async function hasProjectAccess(userId: string, projectId: number): Promise<boolean> {
+    const project = await storage.getProject(projectId);
+    if (!project) return false;
+    if (project.ownerId === userId) return true;
+    if (project.isPublic) return true;
+    const collaborators = await storage.getProjectCollaborators(projectId);
+    return collaborators.some(c => c.userId === userId && c.inviteStatus === 'accepted');
+  }
+
+  // KPI routes
+  app.post('/api/kpis', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { projectId, objectiveId } = req.body;
+      
+      // Verify user has access to the project
+      if (!await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      // Validate objectiveId exists and belongs to the same project
+      if (objectiveId) {
+        const objective = await storage.getVisionGoal(objectiveId);
+        if (!objective) {
+          return res.status(400).json({ message: "Objective not found" });
+        }
+        if (objective.type !== 'objective') {
+          return res.status(400).json({ message: "KPIs can only be linked to objectives" });
+        }
+        // Verify objective belongs to the same project (masterVisionId is required)
+        if (!objective.masterVisionId) {
+          return res.status(400).json({ message: "Objective must be linked to a master vision" });
+        }
+        const masterVision = await storage.getMasterVision(objective.masterVisionId);
+        if (!masterVision || masterVision.projectId !== projectId) {
+          return res.status(400).json({ message: "Objective does not belong to this project" });
+        }
+      }
+      
+      const kpiData = insertKPISchema.parse({ ...req.body, createdBy: userId });
+      const kpi = await storage.createKPI(kpiData);
+      res.status(201).json(kpi);
+    } catch (error) {
+      console.error("Error creating KPI:", error);
+      res.status(400).json({ message: "Failed to create KPI" });
+    }
+  });
+
+  app.get('/api/projects/:projectId/kpis', isAuthenticated, async (req: any, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      const userId = req.user.claims.sub;
+      
+      // Verify user has access to the project
+      if (!await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const kpis = await storage.getProjectKPIs(projectId);
+      res.json(kpis);
+    } catch (error) {
+      console.error("Error fetching KPIs:", error);
+      res.status(500).json({ message: "Failed to fetch KPIs" });
+    }
+  });
+
+  app.get('/api/objectives/:objectiveId/kpis', isAuthenticated, async (req: any, res) => {
+    try {
+      const objectiveId = parseInt(req.params.objectiveId);
+      const userId = req.user.claims.sub;
+      
+      // Get objective to find its project
+      const objective = await storage.getVisionGoal(objectiveId);
+      if (!objective || !objective.masterVisionId) {
+        return res.status(404).json({ message: "Objective not found" });
+      }
+      const masterVision = await storage.getMasterVision(objective.masterVisionId);
+      if (!masterVision || !masterVision.projectId) {
+        return res.status(404).json({ message: "Project not found" });
+      }
+      
+      // Verify user has access to the project
+      if (!await hasProjectAccess(userId, masterVision.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const kpis = await storage.getObjectiveKPIs(objectiveId);
+      res.json(kpis);
+    } catch (error) {
+      console.error("Error fetching objective KPIs:", error);
+      res.status(500).json({ message: "Failed to fetch objective KPIs" });
+    }
+  });
+
+  app.put('/api/kpis/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const kpiId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      
+      // Get KPI to verify ownership
+      const kpi = await storage.getKPI(kpiId);
+      if (!kpi || !kpi.projectId) {
+        return res.status(404).json({ message: "KPI not found" });
+      }
+      
+      // Verify user has access to the project
+      if (!await hasProjectAccess(userId, kpi.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      // Validate current objective/project relationship is valid before allowing updates
+      if (kpi.objectiveId) {
+        const objective = await storage.getVisionGoal(kpi.objectiveId);
+        if (!objective || objective.type !== 'objective' || !objective.masterVisionId) {
+          return res.status(400).json({ message: "KPI has invalid objective linkage - cannot update" });
+        }
+        const masterVision = await storage.getMasterVision(objective.masterVisionId);
+        if (!masterVision || masterVision.projectId !== kpi.projectId) {
+          return res.status(400).json({ message: "KPI has invalid project linkage - cannot update" });
+        }
+      }
+      
+      // Prevent changing projectId or objectiveId (security measure)
+      const { projectId: newProjectId, objectiveId: newObjectiveId, ...safeUpdates } = req.body;
+      if (newProjectId && newProjectId !== kpi.projectId) {
+        return res.status(400).json({ message: "Cannot change project assignment" });
+      }
+      if (newObjectiveId && newObjectiveId !== kpi.objectiveId) {
+        return res.status(400).json({ message: "Cannot change objective assignment" });
+      }
+      
+      const updates = insertKPISchema.partial().parse(safeUpdates);
+      const updatedKPI = await storage.updateKPI(kpiId, updates);
+      res.json(updatedKPI);
+    } catch (error) {
+      console.error("Error updating KPI:", error);
+      res.status(400).json({ message: "Failed to update KPI" });
+    }
+  });
+
+  app.delete('/api/kpis/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const kpiId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      
+      // Get KPI to verify ownership
+      const kpi = await storage.getKPI(kpiId);
+      if (!kpi || !kpi.projectId) {
+        return res.status(404).json({ message: "KPI not found" });
+      }
+      
+      // Verify user owns the project (only owners can delete)
+      const project = await storage.getProject(kpi.projectId);
+      if (!project || project.ownerId !== userId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      await storage.deleteKPI(kpiId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting KPI:", error);
+      res.status(500).json({ message: "Failed to delete KPI" });
+    }
+  });
+
+  // Workspace Collaborator routes
+  app.post('/api/projects/:projectId/collaborators', isAuthenticated, async (req: any, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      const userId = req.user.claims.sub;
+      const { email, role } = req.body;
+      
+      // Check if user owns the project (only owners can add collaborators)
+      const project = await storage.getProject(projectId);
+      if (!project || project.ownerId !== userId) {
+        return res.status(403).json({ message: "Access denied - only project owners can add collaborators" });
+      }
+      
+      const collaboratorData = insertWorkspaceCollaboratorSchema.parse({
+        projectId,
+        email,
+        role: role || 'contributor',
+        invitedBy: userId,
+        inviteStatus: 'pending'
+      });
+      
+      const collaborator = await storage.addCollaborator(collaboratorData);
+      res.status(201).json(collaborator);
+    } catch (error) {
+      console.error("Error adding collaborator:", error);
+      res.status(400).json({ message: "Failed to add collaborator" });
+    }
+  });
+
+  app.get('/api/projects/:projectId/collaborators', isAuthenticated, async (req: any, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      const userId = req.user.claims.sub;
+      
+      // Check if user has access to the project
+      if (!await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const collaborators = await storage.getProjectCollaborators(projectId);
+      res.json(collaborators);
+    } catch (error) {
+      console.error("Error fetching collaborators:", error);
+      res.status(500).json({ message: "Failed to fetch collaborators" });
+    }
+  });
+
+  app.get('/api/my-collaborations', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const collaborations = await storage.getUserCollaborations(userId);
+      res.json(collaborations);
+    } catch (error) {
+      console.error("Error fetching collaborations:", error);
+      res.status(500).json({ message: "Failed to fetch collaborations" });
+    }
+  });
+
+  // Get pending invitations for current user by email
+  app.get('/api/my-pending-invitations', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      if (!user || !user.email) {
+        return res.json([]);
+      }
+      
+      const pendingInvitations = await storage.getPendingInvitationsByEmail(user.email);
+      res.json(pendingInvitations);
+    } catch (error) {
+      console.error("Error fetching pending invitations:", error);
+      res.status(500).json({ message: "Failed to fetch pending invitations" });
+    }
+  });
+
+  app.put('/api/collaborators/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const collaboratorId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      
+      // Get the collaborator to find the project
+      const collaborator = await storage.getCollaborator(collaboratorId);
+      if (!collaborator) {
+        return res.status(404).json({ message: "Collaborator not found" });
+      }
+      
+      // Verify user owns the project
+      const project = await storage.getProject(collaborator.projectId);
+      if (!project || project.ownerId !== userId) {
+        return res.status(403).json({ message: "Access denied - only project owners can update collaborators" });
+      }
+      
+      const updates = insertWorkspaceCollaboratorSchema.partial().parse(req.body);
+      const updatedCollaborator = await storage.updateCollaborator(collaboratorId, updates);
+      res.json(updatedCollaborator);
+    } catch (error) {
+      console.error("Error updating collaborator:", error);
+      res.status(400).json({ message: "Failed to update collaborator" });
+    }
+  });
+
+  app.post('/api/collaborators/:id/accept', isAuthenticated, async (req: any, res) => {
+    try {
+      const collaboratorId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user || !user.email) {
+        return res.status(400).json({ message: "User email not found" });
+      }
+      
+      // Validate that this invitation was for this user's email
+      const collaborator = await storage.getCollaborator(collaboratorId);
+      if (!collaborator) {
+        return res.status(404).json({ message: "Invitation not found" });
+      }
+      
+      if (collaborator.email.toLowerCase() !== user.email.toLowerCase()) {
+        return res.status(403).json({ message: "This invitation is not for you" });
+      }
+      
+      if (collaborator.inviteStatus !== 'pending') {
+        return res.status(400).json({ message: "Invitation has already been processed" });
+      }
+      
+      const acceptedCollaborator = await storage.acceptInvitation(collaboratorId, userId);
+      res.json(acceptedCollaborator);
+    } catch (error) {
+      console.error("Error accepting invitation:", error);
+      res.status(400).json({ message: "Failed to accept invitation" });
+    }
+  });
+
+  app.delete('/api/collaborators/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const collaboratorId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      
+      // Get collaborator to find project
+      const collaborator = await storage.getCollaborator(collaboratorId);
+      if (!collaborator) {
+        return res.status(404).json({ message: "Collaborator not found" });
+      }
+      
+      // Only project owners can remove collaborators
+      const project = await storage.getProject(collaborator.projectId);
+      if (!project || project.ownerId !== userId) {
+        return res.status(403).json({ message: "Access denied - only project owners can remove collaborators" });
+      }
+      
+      await storage.removeCollaborator(collaboratorId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error removing collaborator:", error);
+      res.status(500).json({ message: "Failed to remove collaborator" });
     }
   });
 

@@ -15,6 +15,8 @@ import {
   valueMetrics,
   documents,
   projectSharing,
+  kpis,
+  workspaceCollaborators,
   type User,
   type UpsertUser,
   type Organization,
@@ -47,9 +49,13 @@ import {
   type InsertDocument,
   type ProjectSharing,
   type InsertProjectSharing,
+  type KPI,
+  type InsertKPI,
+  type WorkspaceCollaborator,
+  type InsertWorkspaceCollaborator,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, desc, asc } from "drizzle-orm";
+import { eq, and, desc, asc, or, inArray } from "drizzle-orm";
 
 // Interface for storage operations
 export interface IStorage {
@@ -157,6 +163,24 @@ export interface IStorage {
   getProjectSharing(projectId: number): Promise<ProjectSharing[]>;
   removeProjectSharing(projectId: number, email: string): Promise<void>;
   updateProjectPrivacy(projectId: number, isPublic: boolean): Promise<Project>;
+  
+  // KPI operations
+  createKPI(kpi: InsertKPI): Promise<KPI>;
+  getKPI(id: number): Promise<KPI | undefined>;
+  getObjectiveKPIs(objectiveId: number): Promise<KPI[]>;
+  getProjectKPIs(projectId: number): Promise<KPI[]>;
+  updateKPI(id: number, updates: Partial<InsertKPI>): Promise<KPI>;
+  deleteKPI(id: number): Promise<void>;
+  
+  // Workspace Collaborator operations
+  addCollaborator(collaborator: InsertWorkspaceCollaborator): Promise<WorkspaceCollaborator>;
+  getCollaborator(id: number): Promise<WorkspaceCollaborator | undefined>;
+  getProjectCollaborators(projectId: number): Promise<WorkspaceCollaborator[]>;
+  getUserCollaborations(userId: string): Promise<WorkspaceCollaborator[]>;
+  getPendingInvitationsByEmail(email: string): Promise<WorkspaceCollaborator[]>;
+  updateCollaborator(id: number, updates: Partial<InsertWorkspaceCollaborator>): Promise<WorkspaceCollaborator>;
+  removeCollaborator(id: number): Promise<void>;
+  acceptInvitation(id: number, userId: string): Promise<WorkspaceCollaborator>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -542,6 +566,80 @@ export class DatabaseStorage implements IStorage {
       .where(eq(projects.id, projectId))
       .returning();
     return updatedProject;
+  }
+
+  // KPI operations
+  async createKPI(kpi: InsertKPI): Promise<KPI> {
+    const [newKPI] = await db.insert(kpis).values(kpi).returning();
+    return newKPI;
+  }
+
+  async getKPI(id: number): Promise<KPI | undefined> {
+    const [kpi] = await db.select().from(kpis).where(eq(kpis.id, id));
+    return kpi;
+  }
+
+  async getObjectiveKPIs(objectiveId: number): Promise<KPI[]> {
+    return await db.select().from(kpis).where(eq(kpis.objectiveId, objectiveId)).orderBy(desc(kpis.createdAt));
+  }
+
+  async getProjectKPIs(projectId: number): Promise<KPI[]> {
+    return await db.select().from(kpis).where(eq(kpis.projectId, projectId)).orderBy(desc(kpis.createdAt));
+  }
+
+  async updateKPI(id: number, updates: Partial<InsertKPI>): Promise<KPI> {
+    const [kpi] = await db.update(kpis).set({ ...updates, updatedAt: new Date() }).where(eq(kpis.id, id)).returning();
+    return kpi;
+  }
+
+  async deleteKPI(id: number): Promise<void> {
+    await db.delete(kpis).where(eq(kpis.id, id));
+  }
+
+  // Workspace Collaborator operations
+  async addCollaborator(collaborator: InsertWorkspaceCollaborator): Promise<WorkspaceCollaborator> {
+    const [newCollaborator] = await db.insert(workspaceCollaborators).values(collaborator).returning();
+    return newCollaborator;
+  }
+
+  async getCollaborator(id: number): Promise<WorkspaceCollaborator | undefined> {
+    const [collaborator] = await db.select().from(workspaceCollaborators).where(eq(workspaceCollaborators.id, id));
+    return collaborator;
+  }
+
+  async getProjectCollaborators(projectId: number): Promise<WorkspaceCollaborator[]> {
+    return await db.select().from(workspaceCollaborators).where(eq(workspaceCollaborators.projectId, projectId));
+  }
+
+  async getUserCollaborations(userId: string): Promise<WorkspaceCollaborator[]> {
+    return await db.select().from(workspaceCollaborators).where(eq(workspaceCollaborators.userId, userId));
+  }
+
+  async getPendingInvitationsByEmail(email: string): Promise<WorkspaceCollaborator[]> {
+    return await db.select().from(workspaceCollaborators).where(
+      and(
+        eq(workspaceCollaborators.email, email),
+        eq(workspaceCollaborators.inviteStatus, 'pending')
+      )
+    );
+  }
+
+  async updateCollaborator(id: number, updates: Partial<InsertWorkspaceCollaborator>): Promise<WorkspaceCollaborator> {
+    const [collaborator] = await db.update(workspaceCollaborators).set(updates).where(eq(workspaceCollaborators.id, id)).returning();
+    return collaborator;
+  }
+
+  async removeCollaborator(id: number): Promise<void> {
+    await db.delete(workspaceCollaborators).where(eq(workspaceCollaborators.id, id));
+  }
+
+  async acceptInvitation(id: number, userId: string): Promise<WorkspaceCollaborator> {
+    const [collaborator] = await db
+      .update(workspaceCollaborators)
+      .set({ userId, inviteStatus: 'accepted', acceptedAt: new Date() })
+      .where(eq(workspaceCollaborators.id, id))
+      .returning();
+    return collaborator;
   }
 }
 

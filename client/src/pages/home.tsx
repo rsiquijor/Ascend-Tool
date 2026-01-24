@@ -98,7 +98,7 @@ export default function Home() {
       {/* Header */}
       <div className="flex justify-between items-center font-extrabold">
         <div>
-          <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-100">Clear vision leads to real results.</h1>
+          <p className="text-gray-600 dark:text-gray-300">Clear vision leads to real results.</p>
         </div>
         <CreateVisionDialog 
           projectId={projectId}
