@@ -19,7 +19,7 @@ import {
   insertKPISchema,
   insertWorkspaceCollaboratorSchema,
 } from "@shared/schema";
-import { getChatResponse } from "./openai";
+import { getChatResponse, generateStrategyHierarchy } from "./openai";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -306,6 +306,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching vision goals:", error);
       res.status(500).json({ message: "Failed to fetch vision goals" });
+    }
+  });
+
+  // Auto-fill strategy with AI
+  app.post('/api/master-visions/:masterVisionId/auto-fill', isAuthenticated, async (req: any, res) => {
+    try {
+      const masterVisionId = parseInt(req.params.masterVisionId);
+      const userId = req.user.claims.sub;
+      
+      const masterVision = await storage.getMasterVision(masterVisionId);
+      if (!masterVision || !await hasProjectAccess(userId, masterVision.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      // Generate strategy hierarchy using AI
+      const hierarchy = await generateStrategyHierarchy(masterVision.title, masterVision.description || '');
+      
+      const createdItems: any[] = [];
+      
+      // Create goals, objectives, metrics, and projects with proper parent-child relationships
+      for (const goal of hierarchy.goals) {
+        const createdGoal = await storage.createVisionGoal({
+          masterVisionId,
+          title: goal.title,
+          description: goal.description,
+          type: 'goal',
+          priority: goal.priority,
+          status: 'not_started',
+          createdBy: userId,
+        });
+        createdItems.push(createdGoal);
+        
+        for (const objective of goal.objectives) {
+          const createdObjective = await storage.createVisionGoal({
+            masterVisionId,
+            title: objective.title,
+            description: objective.description,
+            type: 'objective',
+            priority: objective.priority,
+            status: 'not_started',
+            parentGoalId: createdGoal.id,
+            createdBy: userId,
+          });
+          createdItems.push(createdObjective);
+          
+          // Create success metrics linked to objective
+          for (const metric of objective.metrics) {
+            const createdMetric = await storage.createVisionGoal({
+              masterVisionId,
+              title: metric.title,
+              description: metric.description,
+              type: 'metric',
+              priority: metric.priority,
+              status: 'not_started',
+              parentGoalId: createdObjective.id,
+              createdBy: userId,
+            });
+            createdItems.push(createdMetric);
+          }
+          
+          // Create projects linked to objective
+          for (const project of objective.projects) {
+            const createdProject = await storage.createVisionGoal({
+              masterVisionId,
+              title: project.title,
+              description: project.description,
+              type: 'project',
+              priority: project.priority,
+              status: 'not_started',
+              parentGoalId: createdObjective.id,
+              createdBy: userId,
+            });
+            createdItems.push(createdProject);
+          }
+        }
+      }
+      
+      res.status(201).json({ 
+        message: 'Strategy auto-filled successfully',
+        itemsCreated: createdItems.length,
+        items: createdItems 
+      });
+    } catch (error) {
+      console.error("Error auto-filling strategy:", error);
+      res.status(500).json({ message: "Failed to auto-fill strategy" });
     }
   });
 

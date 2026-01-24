@@ -10,6 +10,90 @@ const openai = new OpenAI({
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
 });
 
+export interface GeneratedStrategyHierarchy {
+  goals: Array<{
+    title: string;
+    description: string;
+    priority: 'high' | 'medium' | 'low';
+    objectives: Array<{
+      title: string;
+      description: string;
+      priority: 'high' | 'medium' | 'low';
+      metrics: Array<{
+        title: string;
+        description: string;
+        priority: 'high' | 'medium' | 'low';
+      }>;
+      projects: Array<{
+        title: string;
+        description: string;
+        priority: 'high' | 'medium' | 'low';
+      }>;
+    }>;
+  }>;
+}
+
+export async function generateStrategyHierarchy(visionTitle: string, visionDescription: string): Promise<GeneratedStrategyHierarchy> {
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        {
+          role: "system",
+          content: `You are a digital transformation expert. Generate a strategic hierarchy for an organization based on their Master Vision. 
+
+Output ONLY valid JSON with this exact structure (no markdown, no code blocks):
+{
+  "goals": [
+    {
+      "title": "Goal title",
+      "description": "Goal description",
+      "priority": "high|medium|low",
+      "objectives": [
+        {
+          "title": "Objective title",
+          "description": "Objective description",
+          "priority": "high|medium|low",
+          "metrics": [
+            {
+              "title": "Success metric title",
+              "description": "How to measure success",
+              "priority": "high|medium|low"
+            }
+          ],
+          "projects": [
+            {
+              "title": "Project title",
+              "description": "Project description",
+              "priority": "high|medium|low"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+Generate 2-3 strategic goals, each with 2 objectives. Each objective should have 1-2 success metrics and 1-2 projects. Make them specific, actionable, and relevant to digital transformation.`
+        },
+        {
+          role: "user",
+          content: `Master Vision Title: ${visionTitle}\n\nVision Description: ${visionDescription || 'Digital transformation initiative'}\n\nGenerate a complete strategic hierarchy with goals, objectives, success metrics, and projects.`
+        }
+      ],
+      max_tokens: 2000,
+      temperature: 0.7,
+    });
+
+    const content = response.choices[0].message.content || "{}";
+    const cleanedContent = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+    return JSON.parse(cleanedContent) as GeneratedStrategyHierarchy;
+  } catch (error) {
+    console.error("Error generating strategy hierarchy:", error);
+    throw new Error("Failed to generate strategy hierarchy");
+  }
+}
+
 export async function getChatResponse(message: string): Promise<string> {
   try {
     const response = await openai.chat.completions.create({

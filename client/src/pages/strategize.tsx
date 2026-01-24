@@ -6,7 +6,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Target, Plus, Calendar, DollarSign, Users, TrendingUp, Eye, Edit, Trash2, ArrowLeft, CheckCircle, AlertCircle, Grid3X3 } from "lucide-react";
+import { Target, Plus, Calendar, DollarSign, Users, TrendingUp, Eye, Edit, Trash2, ArrowLeft, CheckCircle, AlertCircle, Grid3X3, Sparkles, Loader2 } from "lucide-react";
 import RoadmapBuilder from "@/components/roadmap/roadmap-builder";
 import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
 import { CreateVisionGoalDialog } from "@/components/project/create-vision-goal-dialog";
@@ -102,6 +102,43 @@ export default function Strategize() {
     if (confirm(`Are you sure you want to delete "${goal.title}"? This action cannot be undone.`)) {
       deleteVisionGoalMutation.mutate(goal.id);
     }
+  };
+
+  // Auto-fill with AI mutation
+  const autoFillMutation = useMutation({
+    mutationFn: async (masterVisionId: number) => {
+      const response = await apiRequest(`/api/master-visions/${masterVisionId}/auto-fill`, {
+        method: "POST",
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: [`/api/master-visions/${masterVisions?.[0]?.id}/goals`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/master-visions"] });
+      toast({
+        title: "Success",
+        description: `AI generated ${data.itemsCreated} items (goals, objectives, metrics, projects)`,
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to auto-fill strategy. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleAutoFill = () => {
+    if (!masterVisions || masterVisions.length === 0) {
+      toast({
+        title: "Create a Vision First",
+        description: "Please create a Master Vision before auto-filling strategy.",
+        variant: "destructive",
+      });
+      return;
+    }
+    autoFillMutation.mutate(masterVisions[0].id);
   };
 
   return (
@@ -331,6 +368,29 @@ export default function Strategize() {
                     </div>
                   )}
                 </div>
+                
+                {/* Auto-fill with AI Button */}
+                {masterVisions && masterVisions.length > 0 && (
+                  <div className="flex justify-end mb-4">
+                    <Button
+                      onClick={handleAutoFill}
+                      disabled={autoFillMutation.isPending}
+                      className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white"
+                    >
+                      {autoFillMutation.isPending ? (
+                        <>
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                          Generating...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="h-4 w-4 mr-2" />
+                          Auto-fill with AI
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                )}
                 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                   <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
