@@ -91,7 +91,7 @@ export const visionGoals = pgTable("vision_goals", {
   title: varchar("title", { length: 255 }).notNull(),
   description: text("description"),
   type: varchar("type", { length: 100 }),
-  priority: integer("priority"),
+  priority: varchar("priority", { length: 50 }),
   dueDate: timestamp("due_date"),
   status: varchar("status", { length: 50 }).default("planned"),
   targetValue: varchar("target_value", { length: 255 }),
