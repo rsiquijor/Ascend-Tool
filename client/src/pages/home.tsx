@@ -120,30 +120,32 @@ export default function Home() {
           <CardDescription>Six structured phases to help you drive towards a successful transformation journey and create real value.  </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* DMI Score */}
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-800/30 rounded-lg p-4 border border-blue-200 dark:border-blue-700">
-              <div className="flex items-center justify-between mb-3">
+            <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-800/30 rounded-xl p-6 border border-blue-200 dark:border-blue-700 min-h-[180px]">
+              <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center">
-                  <BarChart3 className="h-5 w-5 text-blue-600 dark:text-blue-400 mr-2" />
-                  <span className="font-semibold text-blue-900 dark:text-blue-100">DMI Score</span>
+                  <div className="w-10 h-10 bg-blue-200 dark:bg-blue-800 rounded-lg flex items-center justify-center mr-3">
+                    <BarChart3 className="h-6 w-6 text-blue-600 dark:text-blue-300" />
+                  </div>
+                  <span className="text-lg font-semibold text-blue-900 dark:text-blue-100">Digital Maturity Index</span>
                 </div>
                 <Link href="/assess">
-                  <Badge variant="outline" className="cursor-pointer hover:bg-blue-100 dark:hover:bg-blue-800">View</Badge>
+                  <Badge variant="outline" className="cursor-pointer hover:bg-blue-200 dark:hover:bg-blue-800 px-3 py-1">View Details</Badge>
                 </Link>
               </div>
               {dmi !== null ? (
-                <div>
-                  <div className="text-4xl font-bold text-blue-600 dark:text-blue-300 mb-2">{dmi}%</div>
-                  <Progress value={dmi} className="h-2" />
-                  <p className="text-xs text-blue-700 dark:text-blue-400 mt-2">Digital Maturity Index</p>
+                <div className="mt-4">
+                  <div className="text-5xl font-bold text-blue-600 dark:text-blue-300 mb-3">{dmi}%</div>
+                  <Progress value={dmi} className="h-3 mb-2" />
+                  <p className="text-sm text-blue-700 dark:text-blue-400">Current maturity score across People, Process & Technology</p>
                 </div>
               ) : (
-                <div className="text-center py-4">
-                  <p className="text-sm text-blue-600 dark:text-blue-400 mb-2">No assessment yet</p>
+                <div className="text-center py-6">
+                  <p className="text-base text-blue-600 dark:text-blue-400 mb-4">No assessment completed yet</p>
                   <Link href="/assess">
-                    <Button size="sm" variant="outline" className="border-blue-300 text-blue-600">
-                      <CheckCircle2 className="h-3 w-3 mr-1" />
+                    <Button variant="outline" className="border-blue-300 text-blue-600 hover:bg-blue-100">
+                      <CheckCircle2 className="h-4 w-4 mr-2" />
                       Start Assessment
                     </Button>
                   </Link>
@@ -152,29 +154,31 @@ export default function Home() {
             </div>
 
             {/* Master Vision */}
-            <div className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/30 dark:to-purple-800/30 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
-              <div className="flex items-center justify-between mb-3">
+            <div className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/30 dark:to-purple-800/30 rounded-xl p-6 border border-purple-200 dark:border-purple-700 min-h-[180px]">
+              <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center">
-                  <Eye className="h-5 w-5 text-purple-600 dark:text-purple-400 mr-2" />
-                  <span className="font-semibold text-purple-900 dark:text-purple-100">Vision</span>
+                  <div className="w-10 h-10 bg-purple-200 dark:bg-purple-800 rounded-lg flex items-center justify-center mr-3">
+                    <Eye className="h-6 w-6 text-purple-600 dark:text-purple-300" />
+                  </div>
+                  <span className="text-lg font-semibold text-purple-900 dark:text-purple-100">Master Vision</span>
                 </div>
                 <Link href="/strategize">
-                  <Badge variant="outline" className="cursor-pointer hover:bg-purple-100 dark:hover:bg-purple-800">View</Badge>
+                  <Badge variant="outline" className="cursor-pointer hover:bg-purple-200 dark:hover:bg-purple-800 px-3 py-1">View Details</Badge>
                 </Link>
               </div>
               {masterVisions && masterVisions.length > 0 ? (
-                <div>
-                  <p className="font-medium text-purple-800 dark:text-purple-200 mb-1 truncate">{masterVisions[0].title}</p>
-                  <p className="text-sm text-purple-600 dark:text-purple-400 italic line-clamp-2">"{masterVisions[0].visionStatement}"</p>
+                <div className="mt-4">
+                  <p className="text-xl font-semibold text-purple-800 dark:text-purple-200 mb-2">{masterVisions[0].title}</p>
+                  <p className="text-base text-purple-600 dark:text-purple-400 italic leading-relaxed">"{masterVisions[0].visionStatement}"</p>
                 </div>
               ) : (
-                <div className="text-center py-4">
-                  <p className="text-sm text-purple-600 dark:text-purple-400 mb-2">No vision defined</p>
+                <div className="text-center py-6">
+                  <p className="text-base text-purple-600 dark:text-purple-400 mb-4">No vision defined yet</p>
                   <CreateVisionDialog 
                     projectId={projectId}
                     trigger={
-                      <Button size="sm" variant="outline" className="border-purple-300 text-purple-600">
-                        <Plus className="h-3 w-3 mr-1" />
+                      <Button variant="outline" className="border-purple-300 text-purple-600 hover:bg-purple-100">
+                        <Plus className="h-4 w-4 mr-2" />
                         Create Vision
                       </Button>
                     }
@@ -184,34 +188,39 @@ export default function Home() {
             </div>
 
             {/* Goals */}
-            <div className="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/30 dark:to-green-800/30 rounded-lg p-4 border border-green-200 dark:border-green-700">
-              <div className="flex items-center justify-between mb-3">
+            <div className="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/30 dark:to-green-800/30 rounded-xl p-6 border border-green-200 dark:border-green-700 min-h-[180px]">
+              <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center">
-                  <Target className="h-5 w-5 text-green-600 dark:text-green-400 mr-2" />
-                  <span className="font-semibold text-green-900 dark:text-green-100">Goals</span>
+                  <div className="w-10 h-10 bg-green-200 dark:bg-green-800 rounded-lg flex items-center justify-center mr-3">
+                    <Target className="h-6 w-6 text-green-600 dark:text-green-300" />
+                  </div>
+                  <span className="text-lg font-semibold text-green-900 dark:text-green-100">Strategic Goals</span>
                 </div>
                 <Link href="/strategize">
-                  <Badge variant="outline" className="cursor-pointer hover:bg-green-100 dark:hover:bg-green-800">View</Badge>
+                  <Badge variant="outline" className="cursor-pointer hover:bg-green-200 dark:hover:bg-green-800 px-3 py-1">View All</Badge>
                 </Link>
               </div>
               {goals.length > 0 ? (
-                <div className="space-y-2">
-                  <div className="text-3xl font-bold text-green-600 dark:text-green-300">{goals.length}</div>
-                  <div className="space-y-1">
-                    {goals.slice(0, 2).map(goal => (
-                      <p key={goal.id} className="text-sm text-green-700 dark:text-green-400 truncate">• {goal.title}</p>
+                <div className="mt-4">
+                  <div className="flex items-baseline mb-3">
+                    <span className="text-4xl font-bold text-green-600 dark:text-green-300 mr-2">{goals.length}</span>
+                    <span className="text-base text-green-700 dark:text-green-400">active goals</span>
+                  </div>
+                  <div className="space-y-2">
+                    {goals.slice(0, 3).map(goal => (
+                      <p key={goal.id} className="text-base text-green-700 dark:text-green-400">• {goal.title}</p>
                     ))}
-                    {goals.length > 2 && (
-                      <p className="text-xs text-green-600 dark:text-green-500">+{goals.length - 2} more</p>
+                    {goals.length > 3 && (
+                      <p className="text-sm text-green-600 dark:text-green-500 font-medium">+{goals.length - 3} more goals</p>
                     )}
                   </div>
                 </div>
               ) : (
-                <div className="text-center py-4">
-                  <p className="text-sm text-green-600 dark:text-green-400 mb-2">No goals defined</p>
+                <div className="text-center py-6">
+                  <p className="text-base text-green-600 dark:text-green-400 mb-4">No goals defined yet</p>
                   <Link href="/strategize">
-                    <Button size="sm" variant="outline" className="border-green-300 text-green-600">
-                      <Plus className="h-3 w-3 mr-1" />
+                    <Button variant="outline" className="border-green-300 text-green-600 hover:bg-green-100">
+                      <Plus className="h-4 w-4 mr-2" />
                       Add Goals
                     </Button>
                   </Link>
@@ -220,32 +229,42 @@ export default function Home() {
             </div>
 
             {/* Strategy/Objectives */}
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/30 dark:to-orange-800/30 rounded-lg p-4 border border-orange-200 dark:border-orange-700">
-              <div className="flex items-center justify-between mb-3">
+            <div className="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/30 dark:to-orange-800/30 rounded-xl p-6 border border-orange-200 dark:border-orange-700 min-h-[180px]">
+              <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center">
-                  <TrendingUp className="h-5 w-5 text-orange-600 dark:text-orange-400 mr-2" />
-                  <span className="font-semibold text-orange-900 dark:text-orange-100">Strategy</span>
+                  <div className="w-10 h-10 bg-orange-200 dark:bg-orange-800 rounded-lg flex items-center justify-center mr-3">
+                    <TrendingUp className="h-6 w-6 text-orange-600 dark:text-orange-300" />
+                  </div>
+                  <span className="text-lg font-semibold text-orange-900 dark:text-orange-100">Strategy & Objectives</span>
                 </div>
                 <Link href="/strategize">
-                  <Badge variant="outline" className="cursor-pointer hover:bg-orange-100 dark:hover:bg-orange-800">View</Badge>
+                  <Badge variant="outline" className="cursor-pointer hover:bg-orange-200 dark:hover:bg-orange-800 px-3 py-1">View All</Badge>
                 </Link>
               </div>
               {objectives.length > 0 ? (
-                <div className="space-y-2">
-                  <div className="text-3xl font-bold text-orange-600 dark:text-orange-300">{objectives.length}</div>
-                  <p className="text-sm text-orange-700 dark:text-orange-400">Strategic objectives</p>
-                  <div className="flex items-center space-x-2">
-                    <Badge className="bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300 text-xs">
+                <div className="mt-4">
+                  <div className="flex items-baseline mb-3">
+                    <span className="text-4xl font-bold text-orange-600 dark:text-orange-300 mr-2">{objectives.length}</span>
+                    <span className="text-base text-orange-700 dark:text-orange-400">strategic objectives</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2 mt-3">
+                    <Badge className="bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300 px-3 py-1">
                       {visionGoals?.filter(g => g.priority === 'high').length || 0} High Priority
+                    </Badge>
+                    <Badge className="bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300 px-3 py-1">
+                      {visionGoals?.filter(g => g.priority === 'medium').length || 0} Medium
+                    </Badge>
+                    <Badge className="bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300 px-3 py-1">
+                      {visionGoals?.filter(g => g.priority === 'low').length || 0} Low
                     </Badge>
                   </div>
                 </div>
               ) : (
-                <div className="text-center py-4">
-                  <p className="text-sm text-orange-600 dark:text-orange-400 mb-2">No strategy defined</p>
+                <div className="text-center py-6">
+                  <p className="text-base text-orange-600 dark:text-orange-400 mb-4">No strategy defined yet</p>
                   <Link href="/strategize">
-                    <Button size="sm" variant="outline" className="border-orange-300 text-orange-600">
-                      <Plus className="h-3 w-3 mr-1" />
+                    <Button variant="outline" className="border-orange-300 text-orange-600 hover:bg-orange-100">
+                      <Plus className="h-4 w-4 mr-2" />
                       Build Strategy
                     </Button>
                   </Link>
