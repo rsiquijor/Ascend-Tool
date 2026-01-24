@@ -164,6 +164,15 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center">
+            {/* Logo - left-most */}
+            <div className="flex-shrink-0 mr-2">
+              <img 
+                src={ascendLogo} 
+                alt="ASCEND" 
+                className="h-10 sm:h-12 lg:h-16 w-auto object-contain"
+              />
+            </div>
+            
             {/* Mobile menu button */}
             <Button
               variant="ghost"
@@ -173,14 +182,6 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
             >
               <Menu className="h-5 w-5" />
             </Button>
-            
-            <div className="flex-shrink-0">
-              <img 
-                src={ascendLogo} 
-                alt="ASCEND" 
-                className="h-10 sm:h-12 lg:h-16 w-auto object-contain"
-              />
-            </div>
             
             {/* Navigation buttons */}
             <div className="hidden sm:flex items-center space-x-1 ml-4">
