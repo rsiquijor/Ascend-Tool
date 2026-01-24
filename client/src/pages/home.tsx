@@ -293,54 +293,6 @@ export default function Home() {
         </CardContent>
       </Card>
       
-      {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Quick Assessment</CardTitle>
-            <CardDescription>Evaluate digital maturity</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Link href="/assess">
-              <Button className="w-full">
-                <CheckCircle2 className="h-4 w-4 mr-2" />
-                Start Assessment
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Build Roadmap</CardTitle>
-            <CardDescription>Create evolution strategy</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Link href="/strategize">
-              <Button className="w-full">
-                <Target className="h-4 w-4 mr-2" />
-                Create Roadmap
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Track Progress</CardTitle>
-            <CardDescription>Monitor transformation</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Link href="/deliver">
-              <Button className="w-full">
-                <Trophy className="h-4 w-4 mr-2" />
-                View Dashboard
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
-
       {/* Assessment Details Dialog */}
       <Dialog open={showAssessmentDetails} onOpenChange={setShowAssessmentDetails}>
         <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
