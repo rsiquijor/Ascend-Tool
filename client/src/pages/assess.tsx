@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,25 +26,42 @@ export default function Assess() {
   const [assessmentResults, setAssessmentResults] = useState<AssessmentScores | null>(null);
   const [isSaved, setIsSaved] = useState(false);
   
-  const projectId = 2;
+  // Get user's projects dynamically
+  const { data: projects } = useQuery<any[]>({
+    queryKey: ['/api/projects'],
+  });
+  
+  const projectId = projects?.[0]?.id;
 
   const saveAssessmentMutation = useMutation({
     mutationFn: async (scores: AssessmentScores) => {
-      const response = await apiRequest(`/api/assessments`, {
+      // Create a project if none exists
+      let targetProjectId = projectId;
+      if (!targetProjectId) {
+        const newProject = await apiRequest("/api/projects", {
+          method: "POST",
+          body: JSON.stringify({ name: "My Project" }),
+        }) as { id: number };
+        targetProjectId = newProject.id;
+      }
+      
+      return apiRequest(`/api/assessments`, {
         method: "POST",
         body: JSON.stringify({
-          projectId,
+          projectId: targetProjectId,
           peopleScore: scores.people,
           processScore: scores.processes,
           technologyScore: scores.technology,
           overallScore: scores.overall
         })
       });
-      return response.json();
     },
     onSuccess: () => {
       setIsSaved(true);
-      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/assessments`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/projects'] });
+      if (projectId) {
+        queryClient.invalidateQueries({ queryKey: ['/api/projects', projectId, 'assessments'] });
+      }
       toast({
         title: "Assessment Saved",
         description: "Your Digital Maturity Index has been saved and will appear on your dashboard.",
