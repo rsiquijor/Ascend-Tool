@@ -101,12 +101,6 @@ export default function Home() {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div className="flex justify-between items-center font-extrabold">
-        <div>
-          <p className="text-gray-600 dark:text-gray-300">Clear vision leads to real results.</p>
-        </div>
-      </div>
       {/* ASCEND Framework Overview */}
       <Card>
         <CardHeader>
