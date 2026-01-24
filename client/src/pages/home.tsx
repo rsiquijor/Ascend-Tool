@@ -98,7 +98,7 @@ export default function Home() {
       {/* Header */}
       <div className="flex justify-between items-center font-extrabold">
         <div>
-          <p className="text-gray-600 dark:text-gray-300">A clear is the organization's North Star towards a result-based execution.</p>
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-100">Clear vision leads to real results.</h1>
         </div>
         <CreateVisionDialog 
           projectId={projectId}
