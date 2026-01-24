@@ -662,68 +662,7 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
             </Card>
           )}
 
-          {viewMode === "list" ? (
-            <div className="space-y-4">
-              {roadmapItems.map((item) => (
-                <Card key={item.id} className="hover:shadow-md transition-shadow">
-                  <CardContent className="pt-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center space-x-3">
-                        <h3 className="font-semibold text-lg">{item.title}</h3>
-                        <Badge className={getPriorityColor(item.priority)}>
-                          {item.priority}
-                        </Badge>
-                        <Badge className={getStatusColor(item.status)}>
-                          {item.status}
-                        </Badge>
-                      </div>
-                      <div className="flex space-x-1 sm:space-x-2">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="p-1 sm:p-2"
-                          onClick={() => {
-                            setEditingItem(item);
-                            setShowAddForm(true);
-                          }}
-                        >
-                          <Edit className="h-3 w-3 sm:h-4 sm:w-4" />
-                          <span className="sr-only">Edit</span>
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="p-1 sm:p-2"
-                          onClick={() => handleDeleteItem(item.id)}
-                        >
-                          <Trash2 className="h-3 w-3 sm:h-4 sm:w-4" />
-                          <span className="sr-only">Delete</span>
-                        </Button>
-                      </div>
-                    </div>
-                    <p className="text-gray-600 dark:text-gray-300 mb-4">{item.description}</p>
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
-                      <div className="flex items-center space-x-2">
-                        <Calendar className="h-4 w-4 text-gray-500" />
-                        <span>{item.startDate} - {item.endDate}</span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <DollarSign className="h-4 w-4 text-gray-500" />
-                        <span>${item.estimatedCost.toLocaleString()}</span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <Users className="h-4 w-4 text-gray-500" />
-                        <span>{item.assignee}</span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <Badge variant="outline">{item.category}</Badge>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : (
+          {viewMode === "gantt" && (
             <div className="space-y-4">
               <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
                 <h3 className="font-semibold mb-4">GANTT Chart View</h3>
