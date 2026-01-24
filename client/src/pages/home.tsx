@@ -121,7 +121,7 @@ export default function Home() {
             <Activity className="h-5 w-5 mr-2" />
             ASCEND Framework Dashboard:
           </CardTitle>
-          <CardDescription>Six steps to guide your towards a successful transformation journey and create real value.  </CardDescription>
+          <CardDescription>Track your progress from vision, to execution, to results.  </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
