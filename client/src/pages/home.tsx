@@ -33,6 +33,7 @@ export default function Home() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading } = useAuth();
   const [showAssessmentDetails, setShowAssessmentDetails] = useState(false);
+  const [showVisionDetails, setShowVisionDetails] = useState(false);
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -173,9 +174,15 @@ export default function Home() {
                   </div>
                   <span className="text-lg font-semibold text-purple-900 dark:text-purple-100">Master Vision</span>
                 </div>
-                <Link href="/strategize">
-                  <Badge variant="outline" className="cursor-pointer hover:bg-purple-200 dark:hover:bg-purple-800 px-3 py-1">View Details</Badge>
-                </Link>
+                {masterVisions && masterVisions.length > 0 && (
+                  <Badge 
+                    variant="outline" 
+                    className="cursor-pointer hover:bg-purple-200 dark:hover:bg-purple-800 px-3 py-1"
+                    onClick={() => setShowVisionDetails(true)}
+                  >
+                    View Details
+                  </Badge>
+                )}
               </div>
               {masterVisions && masterVisions.length > 0 ? (
                 <div className="mt-4">
@@ -490,6 +497,157 @@ export default function Home() {
           ) : (
             <div className="text-center py-6">
               <p className="text-gray-500">No assessment data available</p>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Master Vision Details Dialog */}
+      <Dialog open={showVisionDetails} onOpenChange={setShowVisionDetails}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center">
+              <Eye className="h-5 w-5 mr-2 text-purple-600" />
+              Master Vision Details
+            </DialogTitle>
+            <DialogDescription>
+              Your organization's digital transformation vision and strategic direction
+            </DialogDescription>
+          </DialogHeader>
+          {masterVisions && masterVisions.length > 0 ? (
+            <div className="space-y-6">
+              {/* Vision Title */}
+              <div className="bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900/30 dark:to-purple-800/30 rounded-lg p-4">
+                <h3 className="text-2xl font-bold text-purple-800 dark:text-purple-200 mb-2">
+                  {masterVisions[0].title}
+                </h3>
+                <Badge className="bg-purple-200 text-purple-800 dark:bg-purple-700 dark:text-purple-200">
+                  Priority: {masterVisions[0].priority || 'high'}
+                </Badge>
+              </div>
+
+              {/* Vision Statement */}
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
+                <h4 className="font-semibold text-purple-800 dark:text-purple-200 mb-2 flex items-center">
+                  <Target className="h-4 w-4 mr-2" />
+                  Vision Statement
+                </h4>
+                <p className="text-gray-700 dark:text-gray-300 italic text-lg leading-relaxed">
+                  "{masterVisions[0].visionStatement}"
+                </p>
+              </div>
+
+              {/* Description */}
+              {masterVisions[0].description && (
+                <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
+                  <h4 className="font-semibold text-purple-800 dark:text-purple-200 mb-2">Description</h4>
+                  <p className="text-gray-700 dark:text-gray-300">
+                    {masterVisions[0].description}
+                  </p>
+                </div>
+              )}
+
+              {/* Strategic Hierarchy Overview */}
+              <div className="border-t pt-4">
+                <h4 className="font-semibold text-gray-900 dark:text-white mb-4">Strategic Hierarchy</h4>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  <div className="bg-green-50 dark:bg-green-900/30 rounded-lg p-3 text-center">
+                    <Target className="h-6 w-6 mx-auto mb-1 text-green-600 dark:text-green-300" />
+                    <div className="text-2xl font-bold text-green-700 dark:text-green-200">{goals.length}</div>
+                    <p className="text-xs text-green-600 dark:text-green-400">Goals</p>
+                  </div>
+                  <div className="bg-blue-50 dark:bg-blue-900/30 rounded-lg p-3 text-center">
+                    <TrendingUp className="h-6 w-6 mx-auto mb-1 text-blue-600 dark:text-blue-300" />
+                    <div className="text-2xl font-bold text-blue-700 dark:text-blue-200">{objectives.length}</div>
+                    <p className="text-xs text-blue-600 dark:text-blue-400">Objectives</p>
+                  </div>
+                  <div className="bg-orange-50 dark:bg-orange-900/30 rounded-lg p-3 text-center">
+                    <Activity className="h-6 w-6 mx-auto mb-1 text-orange-600 dark:text-orange-300" />
+                    <div className="text-2xl font-bold text-orange-700 dark:text-orange-200">
+                      {visionGoals?.filter(g => g.type === 'metric').length || 0}
+                    </div>
+                    <p className="text-xs text-orange-600 dark:text-orange-400">Metrics</p>
+                  </div>
+                  <div className="bg-indigo-50 dark:bg-indigo-900/30 rounded-lg p-3 text-center">
+                    <Compass className="h-6 w-6 mx-auto mb-1 text-indigo-600 dark:text-indigo-300" />
+                    <div className="text-2xl font-bold text-indigo-700 dark:text-indigo-200">
+                      {visionGoals?.filter(g => g.type === 'project').length || 0}
+                    </div>
+                    <p className="text-xs text-indigo-600 dark:text-indigo-400">Projects</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Goals List */}
+              {goals.length > 0 && (
+                <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
+                  <h4 className="font-semibold text-green-800 dark:text-green-200 mb-3 flex items-center">
+                    <Target className="h-4 w-4 mr-2" />
+                    Strategic Goals
+                  </h4>
+                  <div className="space-y-2">
+                    {goals.map((goal) => (
+                      <div key={goal.id} className="bg-white dark:bg-gray-800 p-3 rounded border border-green-200 dark:border-green-700">
+                        <div className="flex items-center justify-between">
+                          <span className="font-medium text-gray-900 dark:text-white">{goal.title}</span>
+                          <Badge variant="outline" className="text-xs">
+                            {goal.priority}
+                          </Badge>
+                        </div>
+                        {goal.description && (
+                          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{goal.description}</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Objectives List */}
+              {objectives.length > 0 && (
+                <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
+                  <h4 className="font-semibold text-blue-800 dark:text-blue-200 mb-3 flex items-center">
+                    <TrendingUp className="h-4 w-4 mr-2" />
+                    Key Objectives
+                  </h4>
+                  <div className="space-y-2">
+                    {objectives.slice(0, 5).map((obj) => (
+                      <div key={obj.id} className="bg-white dark:bg-gray-800 p-3 rounded border border-blue-200 dark:border-blue-700">
+                        <div className="flex items-center justify-between">
+                          <span className="font-medium text-gray-900 dark:text-white">{obj.title}</span>
+                          <Badge variant="outline" className="text-xs">
+                            {obj.status}
+                          </Badge>
+                        </div>
+                        {obj.description && (
+                          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{obj.description}</p>
+                        )}
+                      </div>
+                    ))}
+                    {objectives.length > 5 && (
+                      <p className="text-sm text-blue-600 dark:text-blue-400 font-medium text-center">
+                        +{objectives.length - 5} more objectives
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Actions */}
+              <div className="flex gap-3 pt-2">
+                <Link href="/strategize" className="flex-1">
+                  <Button variant="outline" className="w-full">
+                    Edit Vision & Goals
+                  </Button>
+                </Link>
+                <Button onClick={() => setShowVisionDetails(false)} className="flex-1">
+                  Close
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-6">
+              <p className="text-gray-500">No master vision defined yet</p>
             </div>
           )}
         </DialogContent>
