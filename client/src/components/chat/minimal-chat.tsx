@@ -111,12 +111,22 @@ const ASCEND_STEPS: ASCENDStep[] = [
 
 const formatMessage = (content: string) => {
   return content
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    // Convert navigation links [/path] to clickable links with nice styling
+    .replace(/\[\/(\w+)\]/g, '<a href="/$1" class="inline-flex items-center gap-1 px-2 py-0.5 bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 rounded-md text-xs font-medium hover:bg-purple-200 dark:hover:bg-purple-800 transition-colors cursor-pointer" onclick="event.preventDefault(); window.location.href=\'/$1\'">→ $1</a>')
+    // Bold text
+    .replace(/\*\*(.*?)\*\*/g, '<strong class="text-purple-700 dark:text-purple-300">$1</strong>')
+    // Italic text
     .replace(/\*(.*?)\*/g, '<em>$1</em>')
-    .replace(/• /g, '• ')
+    // Headers with ## prefix
+    .replace(/## (.*?)(\n|$)/g, '<div class="text-sm font-bold text-gray-800 dark:text-gray-200 mt-3 mb-1 border-b border-gray-200 dark:border-gray-600 pb-1">$1</div>')
+    // Bullet points with better styling
+    .replace(/^[-•] (.*?)$/gm, '<div class="flex gap-2 ml-2"><span class="text-purple-500">•</span><span>$1</span></div>')
+    // Numbered lists
+    .replace(/^(\d+)\. (.*?)$/gm, '<div class="flex gap-2 ml-2"><span class="font-bold text-purple-600 dark:text-purple-400 min-w-[20px]">$1.</span><span>$2</span></div>')
+    // Line breaks
     .replace(/\n/g, '<br />')
-    .replace(/#{1,6} (.*?)(<br \/>|$)/g, '<strong>$1</strong><br />')
-    .replace(/(\d+\. )/g, '<strong>$1</strong>');
+    // Clean up double breaks
+    .replace(/<br \/><br \/>/g, '<div class="h-2"></div>');
 };
 
 const getContextFromPath = (pathname: string): { step: ASCENDStep | null; context: string } => {
