@@ -85,6 +85,13 @@ export default function Home() {
   const dmi = calculateDMI();
   const goals = visionGoals?.filter(g => g.type === 'goal') || [];
   const objectives = visionGoals?.filter(g => g.type === 'objective') || [];
+  const projectItems = visionGoals?.filter(g => g.type === 'project') || [];
+  const metrics = visionGoals?.filter(g => g.type === 'metric') || [];
+  
+  // Helper to count children linked to a parent
+  const getLinkedObjectives = (goalId: number) => objectives.filter(o => o.parentGoalId === goalId);
+  const getLinkedProjects = (objectiveId: number) => projectItems.filter(p => p.parentGoalId === objectiveId);
+  const getLinkedMetrics = (objectiveId: number) => metrics.filter(m => m.parentGoalId === objectiveId);
 
   const phases = [
     { name: "Assess", icon: CheckCircle2, color: "text-primary", description: "Digital Maturity Index" },
@@ -216,9 +223,19 @@ export default function Home() {
                     <span className="text-base text-green-700 dark:text-green-400">active goals</span>
                   </div>
                   <div className="space-y-2">
-                    {goals.slice(0, 3).map(goal => (
-                      <p key={goal.id} className="text-base text-green-700 dark:text-green-400">• {goal.title}</p>
-                    ))}
+                    {goals.slice(0, 3).map(goal => {
+                      const linkedCount = getLinkedObjectives(goal.id).length;
+                      return (
+                        <div key={goal.id} className="flex items-center justify-between">
+                          <p className="text-base text-green-700 dark:text-green-400">• {goal.title}</p>
+                          {linkedCount > 0 && (
+                            <Badge className="bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300 text-xs">
+                              {linkedCount} objectives →
+                            </Badge>
+                          )}
+                        </div>
+                      );
+                    })}
                     {goals.length > 3 && (
                       <p className="text-sm text-green-600 dark:text-green-500 font-medium">+{goals.length - 3} more goals</p>
                     )}
@@ -256,16 +273,39 @@ export default function Home() {
                     <span className="text-4xl font-bold text-orange-600 dark:text-orange-300 mr-2">{objectives.length}</span>
                     <span className="text-base text-orange-700 dark:text-orange-400">strategic objectives</span>
                   </div>
-                  <div className="flex flex-wrap gap-2 mt-3">
-                    <Badge className="bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300 px-3 py-1">
-                      {visionGoals?.filter(g => g.priority === 'high').length || 0} High Priority
-                    </Badge>
-                    <Badge className="bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300 px-3 py-1">
-                      {visionGoals?.filter(g => g.priority === 'medium').length || 0} Medium
-                    </Badge>
-                    <Badge className="bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300 px-3 py-1">
-                      {visionGoals?.filter(g => g.priority === 'low').length || 0} Low
-                    </Badge>
+                  <div className="space-y-2">
+                    {objectives.slice(0, 3).map(obj => {
+                      const linkedProjects = getLinkedProjects(obj.id).length;
+                      const linkedMetrics = getLinkedMetrics(obj.id).length;
+                      const parentGoal = goals.find(g => g.id === obj.parentGoalId);
+                      return (
+                        <div key={obj.id} className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            {parentGoal && (
+                              <Badge className="bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300 text-xs">
+                                ← {parentGoal.title.substring(0, 10)}...
+                              </Badge>
+                            )}
+                            <p className="text-base text-orange-700 dark:text-orange-400">• {obj.title}</p>
+                          </div>
+                          <div className="flex gap-1">
+                            {linkedProjects > 0 && (
+                              <Badge className="bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300 text-xs">
+                                {linkedProjects} proj →
+                              </Badge>
+                            )}
+                            {linkedMetrics > 0 && (
+                              <Badge className="bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-300 text-xs">
+                                {linkedMetrics} results →
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {objectives.length > 3 && (
+                      <p className="text-sm text-orange-600 dark:text-orange-500 font-medium">+{objectives.length - 3} more objectives</p>
+                    )}
                   </div>
                 </div>
               ) : (
@@ -294,35 +334,42 @@ export default function Home() {
                   <Badge variant="outline" className="cursor-pointer hover:bg-indigo-200 dark:hover:bg-indigo-800 px-3 py-1">View All</Badge>
                 </Link>
               </div>
-              {(() => {
-                const projects = visionGoals?.filter(g => g.type === 'project') || [];
-                return projects.length > 0 ? (
-                  <div className="mt-4">
-                    <div className="flex items-baseline mb-3">
-                      <span className="text-4xl font-bold text-indigo-600 dark:text-indigo-300 mr-2">{projects.length}</span>
-                      <span className="text-base text-indigo-700 dark:text-indigo-400">active projects</span>
-                    </div>
-                    <div className="space-y-2">
-                      {projects.slice(0, 3).map(project => (
-                        <p key={project.id} className="text-base text-indigo-700 dark:text-indigo-400">• {project.title}</p>
-                      ))}
-                      {projects.length > 3 && (
-                        <p className="text-sm text-indigo-600 dark:text-indigo-500 font-medium">+{projects.length - 3} more projects</p>
-                      )}
-                    </div>
+              {projectItems.length > 0 ? (
+                <div className="mt-4">
+                  <div className="flex items-baseline mb-3">
+                    <span className="text-4xl font-bold text-indigo-600 dark:text-indigo-300 mr-2">{projectItems.length}</span>
+                    <span className="text-base text-indigo-700 dark:text-indigo-400">active projects</span>
                   </div>
-                ) : (
-                  <div className="text-center py-6">
-                    <p className="text-base text-indigo-600 dark:text-indigo-400 mb-4">No projects defined yet</p>
-                    <Link href="/strategize">
-                      <Button variant="outline" className="border-indigo-300 text-indigo-600 hover:bg-indigo-100">
-                        <Plus className="h-4 w-4 mr-2" />
-                        Add Projects
-                      </Button>
-                    </Link>
+                  <div className="space-y-2">
+                    {projectItems.slice(0, 3).map(project => {
+                      const parentObj = objectives.find(o => o.id === project.parentGoalId);
+                      return (
+                        <div key={project.id} className="flex items-center justify-between">
+                          <p className="text-base text-indigo-700 dark:text-indigo-400">• {project.title}</p>
+                          {parentObj && (
+                            <Badge className="bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300 text-xs">
+                              ← {parentObj.title.substring(0, 12)}...
+                            </Badge>
+                          )}
+                        </div>
+                      );
+                    })}
+                    {projectItems.length > 3 && (
+                      <p className="text-sm text-indigo-600 dark:text-indigo-500 font-medium">+{projectItems.length - 3} more projects</p>
+                    )}
                   </div>
-                );
-              })()}
+                </div>
+              ) : (
+                <div className="text-center py-6">
+                  <p className="text-base text-indigo-600 dark:text-indigo-400 mb-4">No projects defined yet</p>
+                  <Link href="/strategize">
+                    <Button variant="outline" className="border-indigo-300 text-indigo-600 hover:bg-indigo-100">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add Projects
+                    </Button>
+                  </Link>
+                </div>
+              )}
             </div>
 
             {/* Results */}
@@ -338,35 +385,42 @@ export default function Home() {
                   <Badge variant="outline" className="cursor-pointer hover:bg-teal-200 dark:hover:bg-teal-800 px-3 py-1">View All</Badge>
                 </Link>
               </div>
-              {(() => {
-                const metrics = visionGoals?.filter(g => g.type === 'metric') || [];
-                return metrics.length > 0 ? (
-                  <div className="mt-4">
-                    <div className="flex items-baseline mb-3">
-                      <span className="text-4xl font-bold text-teal-600 dark:text-teal-300 mr-2">{metrics.length}</span>
-                      <span className="text-base text-teal-700 dark:text-teal-400">success metrics</span>
-                    </div>
-                    <div className="space-y-2">
-                      {metrics.slice(0, 3).map(metric => (
-                        <p key={metric.id} className="text-base text-teal-700 dark:text-teal-400">• {metric.title}</p>
-                      ))}
-                      {metrics.length > 3 && (
-                        <p className="text-sm text-teal-600 dark:text-teal-500 font-medium">+{metrics.length - 3} more metrics</p>
-                      )}
-                    </div>
+              {metrics.length > 0 ? (
+                <div className="mt-4">
+                  <div className="flex items-baseline mb-3">
+                    <span className="text-4xl font-bold text-teal-600 dark:text-teal-300 mr-2">{metrics.length}</span>
+                    <span className="text-base text-teal-700 dark:text-teal-400">success metrics</span>
                   </div>
-                ) : (
-                  <div className="text-center py-6">
-                    <p className="text-base text-teal-600 dark:text-teal-400 mb-4">No results tracked yet</p>
-                    <Link href="/deliver">
-                      <Button variant="outline" className="border-teal-300 text-teal-600 hover:bg-teal-100">
-                        <Plus className="h-4 w-4 mr-2" />
-                        Track Results
-                      </Button>
-                    </Link>
+                  <div className="space-y-2">
+                    {metrics.slice(0, 3).map(metric => {
+                      const parentObj = objectives.find(o => o.id === metric.parentGoalId);
+                      return (
+                        <div key={metric.id} className="flex items-center justify-between">
+                          <p className="text-base text-teal-700 dark:text-teal-400">• {metric.title}</p>
+                          {parentObj && (
+                            <Badge className="bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300 text-xs">
+                              ← {parentObj.title.substring(0, 12)}...
+                            </Badge>
+                          )}
+                        </div>
+                      );
+                    })}
+                    {metrics.length > 3 && (
+                      <p className="text-sm text-teal-600 dark:text-teal-500 font-medium">+{metrics.length - 3} more metrics</p>
+                    )}
                   </div>
-                );
-              })()}
+                </div>
+              ) : (
+                <div className="text-center py-6">
+                  <p className="text-base text-teal-600 dark:text-teal-400 mb-4">No results tracked yet</p>
+                  <Link href="/deliver">
+                    <Button variant="outline" className="border-teal-300 text-teal-600 hover:bg-teal-100">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Track Results
+                    </Button>
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         </CardContent>
