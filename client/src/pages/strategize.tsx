@@ -20,27 +20,22 @@ export default function Strategize() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   
-  // For demo purposes, using project ID 2. In real app, this would come from route params
-  const projectId = 2;
+  // Get user's projects dynamically
+  const { data: projects } = useQuery<any[]>({
+    queryKey: ['/api/projects'],
+  });
+  
+  const projectId = projects?.[0]?.id;
 
   const { data: masterVisions, isLoading: isLoadingVisions, error: visionsError } = useQuery<MasterVision[]>({
-    queryKey: [`/api/projects/${projectId}/master-visions`],
+    queryKey: ['/api/projects', projectId, 'master-visions'],
     enabled: !!projectId,
   });
 
   // Get vision goals for each master vision
   const { data: visionGoals, isLoading: isLoadingGoals } = useQuery<VisionGoal[]>({
-    queryKey: [`/api/master-visions/${masterVisions?.[0]?.id}/goals`],
+    queryKey: ['/api/master-visions', masterVisions?.[0]?.id, 'goals'],
     enabled: !!masterVisions?.[0]?.id,
-  });
-
-  // Debug logging
-  console.log("Master Visions Debug:", { 
-    masterVisions, 
-    isLoadingVisions, 
-    visionsError, 
-    projectId,
-    queryUrl: `/api/projects/${projectId}/master-visions`
   });
 
   // Delete Master Vision mutation
@@ -51,7 +46,7 @@ export default function Strategize() {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/master-visions`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/projects', projectId, 'master-visions'] });
       toast({
         title: "Success",
         description: "Master Vision deleted successfully",
@@ -81,9 +76,9 @@ export default function Strategize() {
     },
     onSuccess: () => {
       // Invalidate all related queries to refresh the hierarchy diagram and lists
-      queryClient.invalidateQueries({ queryKey: ["/api/master-visions", masterVisions?.[0]?.id, "goals"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/master-visions"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
+      queryClient.invalidateQueries({ queryKey: ['/api/master-visions', masterVisions?.[0]?.id, 'goals'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/projects', projectId, 'master-visions'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/projects'] });
       toast({
         title: "Success",
         description: "Goal deleted successfully",
@@ -158,7 +153,7 @@ export default function Strategize() {
       });
 
       // Refresh data
-      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/master-visions`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/projects', projectId, 'master-visions'] });
 
       toast({
         title: "Archive Complete",
@@ -183,8 +178,8 @@ export default function Strategize() {
       return response.json();
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: [`/api/master-visions/${masterVisions?.[0]?.id}/goals`] });
-      queryClient.invalidateQueries({ queryKey: ["/api/master-visions"] });
+      queryClient.invalidateQueries({ queryKey: ['/api/master-visions', masterVisions?.[0]?.id, 'goals'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/projects', projectId, 'master-visions'] });
       toast({
         title: "Success",
         description: `AI generated ${data.itemsCreated} items (goals, objectives, metrics, projects)`,
@@ -516,7 +511,7 @@ export default function Strategize() {
                 )}
                 
                 {/* Edit Vision Goal Dialog */}
-                {editingGoal && (
+                {editingGoal && editingGoal.masterVisionId && (
                   <CreateVisionGoalDialog 
                     masterVisionId={editingGoal.masterVisionId}
                     editingGoal={editingGoal}
