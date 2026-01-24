@@ -336,7 +336,7 @@ export default function Home() {
 
       {/* Assessment Details Dialog */}
       <Dialog open={showAssessmentDetails} onOpenChange={setShowAssessmentDetails}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center">
               <BarChart3 className="h-5 w-5 mr-2 text-blue-600" />
@@ -401,6 +401,77 @@ export default function Home() {
                     <span className="text-orange-600">{assessments[assessments.length - 1].technologyScore || 0}%</span>
                   </div>
                   <Progress value={assessments[assessments.length - 1].technologyScore || 0} className="h-2" />
+                </div>
+              </div>
+
+              {/* Detailed Analysis */}
+              <div className="border-t pt-4 space-y-4">
+                <h4 className="font-semibold text-gray-900 dark:text-white">Detailed Analysis</h4>
+                
+                {/* People Analysis */}
+                <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-3">
+                  <h5 className="font-medium text-purple-800 dark:text-purple-200 mb-2 flex items-center">
+                    <UserCheck className="h-4 w-4 mr-2" />
+                    People Assessment
+                  </h5>
+                  <p className="text-sm text-purple-700 dark:text-purple-300 mb-2">
+                    {(assessments[assessments.length - 1].peopleScore || 0) >= 70 
+                      ? "Your organization demonstrates strong digital literacy and change readiness. Team members are well-equipped to drive transformation initiatives."
+                      : (assessments[assessments.length - 1].peopleScore || 0) >= 40
+                      ? "Moderate digital skills are present but training gaps exist. Consider investing in upskilling programs and change management initiatives."
+                      : "Significant skill gaps identified. Prioritize digital literacy training and establish a culture of continuous learning."}
+                  </p>
+                  <div className="text-xs text-purple-600 dark:text-purple-400">
+                    <strong>Key Areas:</strong> Digital literacy, change readiness, leadership alignment, skills development
+                  </div>
+                </div>
+
+                {/* Process Analysis */}
+                <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-3">
+                  <h5 className="font-medium text-green-800 dark:text-green-200 mb-2 flex items-center">
+                    <Settings className="h-4 w-4 mr-2" />
+                    Process Assessment
+                  </h5>
+                  <p className="text-sm text-green-700 dark:text-green-300 mb-2">
+                    {(assessments[assessments.length - 1].processScore || 0) >= 70 
+                      ? "Well-optimized processes with strong automation and standardization. Business workflows support digital operations effectively."
+                      : (assessments[assessments.length - 1].processScore || 0) >= 40
+                      ? "Some processes are digitized but inconsistencies remain. Focus on standardizing workflows and eliminating manual bottlenecks."
+                      : "Legacy processes hinder transformation. Recommend process mapping, automation opportunities, and workflow redesign."}
+                  </p>
+                  <div className="text-xs text-green-600 dark:text-green-400">
+                    <strong>Key Areas:</strong> Workflow automation, process standardization, efficiency metrics, integration capabilities
+                  </div>
+                </div>
+
+                {/* Technology Analysis */}
+                <div className="bg-orange-50 dark:bg-orange-900/20 rounded-lg p-3">
+                  <h5 className="font-medium text-orange-800 dark:text-orange-200 mb-2 flex items-center">
+                    <Cpu className="h-4 w-4 mr-2" />
+                    Technology Assessment
+                  </h5>
+                  <p className="text-sm text-orange-700 dark:text-orange-300 mb-2">
+                    {(assessments[assessments.length - 1].technologyScore || 0) >= 70 
+                      ? "Modern technology stack with cloud-native solutions and robust data infrastructure. Systems support scalability and innovation."
+                      : (assessments[assessments.length - 1].technologyScore || 0) >= 40
+                      ? "Mixed technology landscape with some legacy systems. Consider modernization roadmap and cloud migration strategies."
+                      : "Outdated infrastructure limits digital capabilities. Urgent need for technology modernization and architecture review."}
+                  </p>
+                  <div className="text-xs text-orange-600 dark:text-orange-400">
+                    <strong>Key Areas:</strong> Infrastructure modernization, cloud adoption, data analytics, cybersecurity, integration platforms
+                  </div>
+                </div>
+
+                {/* Overall Recommendation */}
+                <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3 border border-blue-200 dark:border-blue-700">
+                  <h5 className="font-medium text-blue-800 dark:text-blue-200 mb-2">Overall Recommendation</h5>
+                  <p className="text-sm text-blue-700 dark:text-blue-300">
+                    {(dmi || 0) >= 70 
+                      ? "Your organization is digitally mature and well-positioned for advanced transformation initiatives. Focus on innovation and competitive differentiation."
+                      : (dmi || 0) >= 40
+                      ? "Good foundation established. Prioritize closing gaps in your weakest areas while building on existing strengths to accelerate transformation."
+                      : "Fundamental transformation needed. Start with foundational capabilities, build digital literacy, and create a phased modernization roadmap."}
+                  </p>
                 </div>
               </div>
 
