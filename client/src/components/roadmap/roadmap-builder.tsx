@@ -750,16 +750,6 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
                 <span className="sm:hidden">Upload</span>
               </Button>
               <Button 
-                onClick={handleBuildRoadmap} 
-                variant="outline" 
-                className="border-blue-500 text-blue-600 hover:bg-blue-50 text-xs sm:text-sm py-2 px-3"
-                size="sm"
-              >
-                <Calendar className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                <span className="hidden sm:inline">Build Roadmap with AI</span>
-                <span className="sm:hidden">AI Build</span>
-              </Button>
-              <Button 
                 onClick={() => setGanttFullscreen(true)}
                 variant="outline" 
                 className="border-purple-500 text-purple-600 hover:bg-purple-50 text-xs sm:text-sm py-2 px-3"
