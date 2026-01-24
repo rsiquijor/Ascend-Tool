@@ -75,8 +75,8 @@ export function CreateVisionDialog({ projectId, trigger, editingVision, onClose,
           body: JSON.stringify(data),
         });
       } else {
-        // If no projectId, create a project first
-        let targetProjectId = data.projectId;
+        // Always use the prop projectId, or create a project first if none exists
+        let targetProjectId = projectId;
         if (!targetProjectId) {
           const newProject = await apiRequest("/api/projects", {
             method: "POST",
