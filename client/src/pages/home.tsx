@@ -226,18 +226,20 @@ export default function Home() {
                     {goals.slice(0, 3).map(goal => {
                       const linkedCount = getLinkedObjectives(goal.id).length;
                       return (
-                        <div key={goal.id} className="flex items-center justify-between">
-                          <p className="text-base text-green-700 dark:text-green-400">• {goal.title}</p>
+                        <div key={goal.id} className="bg-white/50 dark:bg-gray-800/50 rounded-lg p-2 border border-green-200/50 dark:border-green-700/50">
+                          <p className="text-sm font-medium text-green-800 dark:text-green-200 truncate mb-1">
+                            {goal.title}
+                          </p>
                           {linkedCount > 0 && (
                             <Badge className="bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300 text-xs">
-                              {linkedCount} objectives →
+                              {linkedCount} objectives
                             </Badge>
                           )}
                         </div>
                       );
                     })}
                     {goals.length > 3 && (
-                      <p className="text-sm text-green-600 dark:text-green-500 font-medium">+{goals.length - 3} more goals</p>
+                      <p className="text-sm text-green-600 dark:text-green-500 font-medium text-center">+{goals.length - 3} more</p>
                     )}
                   </div>
                 </div>
@@ -277,26 +279,20 @@ export default function Home() {
                     {objectives.slice(0, 3).map(obj => {
                       const linkedProjects = getLinkedProjects(obj.id).length;
                       const linkedMetrics = getLinkedMetrics(obj.id).length;
-                      const parentGoal = goals.find(g => g.id === obj.parentGoalId);
                       return (
-                        <div key={obj.id} className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            {parentGoal && (
-                              <Badge className="bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300 text-xs">
-                                ← {parentGoal.title.substring(0, 10)}...
-                              </Badge>
-                            )}
-                            <p className="text-base text-orange-700 dark:text-orange-400">• {obj.title}</p>
-                          </div>
-                          <div className="flex gap-1">
+                        <div key={obj.id} className="bg-white/50 dark:bg-gray-800/50 rounded-lg p-2 border border-orange-200/50 dark:border-orange-700/50">
+                          <p className="text-sm font-medium text-orange-800 dark:text-orange-200 truncate mb-1">
+                            {obj.title}
+                          </p>
+                          <div className="flex gap-1 flex-wrap">
                             {linkedProjects > 0 && (
                               <Badge className="bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300 text-xs">
-                                {linkedProjects} proj →
+                                {linkedProjects} projects
                               </Badge>
                             )}
                             {linkedMetrics > 0 && (
                               <Badge className="bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-300 text-xs">
-                                {linkedMetrics} results →
+                                {linkedMetrics} metrics
                               </Badge>
                             )}
                           </div>
@@ -304,7 +300,7 @@ export default function Home() {
                       );
                     })}
                     {objectives.length > 3 && (
-                      <p className="text-sm text-orange-600 dark:text-orange-500 font-medium">+{objectives.length - 3} more objectives</p>
+                      <p className="text-sm text-orange-600 dark:text-orange-500 font-medium text-center">+{objectives.length - 3} more</p>
                     )}
                   </div>
                 </div>
@@ -341,21 +337,15 @@ export default function Home() {
                     <span className="text-base text-indigo-700 dark:text-indigo-400">active projects</span>
                   </div>
                   <div className="space-y-2">
-                    {projectItems.slice(0, 3).map(project => {
-                      const parentObj = objectives.find(o => o.id === project.parentGoalId);
-                      return (
-                        <div key={project.id} className="flex items-center justify-between">
-                          <p className="text-base text-indigo-700 dark:text-indigo-400">• {project.title}</p>
-                          {parentObj && (
-                            <Badge className="bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300 text-xs">
-                              ← {parentObj.title.substring(0, 12)}...
-                            </Badge>
-                          )}
-                        </div>
-                      );
-                    })}
+                    {projectItems.slice(0, 3).map(project => (
+                      <div key={project.id} className="bg-white/50 dark:bg-gray-800/50 rounded-lg p-2 border border-indigo-200/50 dark:border-indigo-700/50">
+                        <p className="text-sm font-medium text-indigo-800 dark:text-indigo-200 truncate">
+                          {project.title}
+                        </p>
+                      </div>
+                    ))}
                     {projectItems.length > 3 && (
-                      <p className="text-sm text-indigo-600 dark:text-indigo-500 font-medium">+{projectItems.length - 3} more projects</p>
+                      <p className="text-sm text-indigo-600 dark:text-indigo-500 font-medium text-center">+{projectItems.length - 3} more</p>
                     )}
                   </div>
                 </div>
@@ -392,21 +382,15 @@ export default function Home() {
                     <span className="text-base text-teal-700 dark:text-teal-400">success metrics</span>
                   </div>
                   <div className="space-y-2">
-                    {metrics.slice(0, 3).map(metric => {
-                      const parentObj = objectives.find(o => o.id === metric.parentGoalId);
-                      return (
-                        <div key={metric.id} className="flex items-center justify-between">
-                          <p className="text-base text-teal-700 dark:text-teal-400">• {metric.title}</p>
-                          {parentObj && (
-                            <Badge className="bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300 text-xs">
-                              ← {parentObj.title.substring(0, 12)}...
-                            </Badge>
-                          )}
-                        </div>
-                      );
-                    })}
+                    {metrics.slice(0, 3).map(metric => (
+                      <div key={metric.id} className="bg-white/50 dark:bg-gray-800/50 rounded-lg p-2 border border-teal-200/50 dark:border-teal-700/50">
+                        <p className="text-sm font-medium text-teal-800 dark:text-teal-200 truncate">
+                          {metric.title}
+                        </p>
+                      </div>
+                    ))}
                     {metrics.length > 3 && (
-                      <p className="text-sm text-teal-600 dark:text-teal-500 font-medium">+{metrics.length - 3} more metrics</p>
+                      <p className="text-sm text-teal-600 dark:text-teal-500 font-medium text-center">+{metrics.length - 3} more</p>
                     )}
                   </div>
                 </div>
