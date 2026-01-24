@@ -6,7 +6,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Target, Plus, Calendar, DollarSign, Users, TrendingUp, Eye, Edit, Trash2, ArrowLeft, CheckCircle, AlertCircle, Grid3X3, Sparkles, Loader2 } from "lucide-react";
+import { Target, Plus, Calendar, DollarSign, Users, TrendingUp, Eye, Edit, Trash2, ArrowLeft, CheckCircle, AlertCircle, Grid3X3, Sparkles, Loader2, Compass, Activity } from "lucide-react";
 import RoadmapBuilder from "@/components/roadmap/roadmap-builder";
 import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
 import { CreateVisionGoalDialog } from "@/components/project/create-vision-goal-dialog";
