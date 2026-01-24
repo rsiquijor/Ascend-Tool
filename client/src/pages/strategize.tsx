@@ -325,16 +325,15 @@ export default function Strategize() {
                       <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-3/4"></div>
                     </div>
                   ) : masterVisions && masterVisions.length > 0 ? (
-                    <div className="space-y-3">
+                    <div className="space-y-4">
                       {masterVisions.map((vision) => (
-                        <div key={vision.id} className="bg-purple-50 dark:bg-purple-900/30 p-3 rounded-lg border border-purple-200 dark:border-purple-700">
-                          <div className="flex items-start justify-between">
+                        <div key={vision.id} className="bg-purple-50 dark:bg-purple-900/30 p-4 rounded-lg border border-purple-200 dark:border-purple-700">
+                          <div className="flex items-start justify-between mb-3">
                             <div className="flex-1">
-                              <h5 className="font-medium text-purple-900 dark:text-purple-100 mb-1">{vision.title}</h5>
-                              <p className="text-base font-bold text-purple-700 dark:text-purple-300 mb-2">{vision.visionStatement}</p>
-                              <div className="flex items-center space-x-2">
-                                <Badge variant="secondary" className="text-xs">
-                                  Master Vision
+                              <div className="flex items-center gap-2 mb-2">
+                                <h5 className="font-semibold text-lg text-purple-900 dark:text-purple-100">{vision.title}</h5>
+                                <Badge className="bg-purple-200 text-purple-800 dark:bg-purple-700 dark:text-purple-200 text-xs">
+                                  Priority: {vision.priority || 'high'}
                                 </Badge>
                               </div>
                             </div>
@@ -342,20 +341,66 @@ export default function Strategize() {
                               <Button 
                                 size="sm" 
                                 variant="ghost" 
-                                className="h-6 w-6 p-0 text-purple-600 hover:text-purple-700"
+                                className="h-7 w-7 p-0 text-purple-600 hover:text-purple-700"
                                 onClick={() => setEditingVision(vision)}
                               >
-                                <Edit className="w-3 h-3" />
+                                <Edit className="w-4 h-4" />
                               </Button>
                               <Button 
                                 size="sm" 
                                 variant="ghost" 
-                                className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
+                                className="h-7 w-7 p-0 text-red-600 hover:text-red-700"
                                 onClick={() => handleDeleteVision(vision)}
                                 disabled={deleteMasterVisionMutation.isPending}
                               >
-                                <Trash2 className="w-3 h-3" />
+                                <Trash2 className="w-4 h-4" />
                               </Button>
+                            </div>
+                          </div>
+                          
+                          {/* Vision Statement */}
+                          <div className="bg-white dark:bg-gray-800 rounded-lg p-3 mb-3 border border-purple-100 dark:border-purple-800">
+                            <h6 className="text-xs font-medium text-purple-600 dark:text-purple-400 mb-1 uppercase tracking-wide">Vision Statement</h6>
+                            <p className="text-base font-medium text-purple-800 dark:text-purple-200 italic">
+                              "{vision.visionStatement}"
+                            </p>
+                          </div>
+                          
+                          {/* Description */}
+                          {vision.description && (
+                            <div className="bg-white dark:bg-gray-800 rounded-lg p-3 mb-3 border border-purple-100 dark:border-purple-800">
+                              <h6 className="text-xs font-medium text-purple-600 dark:text-purple-400 mb-1 uppercase tracking-wide">Description</h6>
+                              <p className="text-sm text-gray-700 dark:text-gray-300">
+                                {vision.description}
+                              </p>
+                            </div>
+                          )}
+                          
+                          {/* Strategic Summary */}
+                          <div className="grid grid-cols-4 gap-2 mt-3">
+                            <div className="bg-green-100 dark:bg-green-900/40 rounded p-2 text-center">
+                              <div className="text-lg font-bold text-green-700 dark:text-green-300">
+                                {visionGoals?.filter(g => g.type === 'goal').length || 0}
+                              </div>
+                              <div className="text-xs text-green-600 dark:text-green-400">Goals</div>
+                            </div>
+                            <div className="bg-blue-100 dark:bg-blue-900/40 rounded p-2 text-center">
+                              <div className="text-lg font-bold text-blue-700 dark:text-blue-300">
+                                {visionGoals?.filter(g => g.type === 'objective').length || 0}
+                              </div>
+                              <div className="text-xs text-blue-600 dark:text-blue-400">Objectives</div>
+                            </div>
+                            <div className="bg-orange-100 dark:bg-orange-900/40 rounded p-2 text-center">
+                              <div className="text-lg font-bold text-orange-700 dark:text-orange-300">
+                                {visionGoals?.filter(g => g.type === 'metric').length || 0}
+                              </div>
+                              <div className="text-xs text-orange-600 dark:text-orange-400">Metrics</div>
+                            </div>
+                            <div className="bg-indigo-100 dark:bg-indigo-900/40 rounded p-2 text-center">
+                              <div className="text-lg font-bold text-indigo-700 dark:text-indigo-300">
+                                {visionGoals?.filter(g => g.type === 'project').length || 0}
+                              </div>
+                              <div className="text-xs text-indigo-600 dark:text-indigo-400">Projects</div>
                             </div>
                           </div>
                         </div>
