@@ -18,24 +18,40 @@ export default function Landing() {
           </div>
         </div>
       </header>
+      {/* CTA Section */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-primary text-white">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl font-bold mb-4">
+            Ready to Transform Your Organization?
+          </h2>
+          <p className="text-xl mb-8 opacity-90">Leverage the ASCEND framework and tool to pivot your digital transformation to drive real value.</p>
+          <Button 
+            size="lg" 
+            variant="secondary"
+            onClick={() => window.location.href = '/api/login'}
+            className="bg-white text-primary hover:bg-gray-100"
+          >
+            Get Started Today
+          </Button>
+        </div>
+      </section>
       {/* Hero Section */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto text-center">
           <h2 className="text-4xl md:text-6xl font-bold text-gray-900 dark:text-white mb-6">
-            A lever that turns strategies into results.
+            Drive your vision to results
 
 
             <span className="block text-primary pt-[22px] pb-[22px]">
-            The ASCEND 
-            Framework & Tool</span>
+            with the ASCEND Framework</span>
           </h2>
-          <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-3xl mx-auto">A lever that turns strategies into results.</p>
+          <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-3xl mx-auto">Transform Now!</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button 
               size="lg" 
               onClick={() => window.location.href = '/api/login'}
               className="bg-primary text-white hover:bg-blue-700"
-            >Sign-up/Login to Start Your Transformation Journey</Button>
+            >Sign-up/Login</Button>
           </div>
         </div>
       </section>
@@ -205,23 +221,6 @@ export default function Landing() {
               </p>
             </div>
           </div>
-        </div>
-      </section>
-      {/* CTA Section */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-primary text-white">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl font-bold mb-4">
-            Ready to Transform Your Organization?
-          </h2>
-          <p className="text-xl mb-8 opacity-90">Leverage the ASCEND framework and tool to pivot your digital transformation to drive real value.</p>
-          <Button 
-            size="lg" 
-            variant="secondary"
-            onClick={() => window.location.href = '/api/login'}
-            className="bg-white text-primary hover:bg-gray-100"
-          >
-            Get Started Today
-          </Button>
         </div>
       </section>
       {/* Footer */}
