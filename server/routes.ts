@@ -1717,6 +1717,20 @@ Provide a well-structured response with markdown formatting for readability.
     }
   });
 
+  app.delete('/api/clear-all-data', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Clear all data for the authenticated user
+      await storage.clearAllData(userId);
+      
+      res.json({ success: true, message: "All data cleared successfully" });
+    } catch (error) {
+      console.error("Error clearing all data:", error);
+      res.status(500).json({ message: "Failed to clear all data" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

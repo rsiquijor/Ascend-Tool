@@ -181,6 +181,9 @@ export interface IStorage {
   updateCollaborator(id: number, updates: Partial<InsertWorkspaceCollaborator>): Promise<WorkspaceCollaborator>;
   removeCollaborator(id: number): Promise<void>;
   acceptInvitation(id: number, userId: string): Promise<WorkspaceCollaborator>;
+  
+  // Clear all data operations
+  clearAllData(userId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -640,6 +643,74 @@ export class DatabaseStorage implements IStorage {
       .where(eq(workspaceCollaborators.id, id))
       .returning();
     return collaborator;
+  }
+
+  async clearAllData(userId: string): Promise<void> {
+    // Get all projects owned by this user
+    const userProjects = await db.select().from(projects).where(eq(projects.ownerId, userId));
+    const projectIds = userProjects.map(p => p.id);
+    
+    if (projectIds.length > 0) {
+      // Delete in order respecting foreign key constraints
+      // First delete child records that depend on other records
+      for (const projectId of projectIds) {
+        // Delete KPIs first (depend on objectives)
+        await db.delete(kpis).where(eq(kpis.projectId, projectId));
+        
+        // Delete workspace collaborators
+        await db.delete(workspaceCollaborators).where(eq(workspaceCollaborators.projectId, projectId));
+        
+        // Delete project sharing
+        await db.delete(projectSharing).where(eq(projectSharing.projectId, projectId));
+        
+        // Delete documents
+        await db.delete(documents).where(eq(documents.projectId, projectId));
+        
+        // Delete value metrics
+        await db.delete(valueMetrics).where(eq(valueMetrics.projectId, projectId));
+        
+        // Delete process maps
+        await db.delete(processMaps).where(eq(processMaps.projectId, projectId));
+        
+        // Delete issues
+        await db.delete(issues).where(eq(issues.projectId, projectId));
+        
+        // Delete tasks
+        await db.delete(tasks).where(eq(tasks.projectId, projectId));
+        
+        // Delete OKRs
+        await db.delete(okrs).where(eq(okrs.projectId, projectId));
+        
+        // Delete solution options
+        await db.delete(solutionOptions).where(eq(solutionOptions.projectId, projectId));
+        
+        // Delete business cases
+        await db.delete(businessCases).where(eq(businessCases.projectId, projectId));
+        
+        // Delete roadmap items
+        await db.delete(roadmapItems).where(eq(roadmapItems.projectId, projectId));
+        
+        // Delete assessments
+        await db.delete(assessments).where(eq(assessments.projectId, projectId));
+        
+        // Get master visions for this project
+        const projectMasterVisions = await db.select().from(masterVisions).where(eq(masterVisions.projectId, projectId));
+        
+        for (const mv of projectMasterVisions) {
+          // Delete vision goals
+          await db.delete(visionGoals).where(eq(visionGoals.masterVisionId, mv.id));
+        }
+        
+        // Delete master visions
+        await db.delete(masterVisions).where(eq(masterVisions.projectId, projectId));
+      }
+      
+      // Delete projects
+      await db.delete(projects).where(eq(projects.ownerId, userId));
+    }
+    
+    // Delete user's organizations
+    await db.delete(organizations).where(eq(organizations.ownerId, userId));
   }
 }
 

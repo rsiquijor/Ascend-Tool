@@ -7,7 +7,18 @@ import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
 import { MinimalChat } from "@/components/chat/minimal-chat";
 import { CollaboratorsDialog } from "@/components/workspace/collaborators-dialog";
 import { useAuth } from "@/hooks/useAuth";
-import { Plus, LogOut, Settings, User, Menu, Home, ChevronLeft, ChevronRight, Moon, Sun, Users, Archive } from "lucide-react";
+import { Plus, LogOut, Settings, User, Menu, Home, ChevronLeft, ChevronRight, Moon, Sun, Users, Archive, Trash2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Link } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -129,6 +140,28 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
     }
   };
 
+  const handleClearAll = async () => {
+    try {
+      await apiRequest('/api/clear-all-data', { method: 'DELETE' });
+      
+      queryClient.invalidateQueries();
+      
+      toast({
+        title: "All Data Cleared",
+        description: "All entries have been cleared from the database. A fresh start awaits!",
+      });
+      
+      window.location.reload();
+    } catch (error) {
+      console.error("Clear all error:", error);
+      toast({
+        title: "Clear Failed",
+        description: "Failed to clear data. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const getInitials = (firstName?: string, lastName?: string, email?: string) => {
     if (firstName && lastName) {
       return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
@@ -235,6 +268,45 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
               <Archive className="h-4 w-4 sm:mr-2" />
               <span className="hidden sm:inline">Archive Vision</span>
             </Button>
+
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button 
+                  size="sm" 
+                  className="bg-red-700 hover:bg-red-800 text-white"
+                >
+                  <Trash2 className="h-4 w-4 sm:mr-2" />
+                  <span className="hidden sm:inline">Clear All</span>
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle className="text-red-600">Clear All Data</AlertDialogTitle>
+                  <AlertDialogDescription className="space-y-2">
+                    <p className="font-semibold text-red-600">Warning: This action cannot be undone!</p>
+                    <p>This will permanently delete all entries in the database including:</p>
+                    <ul className="list-disc list-inside text-sm mt-2 space-y-1">
+                      <li>Master Visions, Goals, Objectives, and Metrics</li>
+                      <li>Projects and Roadmaps</li>
+                      <li>Assessments and Tasks</li>
+                      <li>Issues and Documents</li>
+                    </ul>
+                    <p className="mt-4 p-2 bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-700 rounded text-yellow-800 dark:text-yellow-200">
+                      <strong>Recommendation:</strong> Click "Archive Vision" first to save a backup of your current vision before clearing all data.
+                    </p>
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction 
+                    className="bg-red-600 hover:bg-red-700 text-white"
+                    onClick={handleClearAll}
+                  >
+                    Clear All Data
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
