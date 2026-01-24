@@ -76,7 +76,7 @@ Keep responses practical, actionable, and focused. Use simple everyday language 
           content: message
         }
       ],
-      max_tokens: 800,
+      max_tokens: 2000,
       temperature: 0.7,
     });
 
