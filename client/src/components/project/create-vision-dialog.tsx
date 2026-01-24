@@ -15,13 +15,13 @@ import { useToast } from "@/hooks/use-toast";
 
 // Create form schema from the insert schema
 const formSchema = insertMasterVisionSchema.extend({
-  projectId: z.number(),
+  projectId: z.number().optional(),
 }).omit({ 
   createdBy: true // This will be added server-side
 });
 
 interface CreateVisionDialogProps {
-  projectId: number;
+  projectId?: number;
   trigger?: React.ReactNode;
   editingVision?: MasterVision;
   onClose?: () => void;
@@ -75,14 +75,27 @@ export function CreateVisionDialog({ projectId, trigger, editingVision, onClose,
           body: JSON.stringify(data),
         });
       } else {
+        // If no projectId, create a project first
+        let targetProjectId = data.projectId;
+        if (!targetProjectId) {
+          const newProject = await apiRequest("/api/projects", {
+            method: "POST",
+            body: JSON.stringify({ name: "My Project" }),
+          }) as { id: number };
+          targetProjectId = newProject.id;
+        }
+        
         return apiRequest("/api/master-visions", {
           method: "POST",
-          body: JSON.stringify(data),
+          body: JSON.stringify({ ...data, projectId: targetProjectId }),
         });
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/master-visions`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/projects'] });
+      if (projectId) {
+        queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/master-visions`] });
+      }
       toast({
         title: "Success",
         description: isEditing ? "Master Vision updated successfully" : "Master Vision created successfully",
