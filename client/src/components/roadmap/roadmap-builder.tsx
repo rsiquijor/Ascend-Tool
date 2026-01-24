@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar, Plus, Edit, Trash2, Clock, DollarSign, Users, BarChart3, Upload } from "lucide-react";
+import { Calendar, Plus, Edit, Trash2, Clock, DollarSign, Users, BarChart3, Upload, Target, Crosshair, FolderKanban, TrendingUp, ChevronDown, ChevronUp } from "lucide-react";
 import type { MasterVision, VisionGoal } from "@shared/schema";
 import * as XLSX from "xlsx";
 
@@ -86,6 +86,13 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
 
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingItem, setEditingItem] = useState<RoadmapItem | null>(null);
+  const [showStrategicOverview, setShowStrategicOverview] = useState(true);
+
+  // Categorize vision goals by type
+  const goals = allGoals.filter(g => g.type === 'goal');
+  const objectives = allGoals.filter(g => g.type === 'objective');
+  const projects = allGoals.filter(g => g.type === 'project');
+  const successMetrics = allGoals.filter(g => g.type === 'metric');
 
   const categories = ["People", "Process", "Technology", "Strategy", "Culture"];
   const priorities = ["high", "medium", "low"];
@@ -402,6 +409,130 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
           </div>
         </CardHeader>
         <CardContent>
+          {/* Strategic Overview Section */}
+          <div className="mb-6">
+            <button
+              onClick={() => setShowStrategicOverview(!showStrategicOverview)}
+              className="flex items-center justify-between w-full p-3 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg hover:from-purple-100 hover:to-indigo-100 transition-colors"
+            >
+              <div className="flex items-center gap-2">
+                <Target className="h-5 w-5 text-purple-600" />
+                <span className="font-semibold text-purple-800">Strategic Overview</span>
+                <Badge variant="outline" className="ml-2 text-xs">
+                  {goals.length + objectives.length + projects.length + successMetrics.length} items
+                </Badge>
+              </div>
+              {showStrategicOverview ? (
+                <ChevronUp className="h-5 w-5 text-purple-600" />
+              ) : (
+                <ChevronDown className="h-5 w-5 text-purple-600" />
+              )}
+            </button>
+            
+            {showStrategicOverview && (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+                {/* Goals */}
+                <div className="rounded-lg border-2 border-blue-200 bg-gradient-to-b from-blue-50 to-white p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Target className="h-5 w-5 text-blue-600" />
+                    <h4 className="font-semibold text-blue-800">Goals</h4>
+                    <Badge className="bg-blue-100 text-blue-700 ml-auto">{goals.length}</Badge>
+                  </div>
+                  <div className="space-y-2 max-h-48 overflow-y-auto">
+                    {goals.length === 0 ? (
+                      <p className="text-sm text-gray-500 italic">No goals defined</p>
+                    ) : (
+                      goals.map(goal => (
+                        <div key={goal.id} className="p-2 bg-white rounded border border-blue-100 shadow-sm">
+                          <p className="text-sm font-medium text-gray-800 truncate">{goal.title}</p>
+                          {goal.priority && (
+                            <Badge className={`text-xs mt-1 ${goal.priority === 'high' ? 'bg-red-100 text-red-700' : goal.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}`}>
+                              {goal.priority}
+                            </Badge>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                {/* Objectives */}
+                <div className="rounded-lg border-2 border-green-200 bg-gradient-to-b from-green-50 to-white p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Crosshair className="h-5 w-5 text-green-600" />
+                    <h4 className="font-semibold text-green-800">Objectives</h4>
+                    <Badge className="bg-green-100 text-green-700 ml-auto">{objectives.length}</Badge>
+                  </div>
+                  <div className="space-y-2 max-h-48 overflow-y-auto">
+                    {objectives.length === 0 ? (
+                      <p className="text-sm text-gray-500 italic">No objectives defined</p>
+                    ) : (
+                      objectives.map(obj => (
+                        <div key={obj.id} className="p-2 bg-white rounded border border-green-100 shadow-sm">
+                          <p className="text-sm font-medium text-gray-800 truncate">{obj.title}</p>
+                          {obj.priority && (
+                            <Badge className={`text-xs mt-1 ${obj.priority === 'high' ? 'bg-red-100 text-red-700' : obj.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}`}>
+                              {obj.priority}
+                            </Badge>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                {/* Projects */}
+                <div className="rounded-lg border-2 border-indigo-200 bg-gradient-to-b from-indigo-50 to-white p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <FolderKanban className="h-5 w-5 text-indigo-600" />
+                    <h4 className="font-semibold text-indigo-800">Projects</h4>
+                    <Badge className="bg-indigo-100 text-indigo-700 ml-auto">{projects.length}</Badge>
+                  </div>
+                  <div className="space-y-2 max-h-48 overflow-y-auto">
+                    {projects.length === 0 ? (
+                      <p className="text-sm text-gray-500 italic">No projects defined</p>
+                    ) : (
+                      projects.map(proj => (
+                        <div key={proj.id} className="p-2 bg-white rounded border border-indigo-100 shadow-sm">
+                          <p className="text-sm font-medium text-gray-800 truncate">{proj.title}</p>
+                          {proj.priority && (
+                            <Badge className={`text-xs mt-1 ${proj.priority === 'high' ? 'bg-red-100 text-red-700' : proj.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}`}>
+                              {proj.priority}
+                            </Badge>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                {/* Success Metrics */}
+                <div className="rounded-lg border-2 border-orange-200 bg-gradient-to-b from-orange-50 to-white p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <TrendingUp className="h-5 w-5 text-orange-600" />
+                    <h4 className="font-semibold text-orange-800">Success Metrics</h4>
+                    <Badge className="bg-orange-100 text-orange-700 ml-auto">{successMetrics.length}</Badge>
+                  </div>
+                  <div className="space-y-2 max-h-48 overflow-y-auto">
+                    {successMetrics.length === 0 ? (
+                      <p className="text-sm text-gray-500 italic">No metrics defined</p>
+                    ) : (
+                      successMetrics.map(metric => (
+                        <div key={metric.id} className="p-2 bg-white rounded border border-orange-100 shadow-sm">
+                          <p className="text-sm font-medium text-gray-800 truncate">{metric.title}</p>
+                          {metric.targetValue && (
+                            <p className="text-xs text-gray-500 mt-1">Target: {metric.targetValue}</p>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Statistics Grid */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
             <div className="text-center p-4 bg-blue-50 rounded-lg">
               <div className="text-2xl font-bold text-blue-600">{roadmapItems.length}</div>
