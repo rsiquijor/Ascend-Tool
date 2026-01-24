@@ -102,13 +102,16 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
         description: "Archive file downloaded. Now deleting current vision and creating a new blank one...",
       });
 
-      await apiRequest("DELETE", `/api/master-visions/${vision.id}`);
+      await apiRequest(`/api/master-visions/${vision.id}`, { method: "DELETE" });
 
-      await apiRequest("POST", `/api/projects/${selectedProjectId}/master-visions`, {
-        title: "New Master Vision",
-        description: "Define your new Master Vision here.",
-        visionStatement: "",
-        priority: "medium",
+      await apiRequest(`/api/projects/${selectedProjectId}/master-visions`, {
+        method: "POST",
+        body: JSON.stringify({
+          title: "New Master Vision",
+          description: "Define your new Master Vision here.",
+          visionStatement: "",
+          priority: "medium",
+        }),
       });
 
       queryClient.invalidateQueries({ queryKey: ['/api/projects', selectedProjectId, 'master-visions'] });
@@ -229,12 +232,15 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
               </Button>
             </CollaboratorsDialog>
 
-            <CreateVisionDialog>
-              <Button className="bg-primary text-white hover:bg-blue-700" size="sm">
-                <Plus className="h-4 w-4 sm:mr-2" />
-                <span className="hidden sm:inline">Create New Vision</span>
-              </Button>
-            </CreateVisionDialog>
+            <CreateVisionDialog
+              projectId={selectedProjectId}
+              trigger={
+                <Button className="bg-primary text-white hover:bg-blue-700" size="sm">
+                  <Plus className="h-4 w-4 sm:mr-2" />
+                  <span className="hidden sm:inline">Create New Vision</span>
+                </Button>
+              }
+            />
 
             <Button 
               size="sm" 
