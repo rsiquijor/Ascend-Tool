@@ -38,10 +38,11 @@ export default function Assess() {
       // Create a project if none exists
       let targetProjectId = projectId;
       if (!targetProjectId) {
-        const newProject = await apiRequest("/api/projects", {
+        const projectRes = await apiRequest("/api/projects", {
           method: "POST",
           body: JSON.stringify({ name: "My Project" }),
-        }) as { id: number };
+        });
+        const newProject = await projectRes.json() as { id: number };
         targetProjectId = newProject.id;
       }
       
