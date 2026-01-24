@@ -13,7 +13,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import type { MasterVision, VisionGoal } from "@shared/schema";
-import ascendLogo from "@assets/Screenshot 2025-07-11 081115_1752235929155.png";
 
 interface HeaderProps {
   sidebarOpen: boolean;
@@ -164,15 +163,6 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center">
-            {/* Logo - left-most */}
-            <div className="flex-shrink-0 mr-2">
-              <img 
-                src={ascendLogo} 
-                alt="ASCEND" 
-                className="h-10 sm:h-12 lg:h-16 w-auto object-contain"
-              />
-            </div>
-            
             {/* Mobile menu button */}
             <Button
               variant="ghost"
