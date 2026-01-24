@@ -327,3 +327,6 @@ Changelog:
   - KPI update prevents changing projectId or objectiveId for security
   - Project listing and chat context include both owned and collaborated projects
   - Authorization checks added to all CRUD routes: master visions, vision goals, assessments, roadmap items, business cases, solution options, OKRs, tasks, issues, process maps, value metrics, and documents
+  - Added Collaborators button to header for inviting and managing workspace collaborators
+  - Collaborators dialog supports: invite by email with role selection, view/remove collaborators, accept/decline invitations
+  - Note: Email notifications not configured - invited users see pending invitations when they log in with their invited email address
