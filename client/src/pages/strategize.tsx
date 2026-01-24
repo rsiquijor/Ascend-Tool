@@ -6,7 +6,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Target, Plus, Calendar, DollarSign, Users, TrendingUp, Eye, Edit, Trash2, ArrowLeft, CheckCircle, AlertCircle, Grid3X3, Sparkles, Loader2, Compass, Activity } from "lucide-react";
+import { Target, Plus, Calendar, DollarSign, Users, TrendingUp, Eye, Edit, Trash2, ArrowLeft, CheckCircle, AlertCircle, Grid3X3, Sparkles, Loader2, Compass, Activity, Archive, Download } from "lucide-react";
 import RoadmapBuilder from "@/components/roadmap/roadmap-builder";
 import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
 import { CreateVisionGoalDialog } from "@/components/project/create-vision-goal-dialog";
@@ -101,6 +101,76 @@ export default function Strategize() {
   const handleDeleteGoal = (goal: VisionGoal) => {
     if (confirm(`Are you sure you want to delete "${goal.title}"? This action cannot be undone.`)) {
       deleteVisionGoalMutation.mutate(goal.id);
+    }
+  };
+
+  // Archive Vision - export to file and create new blank vision
+  const handleArchiveVision = async (vision: MasterVision) => {
+    if (!confirm(`Are you sure you want to archive "${vision.title}"? This will save all data to a file and create a new blank vision.`)) {
+      return;
+    }
+
+    try {
+      // Prepare archive data
+      const archiveData = {
+        archivedAt: new Date().toISOString(),
+        masterVision: vision,
+        visionGoals: visionGoals || [],
+        metadata: {
+          goalsCount: visionGoals?.filter(g => g.type === 'goal').length || 0,
+          objectivesCount: visionGoals?.filter(g => g.type === 'objective').length || 0,
+          projectsCount: visionGoals?.filter(g => g.type === 'project').length || 0,
+          metricsCount: visionGoals?.filter(g => g.type === 'metric').length || 0,
+        }
+      };
+
+      // Create and download the archive file
+      const blob = new Blob([JSON.stringify(archiveData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vision-archive-${vision.title.replace(/[^a-z0-9]/gi, '-').toLowerCase()}-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      toast({
+        title: "Vision Archived",
+        description: "Archive file downloaded. Now deleting current vision and creating a new blank one...",
+      });
+
+      // Delete the current vision (this will cascade delete all goals)
+      await apiRequest(`/api/master-visions/${vision.id}`, {
+        method: "DELETE",
+      });
+
+      // Create a new blank Master Vision
+      await apiRequest("/api/master-visions", {
+        method: "POST",
+        body: JSON.stringify({
+          projectId: projectId,
+          title: "New Master Vision",
+          visionStatement: "Define your transformational vision here...",
+          description: "",
+          priority: "high",
+        }),
+      });
+
+      // Refresh data
+      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/master-visions`] });
+
+      toast({
+        title: "Archive Complete",
+        description: "Vision archived successfully! A new blank Master Vision has been created.",
+      });
+    } catch (error) {
+      console.error("Archive error:", error);
+      toast({
+        title: "Archive Failed",
+        description: "Failed to archive the vision. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -354,6 +424,14 @@ export default function Strategize() {
                                 disabled={deleteMasterVisionMutation.isPending}
                               >
                                 <Trash2 className="w-4 h-4" />
+                              </Button>
+                              <Button 
+                                size="sm" 
+                                className="h-7 px-2 bg-red-600 hover:bg-red-700 text-white text-xs"
+                                onClick={() => handleArchiveVision(vision)}
+                              >
+                                <Archive className="w-3 h-3 mr-1" />
+                                Archive
                               </Button>
                             </div>
                           </div>
