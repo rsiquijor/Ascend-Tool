@@ -262,7 +262,7 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
 
             <Button 
               size="sm" 
-              className="bg-red-600 hover:bg-red-700 text-white"
+              className="bg-[#b9921c] hover:bg-red-700 text-white"
               onClick={handleArchiveVision}
             >
               <Archive className="h-4 w-4 sm:mr-2" />
