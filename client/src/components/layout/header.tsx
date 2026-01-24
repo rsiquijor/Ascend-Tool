@@ -1,10 +1,12 @@
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Switch } from "@/components/ui/switch";
 import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
 import { MinimalChat } from "@/components/chat/minimal-chat";
 import { useAuth } from "@/hooks/useAuth";
-import { Plus, LogOut, Settings, User, Menu, Home, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, LogOut, Settings, User, Menu, Home, ChevronLeft, ChevronRight, Moon, Sun } from "lucide-react";
 import { Link } from "wouter";
 import ascendLogo from "@assets/Screenshot 2025-07-11 081115_1752235929155.png";
 
@@ -15,6 +17,23 @@ interface HeaderProps {
 
 export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
   const { user, isLoading } = useAuth();
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('theme') === 'dark' || 
+        (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+    }
+  }, [isDarkMode]);
 
   const getInitials = (firstName?: string, lastName?: string, email?: string) => {
     if (firstName && lastName) {
@@ -100,6 +119,17 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
           </div>
           
           <div className="flex items-center space-x-2 sm:space-x-4">
+            {/* Dark Mode Toggle */}
+            <div className="flex items-center space-x-2 bg-gray-100 dark:bg-gray-800 rounded-full px-3 py-1.5">
+              <Sun className="h-4 w-4 text-yellow-500" />
+              <Switch
+                checked={isDarkMode}
+                onCheckedChange={setIsDarkMode}
+                className="data-[state=checked]:bg-purple-600"
+              />
+              <Moon className="h-4 w-4 text-purple-400" />
+            </div>
+            
             <CreateVisionDialog>
               <Button className="bg-primary text-white hover:bg-blue-700" size="sm">
                 <Plus className="h-4 w-4 sm:mr-2" />
