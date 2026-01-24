@@ -760,14 +760,14 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
                 <span className="sm:hidden">AI Build</span>
               </Button>
               <Button 
-                onClick={() => setViewMode(viewMode === "list" ? "gantt" : "list")}
+                onClick={() => setGanttFullscreen(true)}
                 variant="outline" 
                 className="border-purple-500 text-purple-600 hover:bg-purple-50 text-xs sm:text-sm py-2 px-3"
                 size="sm"
               >
                 <BarChart3 className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                <span className="hidden sm:inline">{viewMode === "list" ? "GANTT View" : "List View"}</span>
-                <span className="sm:hidden">{viewMode === "list" ? "GANTT" : "List"}</span>
+                <span className="hidden sm:inline">GANTT View</span>
+                <span className="sm:hidden">GANTT</span>
               </Button>
               <Button 
                 onClick={handleAddItem} 
@@ -1073,41 +1073,28 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
             </Card>
           )}
 
-          {viewMode === "gantt" && (
-            <>
+          {/* Fullscreen GANTT Dialog */}
+          <Dialog open={ganttFullscreen} onOpenChange={setGanttFullscreen}>
+            <DialogContent className="max-w-[95vw] w-[95vw] max-h-[95vh] h-[95vh] overflow-auto">
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <BarChart3 className="h-5 w-5 text-purple-600" />
+                  Strategic Roadmap
+                </DialogTitle>
+                <DialogDescription>
+                  Timeline view of goals, objectives, projects, and success metrics
+                </DialogDescription>
+              </DialogHeader>
               <GanttChartContent 
                 goals={goals}
                 objectives={objectives}
                 projects={projects}
                 successMetrics={successMetrics}
-                onFullscreen={() => setGanttFullscreen(true)}
-                isFullscreen={false}
+                onFullscreen={() => setGanttFullscreen(false)}
+                isFullscreen={true}
               />
-              
-              {/* Fullscreen GANTT Dialog */}
-              <Dialog open={ganttFullscreen} onOpenChange={setGanttFullscreen}>
-                <DialogContent className="max-w-[95vw] w-[95vw] max-h-[95vh] h-[95vh] overflow-auto">
-                  <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2">
-                      <BarChart3 className="h-5 w-5 text-purple-600" />
-                      Strategic Roadmap - Full View
-                    </DialogTitle>
-                    <DialogDescription>
-                      Timeline view of goals, objectives, projects, and success metrics
-                    </DialogDescription>
-                  </DialogHeader>
-                  <GanttChartContent 
-                    goals={goals}
-                    objectives={objectives}
-                    projects={projects}
-                    successMetrics={successMetrics}
-                    onFullscreen={() => setGanttFullscreen(false)}
-                    isFullscreen={true}
-                  />
-                </DialogContent>
-              </Dialog>
-            </>
-          )}
+            </DialogContent>
+          </Dialog>
         </CardContent>
       </Card>
     </div>
