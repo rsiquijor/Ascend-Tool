@@ -85,9 +85,19 @@ export function CreateVisionDialog({ projectId, trigger, editingVision, onClose,
           targetProjectId = newProject.id;
         }
         
+        // Explicitly build the payload with projectId
+        const payload = {
+          title: data.title,
+          description: data.description,
+          visionStatement: data.visionStatement,
+          status: data.status,
+          priority: data.priority,
+          projectId: targetProjectId,
+        };
+        
         return apiRequest("/api/master-visions", {
           method: "POST",
-          body: JSON.stringify({ ...data, projectId: targetProjectId }),
+          body: JSON.stringify(payload),
         });
       }
     },
