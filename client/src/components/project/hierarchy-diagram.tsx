@@ -94,7 +94,7 @@ export function HierarchyDiagram({
               <Badge className="bg-purple-600 text-white text-xs sm:text-sm">Master Vision</Badge>
             </div>
             <h4 className="font-semibold text-purple-900 mb-1 text-sm sm:text-base">{masterVision.title}</h4>
-            <p className="text-xs sm:text-sm text-purple-700">{masterVision.description}</p>
+            <p className="text-xs sm:text-sm text-purple-700 italic">"{masterVision.visionStatement}"</p>
           </CardContent>
         </Card>
       </div>
