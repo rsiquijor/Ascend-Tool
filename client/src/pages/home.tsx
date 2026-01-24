@@ -50,22 +50,26 @@ export default function Home() {
     }
   }, [isAuthenticated, isLoading, toast]);
 
+  // Get user's projects dynamically
+  const { data: projects } = useQuery<any[]>({
+    queryKey: ['/api/projects'],
+    enabled: isAuthenticated,
+  });
   
-
-  const projectId = 2;
+  const projectId = projects?.[0]?.id;
 
   const { data: masterVisions } = useQuery<MasterVision[]>({
-    queryKey: [`/api/projects/${projectId}/master-visions`],
+    queryKey: ['/api/projects', projectId, 'master-visions'],
     enabled: !!projectId && isAuthenticated,
   });
 
   const { data: visionGoals } = useQuery<VisionGoal[]>({
-    queryKey: [`/api/master-visions/${masterVisions?.[0]?.id}/goals`],
+    queryKey: ['/api/master-visions', masterVisions?.[0]?.id, 'goals'],
     enabled: !!masterVisions?.[0]?.id,
   });
 
   const { data: assessments } = useQuery<Assessment[]>({
-    queryKey: [`/api/projects/${projectId}/assessments`],
+    queryKey: ['/api/projects', projectId, 'assessments'],
     enabled: !!projectId && isAuthenticated,
   });
 
