@@ -5,8 +5,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Switch } from "@/components/ui/switch";
 import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
 import { MinimalChat } from "@/components/chat/minimal-chat";
+import { CollaboratorsDialog } from "@/components/workspace/collaborators-dialog";
 import { useAuth } from "@/hooks/useAuth";
-import { Plus, LogOut, Settings, User, Menu, Home, ChevronLeft, ChevronRight, Moon, Sun } from "lucide-react";
+import { Plus, LogOut, Settings, User, Menu, Home, ChevronLeft, ChevronRight, Moon, Sun, Users } from "lucide-react";
 import { Link } from "wouter";
 import ascendLogo from "@assets/Screenshot 2025-07-11 081115_1752235929155.png";
 
@@ -130,6 +131,13 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
               <Moon className="h-4 w-4 text-purple-400" />
             </div>
             
+            <CollaboratorsDialog>
+              <Button variant="outline" size="sm" className="border-purple-300 text-purple-700 hover:bg-purple-50 dark:border-purple-600 dark:text-purple-400 dark:hover:bg-purple-900/20">
+                <Users className="h-4 w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Collaborators</span>
+              </Button>
+            </CollaboratorsDialog>
+
             <CreateVisionDialog>
               <Button className="bg-primary text-white hover:bg-blue-700" size="sm">
                 <Plus className="h-4 w-4 sm:mr-2" />

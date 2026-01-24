@@ -1568,6 +1568,39 @@ Format your response using markdown for better readability.
     }
   });
 
+  app.post('/api/collaborators/:id/decline', isAuthenticated, async (req: any, res) => {
+    try {
+      const collaboratorId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user || !user.email) {
+        return res.status(400).json({ message: "User email not found" });
+      }
+      
+      // Validate that this invitation was for this user's email
+      const collaborator = await storage.getCollaborator(collaboratorId);
+      if (!collaborator) {
+        return res.status(404).json({ message: "Invitation not found" });
+      }
+      
+      if (collaborator.email.toLowerCase() !== user.email.toLowerCase()) {
+        return res.status(403).json({ message: "This invitation is not for you" });
+      }
+      
+      if (collaborator.inviteStatus !== 'pending') {
+        return res.status(400).json({ message: "Invitation has already been processed" });
+      }
+      
+      // Decline by removing the invitation
+      await storage.removeCollaborator(collaboratorId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error declining invitation:", error);
+      res.status(400).json({ message: "Failed to decline invitation" });
+    }
+  });
+
   app.delete('/api/collaborators/:id', isAuthenticated, async (req: any, res) => {
     try {
       const collaboratorId = parseInt(req.params.id);
