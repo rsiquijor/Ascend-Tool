@@ -430,104 +430,92 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
             </button>
             
             {showStrategicOverview && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
-                {/* Goals */}
-                <div className="rounded-lg border-2 border-blue-200 bg-gradient-to-b from-blue-50 to-white p-4">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Target className="h-5 w-5 text-blue-600" />
-                    <h4 className="font-semibold text-blue-800">Goals</h4>
-                    <Badge className="bg-blue-100 text-blue-700 ml-auto">{goals.length}</Badge>
-                  </div>
-                  <div className="space-y-2 max-h-48 overflow-y-auto">
-                    {goals.length === 0 ? (
-                      <p className="text-sm text-gray-500 italic">No goals defined</p>
-                    ) : (
-                      goals.map(goal => (
-                        <div key={goal.id} className="p-2 bg-white rounded border border-blue-100 shadow-sm">
-                          <p className="text-sm font-medium text-gray-800 truncate">{goal.title}</p>
+              <div className="space-y-4 mt-4 max-h-[500px] overflow-y-auto">
+                {goals.length === 0 ? (
+                  <p className="text-sm text-gray-500 italic text-center py-4">No strategic items defined. Use "Auto-fill with AI" on the Strategize page to generate goals.</p>
+                ) : (
+                  goals.map(goal => {
+                    const goalObjectives = objectives.filter(o => o.parentGoalId === goal.id);
+                    
+                    return (
+                      <div key={goal.id} className="rounded-lg border-2 border-blue-300 bg-gradient-to-r from-blue-50 to-blue-100 overflow-hidden">
+                        {/* Goal Header */}
+                        <div className="p-3 bg-blue-600 text-white flex items-center gap-2">
+                          <Target className="h-5 w-5" />
+                          <span className="font-semibold flex-1">{goal.title}</span>
                           {goal.priority && (
-                            <Badge className={`text-xs mt-1 ${goal.priority === 'high' ? 'bg-red-100 text-red-700' : goal.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}`}>
+                            <Badge className={`text-xs ${goal.priority === 'high' ? 'bg-red-500' : goal.priority === 'medium' ? 'bg-yellow-500' : 'bg-green-500'}`}>
                               {goal.priority}
                             </Badge>
                           )}
                         </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-
-                {/* Objectives */}
-                <div className="rounded-lg border-2 border-green-200 bg-gradient-to-b from-green-50 to-white p-4">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Crosshair className="h-5 w-5 text-green-600" />
-                    <h4 className="font-semibold text-green-800">Objectives</h4>
-                    <Badge className="bg-green-100 text-green-700 ml-auto">{objectives.length}</Badge>
-                  </div>
-                  <div className="space-y-2 max-h-48 overflow-y-auto">
-                    {objectives.length === 0 ? (
-                      <p className="text-sm text-gray-500 italic">No objectives defined</p>
-                    ) : (
-                      objectives.map(obj => (
-                        <div key={obj.id} className="p-2 bg-white rounded border border-green-100 shadow-sm">
-                          <p className="text-sm font-medium text-gray-800 truncate">{obj.title}</p>
-                          {obj.priority && (
-                            <Badge className={`text-xs mt-1 ${obj.priority === 'high' ? 'bg-red-100 text-red-700' : obj.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}`}>
-                              {obj.priority}
-                            </Badge>
+                        
+                        {/* Objectives under this Goal */}
+                        <div className="p-3">
+                          {goalObjectives.length === 0 ? (
+                            <p className="text-sm text-gray-500 italic ml-4">No objectives linked</p>
+                          ) : (
+                            <div className="space-y-3">
+                              {goalObjectives.map(obj => {
+                                const objProjects = projects.filter(p => p.parentGoalId === obj.id);
+                                const objMetrics = successMetrics.filter(m => m.parentGoalId === obj.id);
+                                
+                                return (
+                                  <div key={obj.id} className="ml-4 rounded-lg border-2 border-green-300 bg-gradient-to-r from-green-50 to-green-100 overflow-hidden">
+                                    {/* Objective Header */}
+                                    <div className="p-2 bg-green-600 text-white flex items-center gap-2">
+                                      <Crosshair className="h-4 w-4" />
+                                      <span className="font-medium text-sm flex-1">{obj.title}</span>
+                                      {obj.priority && (
+                                        <Badge className={`text-xs ${obj.priority === 'high' ? 'bg-red-500' : obj.priority === 'medium' ? 'bg-yellow-500' : 'bg-green-500'}`}>
+                                          {obj.priority}
+                                        </Badge>
+                                      )}
+                                    </div>
+                                    
+                                    {/* Projects and Metrics under this Objective */}
+                                    <div className="p-2 grid grid-cols-1 md:grid-cols-2 gap-2">
+                                      {/* Projects */}
+                                      {objProjects.length > 0 && (
+                                        <div className="space-y-1">
+                                          {objProjects.map(proj => (
+                                            <div key={proj.id} className="ml-2 p-2 rounded bg-indigo-100 border border-indigo-200 flex items-center gap-2">
+                                              <FolderKanban className="h-3 w-3 text-indigo-600 flex-shrink-0" />
+                                              <span className="text-xs font-medium text-indigo-800 truncate">{proj.title}</span>
+                                            </div>
+                                          ))}
+                                        </div>
+                                      )}
+                                      
+                                      {/* Success Metrics */}
+                                      {objMetrics.length > 0 && (
+                                        <div className="space-y-1">
+                                          {objMetrics.map(metric => (
+                                            <div key={metric.id} className="ml-2 p-2 rounded bg-orange-100 border border-orange-200 flex items-center gap-2">
+                                              <TrendingUp className="h-3 w-3 text-orange-600 flex-shrink-0" />
+                                              <span className="text-xs font-medium text-orange-800 truncate">{metric.title}</span>
+                                              {metric.targetValue && (
+                                                <span className="text-xs text-orange-600 ml-auto">({metric.targetValue})</span>
+                                              )}
+                                            </div>
+                                          ))}
+                                        </div>
+                                      )}
+                                      
+                                      {objProjects.length === 0 && objMetrics.length === 0 && (
+                                        <p className="text-xs text-gray-500 italic ml-2 col-span-2">No projects or metrics linked</p>
+                                      )}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
                           )}
                         </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-
-                {/* Projects */}
-                <div className="rounded-lg border-2 border-indigo-200 bg-gradient-to-b from-indigo-50 to-white p-4">
-                  <div className="flex items-center gap-2 mb-3">
-                    <FolderKanban className="h-5 w-5 text-indigo-600" />
-                    <h4 className="font-semibold text-indigo-800">Projects</h4>
-                    <Badge className="bg-indigo-100 text-indigo-700 ml-auto">{projects.length}</Badge>
-                  </div>
-                  <div className="space-y-2 max-h-48 overflow-y-auto">
-                    {projects.length === 0 ? (
-                      <p className="text-sm text-gray-500 italic">No projects defined</p>
-                    ) : (
-                      projects.map(proj => (
-                        <div key={proj.id} className="p-2 bg-white rounded border border-indigo-100 shadow-sm">
-                          <p className="text-sm font-medium text-gray-800 truncate">{proj.title}</p>
-                          {proj.priority && (
-                            <Badge className={`text-xs mt-1 ${proj.priority === 'high' ? 'bg-red-100 text-red-700' : proj.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}`}>
-                              {proj.priority}
-                            </Badge>
-                          )}
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-
-                {/* Success Metrics */}
-                <div className="rounded-lg border-2 border-orange-200 bg-gradient-to-b from-orange-50 to-white p-4">
-                  <div className="flex items-center gap-2 mb-3">
-                    <TrendingUp className="h-5 w-5 text-orange-600" />
-                    <h4 className="font-semibold text-orange-800">Success Metrics</h4>
-                    <Badge className="bg-orange-100 text-orange-700 ml-auto">{successMetrics.length}</Badge>
-                  </div>
-                  <div className="space-y-2 max-h-48 overflow-y-auto">
-                    {successMetrics.length === 0 ? (
-                      <p className="text-sm text-gray-500 italic">No metrics defined</p>
-                    ) : (
-                      successMetrics.map(metric => (
-                        <div key={metric.id} className="p-2 bg-white rounded border border-orange-100 shadow-sm">
-                          <p className="text-sm font-medium text-gray-800 truncate">{metric.title}</p>
-                          {metric.targetValue && (
-                            <p className="text-xs text-gray-500 mt-1">Target: {metric.targetValue}</p>
-                          )}
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
+                      </div>
+                    );
+                  })
+                )}
               </div>
             )}
           </div>
