@@ -430,7 +430,7 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
             </button>
             
             {showStrategicOverview && (
-              <div className="space-y-4 mt-4 max-h-[500px] overflow-y-auto">
+              <div className="space-y-4 mt-4">
                 {goals.length === 0 ? (
                   <p className="text-sm text-gray-500 italic text-center py-4">No strategic items defined. Use "Auto-fill with AI" on the Strategize page to generate goals.</p>
                 ) : (
