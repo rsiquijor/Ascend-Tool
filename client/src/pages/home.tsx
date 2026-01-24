@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
 import { Link, useLocation } from "wouter";
 import { 
@@ -20,7 +21,10 @@ import {
   Activity,
   Eye,
   TrendingUp,
-  BarChart3
+  BarChart3,
+  UserCheck,
+  Settings,
+  Cpu
 } from "lucide-react";
 import type { MasterVision, VisionGoal, Assessment } from "@shared/schema";
 
@@ -28,6 +32,7 @@ export default function Home() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { isAuthenticated, isLoading } = useAuth();
+  const [showAssessmentDetails, setShowAssessmentDetails] = useState(false);
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -130,9 +135,15 @@ export default function Home() {
                   </div>
                   <span className="text-lg font-semibold text-blue-900 dark:text-blue-100">Digital Maturity Index</span>
                 </div>
-                <Link href="/assess">
-                  <Badge variant="outline" className="cursor-pointer hover:bg-blue-200 dark:hover:bg-blue-800 px-3 py-1">View Details</Badge>
-                </Link>
+                {dmi !== null && (
+                  <Badge 
+                    variant="outline" 
+                    className="cursor-pointer hover:bg-blue-200 dark:hover:bg-blue-800 px-3 py-1"
+                    onClick={() => setShowAssessmentDetails(true)}
+                  >
+                    View Details
+                  </Badge>
+                )}
               </div>
               {dmi !== null ? (
                 <div className="mt-4">
@@ -322,6 +333,96 @@ export default function Home() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Assessment Details Dialog */}
+      <Dialog open={showAssessmentDetails} onOpenChange={setShowAssessmentDetails}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center">
+              <BarChart3 className="h-5 w-5 mr-2 text-blue-600" />
+              Digital Maturity Assessment Details
+            </DialogTitle>
+            <DialogDescription>
+              Your saved assessment scores across People, Process & Technology
+            </DialogDescription>
+          </DialogHeader>
+          {assessments && assessments.length > 0 ? (
+            <div className="space-y-6">
+              {/* Overall Score */}
+              <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-800/30 rounded-lg p-4 text-center">
+                <div className="text-4xl font-bold text-blue-600 dark:text-blue-300 mb-1">{dmi}%</div>
+                <p className="text-sm text-blue-700 dark:text-blue-400">Overall Digital Maturity Index</p>
+              </div>
+
+              {/* Individual Scores */}
+              <div className="grid grid-cols-3 gap-4">
+                <div className="bg-purple-50 dark:bg-purple-900/30 rounded-lg p-4 text-center">
+                  <UserCheck className="h-8 w-8 mx-auto mb-2 text-purple-600 dark:text-purple-300" />
+                  <div className="text-2xl font-bold text-purple-700 dark:text-purple-200">
+                    {assessments[assessments.length - 1].peopleScore || 0}%
+                  </div>
+                  <p className="text-xs text-purple-600 dark:text-purple-400 mt-1">People</p>
+                </div>
+                <div className="bg-green-50 dark:bg-green-900/30 rounded-lg p-4 text-center">
+                  <Settings className="h-8 w-8 mx-auto mb-2 text-green-600 dark:text-green-300" />
+                  <div className="text-2xl font-bold text-green-700 dark:text-green-200">
+                    {assessments[assessments.length - 1].processScore || 0}%
+                  </div>
+                  <p className="text-xs text-green-600 dark:text-green-400 mt-1">Process</p>
+                </div>
+                <div className="bg-orange-50 dark:bg-orange-900/30 rounded-lg p-4 text-center">
+                  <Cpu className="h-8 w-8 mx-auto mb-2 text-orange-600 dark:text-orange-300" />
+                  <div className="text-2xl font-bold text-orange-700 dark:text-orange-200">
+                    {assessments[assessments.length - 1].technologyScore || 0}%
+                  </div>
+                  <p className="text-xs text-orange-600 dark:text-orange-400 mt-1">Technology</p>
+                </div>
+              </div>
+
+              {/* Progress Bars */}
+              <div className="space-y-3">
+                <div>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="text-purple-700 dark:text-purple-300">People</span>
+                    <span className="text-purple-600">{assessments[assessments.length - 1].peopleScore || 0}%</span>
+                  </div>
+                  <Progress value={assessments[assessments.length - 1].peopleScore || 0} className="h-2" />
+                </div>
+                <div>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="text-green-700 dark:text-green-300">Process</span>
+                    <span className="text-green-600">{assessments[assessments.length - 1].processScore || 0}%</span>
+                  </div>
+                  <Progress value={assessments[assessments.length - 1].processScore || 0} className="h-2" />
+                </div>
+                <div>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="text-orange-700 dark:text-orange-300">Technology</span>
+                    <span className="text-orange-600">{assessments[assessments.length - 1].technologyScore || 0}%</span>
+                  </div>
+                  <Progress value={assessments[assessments.length - 1].technologyScore || 0} className="h-2" />
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="flex gap-3 pt-2">
+                <Link href="/assess" className="flex-1">
+                  <Button variant="outline" className="w-full">
+                    Retake Assessment
+                  </Button>
+                </Link>
+                <Button onClick={() => setShowAssessmentDetails(false)} className="flex-1">
+                  Close
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-6">
+              <p className="text-gray-500">No assessment data available</p>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
