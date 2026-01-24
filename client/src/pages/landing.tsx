@@ -29,7 +29,7 @@ export default function Landing() {
             The ASCEND 
             Framework & Tool</span>
           </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-3xl mx-auto">The lever for your vision, the fulcrum for a smarter digital transformation. A comprehensive transformation and management tool to seamlessly drive your vision from the boardroom to frontline action.</p>
+          <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-3xl mx-auto">A lever that turns strategies into results.</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button 
               size="lg" 
