@@ -173,6 +173,9 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
               <Menu className="h-5 w-5" />
             </Button>
             
+            {/* AI Chat Button */}
+            <MinimalChat />
+            
             {/* Dark Mode Toggle */}
             <div className="flex items-center space-x-2 bg-gray-100 dark:bg-gray-800 rounded-full px-3 py-1.5">
               <Sun className="h-4 w-4 text-yellow-500" />
@@ -210,10 +213,8 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
             </div>
           </div>
           
-          {/* Center section with AI Chat */}
-          <div className="flex flex-1 justify-center px-2 sm:px-4 lg:px-8">
-            <MinimalChat />
-          </div>
+          {/* Spacer */}
+          <div className="flex-1"></div>
           
           <div className="flex items-center space-x-2 sm:space-x-4">
             <CollaboratorsDialog>
