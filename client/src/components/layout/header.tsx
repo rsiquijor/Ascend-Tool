@@ -173,6 +173,17 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
               <Menu className="h-5 w-5" />
             </Button>
             
+            {/* Dark Mode Toggle */}
+            <div className="flex items-center space-x-2 bg-gray-100 dark:bg-gray-800 rounded-full px-3 py-1.5">
+              <Sun className="h-4 w-4 text-yellow-500" />
+              <Switch
+                checked={isDarkMode}
+                onCheckedChange={setIsDarkMode}
+                className="data-[state=checked]:bg-purple-600"
+              />
+              <Moon className="h-4 w-4 text-purple-400" />
+            </div>
+            
             {/* Navigation buttons */}
             <div className="hidden sm:flex items-center space-x-1 ml-4">
               <Link href="/">
@@ -205,17 +216,6 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
           </div>
           
           <div className="flex items-center space-x-2 sm:space-x-4">
-            {/* Dark Mode Toggle */}
-            <div className="flex items-center space-x-2 bg-gray-100 dark:bg-gray-800 rounded-full px-3 py-1.5">
-              <Sun className="h-4 w-4 text-yellow-500" />
-              <Switch
-                checked={isDarkMode}
-                onCheckedChange={setIsDarkMode}
-                className="data-[state=checked]:bg-purple-600"
-              />
-              <Moon className="h-4 w-4 text-purple-400" />
-            </div>
-            
             <CollaboratorsDialog>
               <Button variant="outline" size="sm" className="border-purple-300 text-purple-700 hover:bg-purple-50 dark:border-purple-600 dark:text-purple-400 dark:hover:bg-purple-900/20">
                 <Users className="h-4 w-4 sm:mr-2" />
