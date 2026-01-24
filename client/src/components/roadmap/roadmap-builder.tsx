@@ -347,10 +347,6 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
         <CardHeader>
           <div className="flex justify-between items-center">
             <div>
-              <CardTitle className="flex items-center">
-                <Calendar className="h-5 w-5 mr-2" />
-                Interactive Digital Evolution Roadmap
-              </CardTitle>
               <CardDescription>
                 Plan and track your digital transformation initiatives
               </CardDescription>
