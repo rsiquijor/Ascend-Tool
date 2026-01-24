@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle2, Target, Users, Lightbulb, Play, Compass, Trophy, Share2 } from "lucide-react";
+import { CheckCircle2, Target, Users, Lightbulb, Play, Compass, Trophy, Share2, Building2, LayoutDashboard } from "lucide-react";
 import ascendLogo from "@assets/Screenshot 2025-07-11 081115_1752235929155.png";
 
 export default function Landing() {
@@ -198,6 +198,26 @@ export default function Landing() {
               <h3 className="text-xl font-semibold mb-2">Business Case Generator</h3>
               <p className="text-gray-600 dark:text-gray-300">
                 Financial modeling tools with TCO and ROI calculators for compelling business cases.
+              </p>
+            </div>
+
+            <div className="text-center">
+              <div className="bg-orange-100 dark:bg-orange-900/20 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                <Building2 className="h-8 w-8 text-orange-600 dark:text-orange-400" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">Vendor Management</h3>
+              <p className="text-gray-600 dark:text-gray-300">
+                Track and manage vendor relationships, contracts, and performance metrics for transformation initiatives.
+              </p>
+            </div>
+
+            <div className="text-center">
+              <div className="bg-indigo-100 dark:bg-indigo-900/20 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                <LayoutDashboard className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">Executive Dashboard</h3>
+              <p className="text-gray-600 dark:text-gray-300">
+                Real-time executive insights with KPIs, momentum tracking, and strategic alignment visualization.
               </p>
             </div>
           </div>
