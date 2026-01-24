@@ -7,7 +7,8 @@ import { CreateVisionDialog } from "@/components/project/create-vision-dialog";
 import { MinimalChat } from "@/components/chat/minimal-chat";
 import { CollaboratorsDialog } from "@/components/workspace/collaborators-dialog";
 import { useAuth } from "@/hooks/useAuth";
-import { Plus, LogOut, Settings, User, Menu, Home, ChevronLeft, ChevronRight, Moon, Sun, Users, Archive, Trash2 } from "lucide-react";
+import { Plus, LogOut, Settings, User, Menu, Home, ChevronLeft, ChevronRight, Moon, Sun, Users, Archive, Trash2, Upload } from "lucide-react";
+import { useRef } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,6 +35,7 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
   const { user, isLoading } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDarkMode, setIsDarkMode] = useState(() => {
     if (typeof window !== 'undefined') {
       return localStorage.getItem('theme') === 'dark' || 
@@ -162,6 +164,45 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
     }
   };
 
+  const handleRetrieveVision = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const archiveData = JSON.parse(text);
+      
+      if (!archiveData.vision || !archiveData.metadata) {
+        throw new Error("Invalid archive file format");
+      }
+
+      // Send to API to restore
+      await apiRequest('/api/restore-archive', {
+        method: 'POST',
+        body: JSON.stringify(archiveData),
+      });
+
+      queryClient.invalidateQueries();
+      
+      toast({
+        title: "Vision Restored",
+        description: `Successfully restored "${archiveData.vision.title}" with ${archiveData.goals?.length || 0} goals.`,
+      });
+      
+      // Reset file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    } catch (error) {
+      console.error("Restore error:", error);
+      toast({
+        title: "Restore Failed",
+        description: "Failed to restore from archive. Please check the file format.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const getInitials = (firstName?: string, lastName?: string, email?: string) => {
     if (firstName && lastName) {
       return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
@@ -267,6 +308,22 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
             >
               <Archive className="h-4 w-4 sm:mr-2" />
               <span className="hidden sm:inline">Archive Vision</span>
+            </Button>
+
+            <input
+              type="file"
+              ref={fileInputRef}
+              accept=".json"
+              onChange={handleRetrieveVision}
+              className="hidden"
+            />
+            <Button 
+              size="sm" 
+              className="bg-green-600 hover:bg-green-700 text-white"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Upload className="h-4 w-4 sm:mr-2" />
+              <span className="hidden sm:inline">Retrieve</span>
             </Button>
 
             <AlertDialog>

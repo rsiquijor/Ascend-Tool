@@ -1731,6 +1731,78 @@ Provide a well-structured response with markdown formatting for readability.
     }
   });
 
+  app.post('/api/restore-archive', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { vision, goals, metadata } = req.body;
+      
+      if (!vision || !metadata) {
+        return res.status(400).json({ message: "Invalid archive format" });
+      }
+      
+      // Get user's first project or create one
+      let userProjects = await storage.getUserProjects(userId);
+      let projectId: number;
+      
+      if (userProjects.length === 0) {
+        const newProject = await storage.createProject({
+          name: metadata.projectName || "Restored Project",
+          ownerId: userId,
+        });
+        projectId = newProject.id;
+      } else {
+        projectId = userProjects[0].id;
+      }
+      
+      // Create the master vision
+      const newVision = await storage.createMasterVision({
+        projectId,
+        title: vision.title,
+        description: vision.description || null,
+        visionStatement: vision.visionStatement || "",
+        priority: vision.priority || "high",
+      });
+      
+      // Create goals if they exist
+      if (goals && Array.isArray(goals)) {
+        const goalIdMap = new Map<number, number>(); // old id -> new id
+        
+        // First pass: create goals without parent references
+        for (const goal of goals) {
+          const newGoal = await storage.createVisionGoal({
+            masterVisionId: newVision.id,
+            title: goal.title,
+            description: goal.description || null,
+            type: goal.type || "goal",
+            status: goal.status || "not_started",
+            priority: goal.priority || "medium",
+            targetDate: goal.targetDate ? new Date(goal.targetDate) : null,
+            parentGoalId: null, // Set to null initially
+          });
+          goalIdMap.set(goal.id, newGoal.id);
+        }
+        
+        // Second pass: update parent references
+        for (const goal of goals) {
+          if (goal.parentGoalId && goalIdMap.has(goal.parentGoalId)) {
+            const newGoalId = goalIdMap.get(goal.id);
+            const newParentId = goalIdMap.get(goal.parentGoalId);
+            if (newGoalId && newParentId) {
+              await storage.updateVisionGoal(newGoalId, {
+                parentGoalId: newParentId,
+              });
+            }
+          }
+        }
+      }
+      
+      res.json({ success: true, message: "Archive restored successfully", visionId: newVision.id });
+    } catch (error) {
+      console.error("Error restoring archive:", error);
+      res.status(500).json({ message: "Failed to restore archive" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
