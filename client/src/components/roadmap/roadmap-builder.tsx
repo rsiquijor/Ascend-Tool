@@ -11,6 +11,9 @@ import { useToast } from "@/hooks/use-toast";
 import { Calendar, Plus, Edit, Trash2, Clock, DollarSign, Users, BarChart3, Upload, Target, Crosshair, FolderKanban, TrendingUp, ChevronDown, ChevronUp } from "lucide-react";
 import type { MasterVision, VisionGoal } from "@shared/schema";
 import * as XLSX from "xlsx";
+import { CreateVisionGoalDialog } from "@/components/project/create-vision-goal-dialog";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 interface RoadmapItem {
   id: string;
@@ -87,6 +90,8 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingItem, setEditingItem] = useState<RoadmapItem | null>(null);
   const [showStrategicOverview, setShowStrategicOverview] = useState(true);
+  const [editingVisionGoal, setEditingVisionGoal] = useState<VisionGoal | null>(null);
+  const queryClient = useQueryClient();
 
   // Categorize vision goals by type
   const goals = allGoals.filter(g => g.type === 'goal');
@@ -448,6 +453,14 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
                               {goal.priority}
                             </Badge>
                           )}
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-6 w-6 p-0 text-white hover:bg-blue-700"
+                            onClick={() => setEditingVisionGoal(goal)}
+                          >
+                            <Edit className="h-3 w-3" />
+                          </Button>
                         </div>
                         
                         {/* Objectives under this Goal */}
@@ -471,6 +484,14 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
                                           {obj.priority}
                                         </Badge>
                                       )}
+                                      <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        className="h-5 w-5 p-0 text-white hover:bg-green-700"
+                                        onClick={() => setEditingVisionGoal(obj)}
+                                      >
+                                        <Edit className="h-3 w-3" />
+                                      </Button>
                                     </div>
                                     
                                     {/* Projects and Metrics under this Objective */}
@@ -479,9 +500,14 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
                                       {objProjects.length > 0 && (
                                         <div className="space-y-1">
                                           {objProjects.map(proj => (
-                                            <div key={proj.id} className="ml-2 p-2 rounded bg-indigo-100 border border-indigo-200 flex items-center gap-2">
+                                            <div 
+                                              key={proj.id} 
+                                              className="ml-2 p-2 rounded bg-indigo-100 border border-indigo-200 flex items-center gap-2 cursor-pointer hover:bg-indigo-200 transition-colors"
+                                              onClick={() => setEditingVisionGoal(proj)}
+                                            >
                                               <FolderKanban className="h-3 w-3 text-indigo-600 flex-shrink-0" />
-                                              <span className="text-xs font-medium text-indigo-800 truncate">{proj.title}</span>
+                                              <span className="text-xs font-medium text-indigo-800 truncate flex-1">{proj.title}</span>
+                                              <Edit className="h-3 w-3 text-indigo-600 flex-shrink-0" />
                                             </div>
                                           ))}
                                         </div>
@@ -491,12 +517,17 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
                                       {objMetrics.length > 0 && (
                                         <div className="space-y-1">
                                           {objMetrics.map(metric => (
-                                            <div key={metric.id} className="ml-2 p-2 rounded bg-orange-100 border border-orange-200 flex items-center gap-2">
+                                            <div 
+                                              key={metric.id} 
+                                              className="ml-2 p-2 rounded bg-orange-100 border border-orange-200 flex items-center gap-2 cursor-pointer hover:bg-orange-200 transition-colors"
+                                              onClick={() => setEditingVisionGoal(metric)}
+                                            >
                                               <TrendingUp className="h-3 w-3 text-orange-600 flex-shrink-0" />
-                                              <span className="text-xs font-medium text-orange-800 truncate">{metric.title}</span>
+                                              <span className="text-xs font-medium text-orange-800 truncate flex-1">{metric.title}</span>
                                               {metric.targetValue && (
-                                                <span className="text-xs text-orange-600 ml-auto">({metric.targetValue})</span>
+                                                <span className="text-xs text-orange-600">({metric.targetValue})</span>
                                               )}
+                                              <Edit className="h-3 w-3 text-orange-600 flex-shrink-0" />
                                             </div>
                                           ))}
                                         </div>
@@ -517,6 +548,18 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
                   })
                 )}
               </div>
+            )}
+            
+            {/* Edit Vision Goal Dialog */}
+            {editingVisionGoal && masterVisions[0] && (
+              <CreateVisionGoalDialog
+                masterVisionId={masterVisions[0].id}
+                editingGoal={editingVisionGoal}
+                onClose={() => {
+                  setEditingVisionGoal(null);
+                  queryClient.invalidateQueries({ queryKey: [`/api/master-visions/${masterVisions[0]?.id}/goals`] });
+                }}
+              />
             )}
           </div>
 
