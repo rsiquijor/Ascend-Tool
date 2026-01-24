@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar, Plus, Edit, Trash2, Clock, DollarSign, Users, BarChart3, Upload, Target, Crosshair, FolderKanban, TrendingUp, ChevronDown, ChevronUp, Maximize2, X } from "lucide-react";
+import { Calendar, Plus, Edit, Trash2, Clock, DollarSign, Users, BarChart3, Upload, Target, Crosshair, FolderKanban, TrendingUp, ChevronDown, ChevronUp, ChevronRight, Maximize2, X, Star } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import type { MasterVision, VisionGoal } from "@shared/schema";
 import * as XLSX from "xlsx";
@@ -50,13 +50,35 @@ function GanttChartContent({
   onFullscreen,
   isFullscreen 
 }: GanttChartContentProps) {
+  const [expandedGoals, setExpandedGoals] = useState<Set<number>>(new Set(goals.map(g => g.id)));
+  const [expandedObjectives, setExpandedObjectives] = useState<Set<number>>(new Set(objectives.map(o => o.id)));
+  
   const safeGoals = goals || [];
   const safeObjectives = objectives || [];
   const safeProjects = projects || [];
   const safeMetrics = successMetrics || [];
   const totalItems = safeGoals.length + safeObjectives.length + safeProjects.length + safeMetrics.length;
   
-  // Create timeline based on quarters
+  const toggleGoal = (id: number) => {
+    const newExpanded = new Set(expandedGoals);
+    if (newExpanded.has(id)) {
+      newExpanded.delete(id);
+    } else {
+      newExpanded.add(id);
+    }
+    setExpandedGoals(newExpanded);
+  };
+  
+  const toggleObjective = (id: number) => {
+    const newExpanded = new Set(expandedObjectives);
+    if (newExpanded.has(id)) {
+      newExpanded.delete(id);
+    } else {
+      newExpanded.add(id);
+    }
+    setExpandedObjectives(newExpanded);
+  };
+  
   const getQuarterLabels = () => {
     const quarters = [];
     const now = new Date();
@@ -73,25 +95,16 @@ function GanttChartContent({
   
   const quarterLabels = getQuarterLabels();
   
-  // Get type styling
-  const getTypeStyle = (type: string) => {
-    switch (type) {
-      case 'goal': return { bg: 'bg-gradient-to-r from-blue-500 to-blue-600', border: 'border-blue-300', light: 'bg-blue-50', icon: Target, label: 'Goal' };
-      case 'objective': return { bg: 'bg-gradient-to-r from-green-500 to-green-600', border: 'border-green-300', light: 'bg-green-50', icon: Crosshair, label: 'Objective' };
-      case 'project': return { bg: 'bg-gradient-to-r from-indigo-500 to-indigo-600', border: 'border-indigo-300', light: 'bg-indigo-50', icon: FolderKanban, label: 'Project' };
-      case 'metric': return { bg: 'bg-gradient-to-r from-orange-500 to-orange-600', border: 'border-orange-300', light: 'bg-orange-50', icon: TrendingUp, label: 'Metric' };
-      default: return { bg: 'bg-gradient-to-r from-gray-500 to-gray-600', border: 'border-gray-300', light: 'bg-gray-50', icon: Target, label: 'Item' };
-    }
-  };
-  
-  // Assign timeline positions based on priority and hierarchy
   const getTimelinePosition = (item: VisionGoal, index: number, type: string) => {
     const priorityOffset = item.priority === 'high' ? 0 : item.priority === 'medium' ? 15 : 30;
-    const typeOffset = type === 'goal' ? 0 : type === 'objective' ? 25 : type === 'project' ? 50 : 65;
     const left = Math.min(priorityOffset + (index * 5), 70);
-    const width = type === 'goal' ? 30 : type === 'objective' ? 25 : 20;
+    const width = type === 'goal' ? 35 : type === 'objective' ? 28 : type === 'project' ? 22 : 8;
     return { left, width: Math.min(width, 100 - left) };
   };
+  
+  const getChildObjectives = (goalId: number) => safeObjectives.filter(o => o.parentGoalId === goalId);
+  const getChildProjects = (objectiveId: number) => safeProjects.filter(p => p.parentGoalId === objectiveId);
+  const getChildMetrics = (objectiveId: number) => safeMetrics.filter(m => m.parentGoalId === objectiveId);
   
   return (
     <div className="space-y-4">
@@ -128,11 +141,11 @@ function GanttChartContent({
         ) : (
           <div className="overflow-x-auto">
             <div className={`${isFullscreen ? 'min-w-[1200px]' : 'min-w-[900px]'}`}>
-              {/* Timeline Header with Quarter Labels */}
+              {/* Timeline Header */}
               <div className="flex border-b-2 border-purple-200 dark:border-purple-800 mb-4 pb-2">
-                <div className={`${isFullscreen ? 'w-80' : 'w-64'} font-bold text-sm text-gray-700 dark:text-gray-300 p-2 flex items-center gap-2`}>
+                <div className={`${isFullscreen ? 'w-96' : 'w-72'} font-bold text-sm text-gray-700 dark:text-gray-300 p-2 flex items-center gap-2`}>
                   <Clock className="h-4 w-4" />
-                  Strategic Items
+                  Hierarchy View
                 </div>
                 <div className="flex-1 relative">
                   <div className="relative h-8 flex items-center">
@@ -158,195 +171,185 @@ function GanttChartContent({
                 </div>
               </div>
               
-              {/* Goals Section */}
-              {safeGoals.length > 0 && (
-                <div className="mb-4">
-                  <div className="flex items-center gap-2 mb-2 px-2">
-                    <Target className="h-4 w-4 text-blue-600" />
-                    <span className="text-sm font-bold text-blue-700">Goals ({safeGoals.length})</span>
-                  </div>
-                  <div className="space-y-2">
-                    {safeGoals.map((goal, index) => {
-                      const style = getTypeStyle('goal');
-                      const position = getTimelinePosition(goal, index, 'goal');
-                      const Icon = style.icon;
-                      
-                      return (
-                        <div key={goal.id} className={`flex items-center bg-blue-50/50 rounded-lg p-2 border border-blue-100`}>
-                          <div className={`${isFullscreen ? 'w-80' : 'w-64'} pr-4`}>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1 h-10 rounded-full bg-blue-500 flex-shrink-0" />
-                              <div className="flex-1 min-w-0">
-                                <div className="text-sm font-semibold text-gray-800 truncate">{goal.title}</div>
-                                <div className="flex items-center gap-2 mt-1">
-                                  <Badge className="text-xs bg-blue-100 text-blue-800">Goal</Badge>
-                                  {goal.priority && (
-                                    <Badge className={`text-xs ${goal.priority === 'high' ? 'bg-red-100 text-red-700' : goal.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}`}>
-                                      {goal.priority}
-                                    </Badge>
-                                  )}
-                                </div>
+              {/* Hierarchical Goals Display */}
+              <div className="space-y-1">
+                {safeGoals.map((goal, goalIndex) => {
+                  const childObjectives = getChildObjectives(goal.id);
+                  const isGoalExpanded = expandedGoals.has(goal.id);
+                  const goalPosition = getTimelinePosition(goal, goalIndex, 'goal');
+                  
+                  return (
+                    <div key={goal.id} className="space-y-1">
+                      {/* Goal Row */}
+                      <div className="flex items-center bg-blue-50 hover:bg-blue-100 rounded-lg p-2 border border-blue-200 transition-colors">
+                        <div className={`${isFullscreen ? 'w-96' : 'w-72'} pr-4`}>
+                          <div className="flex items-center gap-2">
+                            <button 
+                              onClick={() => toggleGoal(goal.id)}
+                              className="p-1 hover:bg-blue-200 rounded transition-colors"
+                            >
+                              {childObjectives.length > 0 ? (
+                                isGoalExpanded ? <ChevronDown className="h-4 w-4 text-blue-600" /> : <ChevronRight className="h-4 w-4 text-blue-600" />
+                              ) : <div className="w-4 h-4" />}
+                            </button>
+                            <Target className="h-5 w-5 text-blue-600 flex-shrink-0" />
+                            <div className="flex-1 min-w-0">
+                              <div className="text-sm font-bold text-blue-800 truncate">{goal.title}</div>
+                              <div className="flex items-center gap-1 mt-0.5">
+                                {goal.priority && (
+                                  <Badge className={`text-xs ${goal.priority === 'high' ? 'bg-red-100 text-red-700' : goal.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}`}>
+                                    {goal.priority}
+                                  </Badge>
+                                )}
+                                <span className="text-xs text-blue-600">{childObjectives.length} objectives</span>
                               </div>
                             </div>
                           </div>
-                          <div className="flex-1 relative h-8">
-                            <div className="absolute inset-0 bg-blue-100/50 rounded-lg" />
-                            <div
-                              className={`absolute h-full rounded-lg flex items-center px-3 text-white text-xs font-medium shadow-md ${style.bg}`}
-                              style={{ left: `${position.left}%`, width: `${position.width}%` }}
-                            >
-                              <Icon className="h-3 w-3 mr-1 flex-shrink-0" />
-                              <span className="truncate">{goal.title}</span>
-                            </div>
+                        </div>
+                        <div className="flex-1 relative h-10">
+                          <div className="absolute inset-0 bg-blue-100/30 rounded-lg" />
+                          <div
+                            className="absolute h-full rounded-lg flex items-center px-3 text-white text-xs font-semibold shadow-lg bg-gradient-to-r from-blue-500 to-blue-600"
+                            style={{ left: `${goalPosition.left}%`, width: `${goalPosition.width}%` }}
+                          >
+                            <Target className="h-3 w-3 mr-1 flex-shrink-0" />
+                            <span className="truncate">{goal.title}</span>
                           </div>
                         </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-              
-              {/* Objectives Section */}
-              {safeObjectives.length > 0 && (
-                <div className="mb-4">
-                  <div className="flex items-center gap-2 mb-2 px-2">
-                    <Crosshair className="h-4 w-4 text-green-600" />
-                    <span className="text-sm font-bold text-green-700">Objectives ({safeObjectives.length})</span>
-                  </div>
-                  <div className="space-y-2">
-                    {safeObjectives.map((obj, index) => {
-                      const style = getTypeStyle('objective');
-                      const position = getTimelinePosition(obj, index, 'objective');
-                      const Icon = style.icon;
+                      </div>
                       
-                      return (
-                        <div key={obj.id} className={`flex items-center bg-green-50/50 rounded-lg p-2 border border-green-100`}>
-                          <div className={`${isFullscreen ? 'w-80' : 'w-64'} pr-4`}>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1 h-10 rounded-full bg-green-500 flex-shrink-0" />
-                              <div className="flex-1 min-w-0">
-                                <div className="text-sm font-semibold text-gray-800 truncate">{obj.title}</div>
-                                <div className="flex items-center gap-2 mt-1">
-                                  <Badge className="text-xs bg-green-100 text-green-800">Objective</Badge>
-                                  {obj.priority && (
-                                    <Badge className={`text-xs ${obj.priority === 'high' ? 'bg-red-100 text-red-700' : obj.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}`}>
-                                      {obj.priority}
-                                    </Badge>
-                                  )}
+                      {/* Objectives under Goal */}
+                      {isGoalExpanded && childObjectives.map((obj, objIndex) => {
+                        const childProjects = getChildProjects(obj.id);
+                        const childMetrics = getChildMetrics(obj.id);
+                        const isObjectiveExpanded = expandedObjectives.has(obj.id);
+                        const objPosition = getTimelinePosition(obj, objIndex, 'objective');
+                        
+                        return (
+                          <div key={obj.id} className="space-y-1 ml-6">
+                            {/* Objective Row */}
+                            <div className="flex items-center bg-green-50 hover:bg-green-100 rounded-lg p-2 border border-green-200 transition-colors">
+                              <div className={`${isFullscreen ? 'w-[360px]' : 'w-[264px]'} pr-4`}>
+                                <div className="flex items-center gap-2">
+                                  <div className="w-px h-6 bg-blue-300 -ml-3 mr-1" />
+                                  <button 
+                                    onClick={() => toggleObjective(obj.id)}
+                                    className="p-1 hover:bg-green-200 rounded transition-colors"
+                                  >
+                                    {(childProjects.length > 0 || childMetrics.length > 0) ? (
+                                      isObjectiveExpanded ? <ChevronDown className="h-4 w-4 text-green-600" /> : <ChevronRight className="h-4 w-4 text-green-600" />
+                                    ) : <div className="w-4 h-4" />}
+                                  </button>
+                                  <Crosshair className="h-4 w-4 text-green-600 flex-shrink-0" />
+                                  <div className="flex-1 min-w-0">
+                                    <div className="text-sm font-semibold text-green-800 truncate">{obj.title}</div>
+                                    <div className="flex items-center gap-1 mt-0.5">
+                                      {obj.priority && (
+                                        <Badge className={`text-xs ${obj.priority === 'high' ? 'bg-red-100 text-red-700' : obj.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}`}>
+                                          {obj.priority}
+                                        </Badge>
+                                      )}
+                                      <span className="text-xs text-green-600">{childProjects.length} proj • {childMetrics.length} metrics</span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="flex-1 relative h-8">
+                                <div className="absolute inset-0 bg-green-100/30 rounded-lg" />
+                                <div
+                                  className="absolute h-full rounded-lg flex items-center px-2 text-white text-xs font-medium shadow-md bg-gradient-to-r from-green-500 to-green-600"
+                                  style={{ left: `${objPosition.left}%`, width: `${objPosition.width}%` }}
+                                >
+                                  <Crosshair className="h-3 w-3 mr-1 flex-shrink-0" />
+                                  <span className="truncate">{obj.title}</span>
                                 </div>
                               </div>
                             </div>
-                          </div>
-                          <div className="flex-1 relative h-8">
-                            <div className="absolute inset-0 bg-green-100/50 rounded-lg" />
-                            <div
-                              className={`absolute h-full rounded-lg flex items-center px-3 text-white text-xs font-medium shadow-md ${style.bg}`}
-                              style={{ left: `${position.left}%`, width: `${position.width}%` }}
-                            >
-                              <Icon className="h-3 w-3 mr-1 flex-shrink-0" />
-                              <span className="truncate">{obj.title}</span>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-              
-              {/* Projects Section */}
-              {safeProjects.length > 0 && (
-                <div className="mb-4">
-                  <div className="flex items-center gap-2 mb-2 px-2">
-                    <FolderKanban className="h-4 w-4 text-indigo-600" />
-                    <span className="text-sm font-bold text-indigo-700">Projects ({safeProjects.length})</span>
-                  </div>
-                  <div className="space-y-2">
-                    {safeProjects.map((proj, index) => {
-                      const style = getTypeStyle('project');
-                      const position = getTimelinePosition(proj, index, 'project');
-                      const Icon = style.icon;
-                      
-                      return (
-                        <div key={proj.id} className={`flex items-center bg-indigo-50/50 rounded-lg p-2 border border-indigo-100`}>
-                          <div className={`${isFullscreen ? 'w-80' : 'w-64'} pr-4`}>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1 h-10 rounded-full bg-indigo-500 flex-shrink-0" />
-                              <div className="flex-1 min-w-0">
-                                <div className="text-sm font-semibold text-gray-800 truncate">{proj.title}</div>
-                                <div className="flex items-center gap-2 mt-1">
-                                  <Badge className="text-xs bg-indigo-100 text-indigo-800">Project</Badge>
-                                  {proj.priority && (
-                                    <Badge className={`text-xs ${proj.priority === 'high' ? 'bg-red-100 text-red-700' : proj.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}`}>
-                                      {proj.priority}
-                                    </Badge>
-                                  )}
-                                </div>
+                            
+                            {/* Projects and Metrics under Objective */}
+                            {isObjectiveExpanded && (
+                              <div className="space-y-1 ml-6">
+                                {/* Projects */}
+                                {childProjects.map((proj, projIndex) => {
+                                  const projPosition = getTimelinePosition(proj, projIndex, 'project');
+                                  return (
+                                    <div key={proj.id} className="flex items-center bg-indigo-50 hover:bg-indigo-100 rounded-lg p-2 border border-indigo-200 transition-colors">
+                                      <div className={`${isFullscreen ? 'w-[336px]' : 'w-[240px]'} pr-4`}>
+                                        <div className="flex items-center gap-2">
+                                          <div className="w-px h-4 bg-green-300 -ml-3 mr-1" />
+                                          <FolderKanban className="h-4 w-4 text-indigo-600 flex-shrink-0" />
+                                          <div className="flex-1 min-w-0">
+                                            <div className="text-sm font-medium text-indigo-800 truncate">{proj.title}</div>
+                                            {proj.priority && (
+                                              <Badge className={`text-xs mt-0.5 ${proj.priority === 'high' ? 'bg-red-100 text-red-700' : proj.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}`}>
+                                                {proj.priority}
+                                              </Badge>
+                                            )}
+                                          </div>
+                                        </div>
+                                      </div>
+                                      <div className="flex-1 relative h-6">
+                                        <div className="absolute inset-0 bg-indigo-100/30 rounded-lg" />
+                                        <div
+                                          className="absolute h-full rounded-lg flex items-center px-2 text-white text-xs font-medium shadow-md bg-gradient-to-r from-indigo-500 to-indigo-600"
+                                          style={{ left: `${projPosition.left}%`, width: `${projPosition.width}%` }}
+                                        >
+                                          <FolderKanban className="h-3 w-3 mr-1 flex-shrink-0" />
+                                          <span className="truncate">{proj.title}</span>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                                
+                                {/* Success Metrics as Milestones with Stars */}
+                                {childMetrics.map((metric, metricIndex) => {
+                                  const metricPosition = getTimelinePosition(metric, metricIndex, 'metric');
+                                  return (
+                                    <div key={metric.id} className="flex items-center bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 rounded-lg p-2 border border-amber-300 transition-colors">
+                                      <div className={`${isFullscreen ? 'w-[336px]' : 'w-[240px]'} pr-4`}>
+                                        <div className="flex items-center gap-2">
+                                          <div className="w-px h-4 bg-green-300 -ml-3 mr-1" />
+                                          <Star className="h-4 w-4 text-amber-500 fill-amber-400 flex-shrink-0" />
+                                          <div className="flex-1 min-w-0">
+                                            <div className="text-sm font-medium text-amber-800 truncate">{metric.title}</div>
+                                            {metric.targetValue && (
+                                              <span className="text-xs text-amber-600 font-semibold">Target: {metric.targetValue}</span>
+                                            )}
+                                          </div>
+                                        </div>
+                                      </div>
+                                      <div className="flex-1 relative h-6">
+                                        <div className="absolute inset-0 bg-amber-100/30 rounded-lg" />
+                                        {/* Milestone diamond/star marker */}
+                                        <div
+                                          className="absolute h-8 w-8 -top-1 flex items-center justify-center"
+                                          style={{ left: `${metricPosition.left + metricPosition.width}%`, transform: 'translateX(-50%)' }}
+                                        >
+                                          <div className="relative">
+                                            <Star className="h-6 w-6 text-amber-500 fill-amber-400 drop-shadow-lg" />
+                                            <div className="absolute inset-0 animate-ping">
+                                              <Star className="h-6 w-6 text-amber-300 fill-amber-200 opacity-50" />
+                                            </div>
+                                          </div>
+                                        </div>
+                                        <div
+                                          className="absolute h-1 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 top-2.5"
+                                          style={{ left: `${metricPosition.left}%`, width: `${metricPosition.width}%` }}
+                                        />
+                                      </div>
+                                    </div>
+                                  );
+                                })}
                               </div>
-                            </div>
+                            )}
                           </div>
-                          <div className="flex-1 relative h-8">
-                            <div className="absolute inset-0 bg-indigo-100/50 rounded-lg" />
-                            <div
-                              className={`absolute h-full rounded-lg flex items-center px-3 text-white text-xs font-medium shadow-md ${style.bg}`}
-                              style={{ left: `${position.left}%`, width: `${position.width}%` }}
-                            >
-                              <Icon className="h-3 w-3 mr-1 flex-shrink-0" />
-                              <span className="truncate">{proj.title}</span>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-              
-              {/* Success Metrics Section */}
-              {safeMetrics.length > 0 && (
-                <div className="mb-4">
-                  <div className="flex items-center gap-2 mb-2 px-2">
-                    <TrendingUp className="h-4 w-4 text-orange-600" />
-                    <span className="text-sm font-bold text-orange-700">Success Metrics ({safeMetrics.length})</span>
-                  </div>
-                  <div className="space-y-2">
-                    {safeMetrics.map((metric, index) => {
-                      const style = getTypeStyle('metric');
-                      const position = getTimelinePosition(metric, index, 'metric');
-                      const Icon = style.icon;
-                      
-                      return (
-                        <div key={metric.id} className={`flex items-center bg-orange-50/50 rounded-lg p-2 border border-orange-100`}>
-                          <div className={`${isFullscreen ? 'w-80' : 'w-64'} pr-4`}>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1 h-10 rounded-full bg-orange-500 flex-shrink-0" />
-                              <div className="flex-1 min-w-0">
-                                <div className="text-sm font-semibold text-gray-800 truncate">{metric.title}</div>
-                                <div className="flex items-center gap-2 mt-1">
-                                  <Badge className="text-xs bg-orange-100 text-orange-800">Metric</Badge>
-                                  {metric.targetValue && (
-                                    <span className="text-xs text-orange-600">Target: {metric.targetValue}</span>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex-1 relative h-8">
-                            <div className="absolute inset-0 bg-orange-100/50 rounded-lg" />
-                            <div
-                              className={`absolute h-full rounded-lg flex items-center px-3 text-white text-xs font-medium shadow-md ${style.bg}`}
-                              style={{ left: `${position.left}%`, width: `${position.width}%` }}
-                            >
-                              <Icon className="h-3 w-3 mr-1 flex-shrink-0" />
-                              <span className="truncate">{metric.title}</span>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+              </div>
               
               {/* Legend */}
               <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
@@ -365,8 +368,8 @@ function GanttChartContent({
                     <span className="text-gray-700 dark:text-gray-300">Projects</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 bg-gradient-to-r from-orange-500 to-orange-600 rounded shadow-sm"></div>
-                    <span className="text-gray-700 dark:text-gray-300">Success Metrics</span>
+                    <Star className="h-4 w-4 text-amber-500 fill-amber-400" />
+                    <span className="text-gray-700 dark:text-gray-300">Success Milestones</span>
                   </div>
                 </div>
               </div>
@@ -531,18 +534,17 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
     }
 
     // Create roadmap items from goals and objectives, sorted by priority
+    const priorityOrder: Record<string, number> = { 'high': 0, 'medium': 1, 'low': 2 };
     const goalsByPriority = allGoals
       .filter(goal => goal.type === 'goal')
       .sort((a, b) => {
-        const priorityOrder = { 'high': 0, 'medium': 1, 'low': 2 };
-        return (priorityOrder[a.priority] || 1) - (priorityOrder[b.priority] || 1);
+        return (priorityOrder[a.priority || 'medium'] || 1) - (priorityOrder[b.priority || 'medium'] || 1);
       });
 
     const objectivesByPriority = allGoals
       .filter(goal => goal.type === 'objective')
       .sort((a, b) => {
-        const priorityOrder = { 'high': 0, 'medium': 1, 'low': 2 };
-        return (priorityOrder[a.priority] || 1) - (priorityOrder[b.priority] || 1);
+        return (priorityOrder[a.priority || 'medium'] || 1) - (priorityOrder[b.priority || 'medium'] || 1);
       });
 
     const newRoadmapItems: RoadmapItem[] = [];
