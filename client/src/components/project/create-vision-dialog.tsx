@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 // Create form schema from the insert schema
 const formSchema = insertMasterVisionSchema.extend({
   projectId: z.number().optional(),
+  priority: z.number().optional().default(1),
 }).omit({ 
   createdBy: true // This will be added server-side
 });
@@ -62,7 +63,7 @@ export function CreateVisionDialog({ projectId, trigger, editingVision, onClose,
         visionStatement: editingVision.visionStatement,
         description: editingVision.description || "",
         status: editingVision.status,
-        priority: editingVision.priority,
+        priority: editingVision.priority ?? 1,
       });
     }
   }, [editingVision, form, projectId]);
@@ -197,7 +198,8 @@ export function CreateVisionDialog({ projectId, trigger, editingVision, onClose,
                     <Textarea 
                       placeholder="Additional context, background, or supporting details..."
                       className="min-h-[80px]"
-                      {...field} 
+                      {...field}
+                      value={field.value || ""}
                     />
                   </FormControl>
                   <FormMessage />

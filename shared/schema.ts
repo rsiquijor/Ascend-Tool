@@ -78,6 +78,7 @@ export const masterVisions = pgTable("master_visions", {
   expectedOutcomes: text("expected_outcomes"),
   timeHorizon: varchar("time_horizon", { length: 50 }),
   status: varchar("status", { length: 50 }).default("draft"),
+  priority: integer("priority").default(1),
   createdBy: varchar("created_by").notNull().references(() => users.id),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

@@ -160,10 +160,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const vision = await storage.createMasterVision(visionData);
       console.log("Created vision:", vision);
       res.status(201).json(vision);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error creating master vision:", error);
-      console.error("Error details:", error.message);
-      res.status(400).json({ message: "Failed to create master vision", error: error.message });
+      console.error("Error details:", error?.message);
+      res.status(400).json({ message: "Failed to create master vision", error: error?.message });
     }
   });
 
@@ -192,7 +192,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!vision) {
         return res.status(404).json({ message: "Master vision not found" });
       }
-      if (!await hasProjectAccess(userId, vision.projectId)) {
+      if (vision.projectId && !await hasProjectAccess(userId, vision.projectId)) {
         return res.status(403).json({ message: "Access denied" });
       }
       res.json(vision);
@@ -210,7 +210,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!vision) {
         return res.status(404).json({ message: "Master vision not found" });
       }
-      if (!await hasProjectAccess(userId, vision.projectId)) {
+      if (vision.projectId && !await hasProjectAccess(userId, vision.projectId)) {
         return res.status(403).json({ message: "Access denied" });
       }
       const updates = insertMasterVisionSchema.partial().parse(req.body);
@@ -230,7 +230,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!vision) {
         return res.status(404).json({ message: "Master vision not found" });
       }
-      if (!await hasProjectAccess(userId, vision.projectId)) {
+      if (vision.projectId && !await hasProjectAccess(userId, vision.projectId)) {
         return res.status(403).json({ message: "Access denied" });
       }
       const updates = insertMasterVisionSchema.partial().parse(req.body);
@@ -250,7 +250,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!vision) {
         return res.status(404).json({ message: "Master vision not found" });
       }
-      if (!await hasProjectAccess(userId, vision.projectId)) {
+      if (vision.projectId && !await hasProjectAccess(userId, vision.projectId)) {
         return res.status(403).json({ message: "Access denied" });
       }
       await storage.deleteMasterVision(visionId);
@@ -270,7 +270,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Verify access via master vision
       if (masterVisionId) {
         const masterVision = await storage.getMasterVision(masterVisionId);
-        if (!masterVision || !await hasProjectAccess(userId, masterVision.projectId)) {
+        if (!masterVision || (masterVision.projectId && !await hasProjectAccess(userId, masterVision.projectId))) {
           return res.status(403).json({ message: "Access denied" });
         }
       }
@@ -297,7 +297,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       
       const masterVision = await storage.getMasterVision(masterVisionId);
-      if (!masterVision || !await hasProjectAccess(userId, masterVision.projectId)) {
+      if (!masterVision || (masterVision.projectId && !await hasProjectAccess(userId, masterVision.projectId))) {
         return res.status(403).json({ message: "Access denied" });
       }
       
@@ -316,7 +316,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       
       const masterVision = await storage.getMasterVision(masterVisionId);
-      if (!masterVision || !await hasProjectAccess(userId, masterVision.projectId)) {
+      if (!masterVision || (masterVision.projectId && !await hasProjectAccess(userId, masterVision.projectId))) {
         return res.status(403).json({ message: "Access denied" });
       }
       
@@ -404,7 +404,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       if (goal.masterVisionId) {
         const masterVision = await storage.getMasterVision(goal.masterVisionId);
-        if (!masterVision || !await hasProjectAccess(userId, masterVision.projectId)) {
+        if (!masterVision || (masterVision.projectId && !await hasProjectAccess(userId, masterVision.projectId))) {
           return res.status(403).json({ message: "Access denied" });
         }
       }
@@ -426,7 +426,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       if (goal.masterVisionId) {
         const masterVision = await storage.getMasterVision(goal.masterVisionId);
-        if (!masterVision || !await hasProjectAccess(userId, masterVision.projectId)) {
+        if (!masterVision || (masterVision.projectId && !await hasProjectAccess(userId, masterVision.projectId))) {
           return res.status(403).json({ message: "Access denied" });
         }
       }
@@ -458,7 +458,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       if (goal.masterVisionId) {
         const masterVision = await storage.getMasterVision(goal.masterVisionId);
-        if (!masterVision || !await hasProjectAccess(userId, masterVision.projectId)) {
+        if (!masterVision || (masterVision.projectId && !await hasProjectAccess(userId, masterVision.projectId))) {
           return res.status(403).json({ message: "Access denied" });
         }
       }
@@ -522,9 +522,9 @@ Provide a well-structured response with markdown formatting for readability.
       console.log("OpenAI response:", response);
       
       res.json({ response });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error getting chat response:", error);
-      res.status(500).json({ message: "Failed to get AI response", error: error.message });
+      res.status(500).json({ message: "Failed to get AI response", error: error?.message });
     }
   });
 
@@ -572,7 +572,7 @@ Provide a well-structured response with markdown formatting for readability.
         if (assessments.length > 0) {
           context.push(`\n**Recent Assessment:**`);
           const latest = assessments[assessments.length - 1];
-          context.push(`- Category: ${latest.category}, Score: ${latest.score}/5`);
+          context.push(`- Overall Score: ${latest.overallScore || 0}%, People: ${latest.peopleScore || 0}%, Process: ${latest.processScore || 0}%, Technology: ${latest.technologyScore || 0}%`);
           if (latest.recommendations) {
             context.push(`- Key Recommendations: ${latest.recommendations.slice(0, 100)}...`);
           }
@@ -596,7 +596,7 @@ Provide a well-structured response with markdown formatting for readability.
           if (openIssues.length > 0) {
             context.push(`\n**Open Issues (${openIssues.length}):**`);
             openIssues.slice(0, 2).forEach(issue => {
-              context.push(`- ${issue.title} (${issue.priority} priority)`);
+              context.push(`- ${issue.title} (${issue.type || 'issue'})`);
             });
           }
         }
@@ -710,7 +710,7 @@ Provide a well-structured response with markdown formatting for readability.
       const userId = req.user.claims.sub;
       const item = await storage.getRoadmapItem(itemId);
       if (!item) return res.status(404).json({ message: "Roadmap item not found" });
-      if (!await hasProjectAccess(userId, item.projectId)) {
+      if (item.projectId && !await hasProjectAccess(userId, item.projectId)) {
         return res.status(403).json({ message: "Access denied" });
       }
       const updates = insertRoadmapItemSchema.partial().parse(req.body);
@@ -728,7 +728,7 @@ Provide a well-structured response with markdown formatting for readability.
       const userId = req.user.claims.sub;
       const item = await storage.getRoadmapItem(itemId);
       if (!item) return res.status(404).json({ message: "Roadmap item not found" });
-      if (!await hasProjectAccess(userId, item.projectId)) {
+      if (item.projectId && !await hasProjectAccess(userId, item.projectId)) {
         return res.status(403).json({ message: "Access denied" });
       }
       await storage.deleteRoadmapItem(itemId);
@@ -809,7 +809,7 @@ Provide a well-structured response with markdown formatting for readability.
       const userId = req.user.claims.sub;
       const option = await storage.getSolutionOption(optionId);
       if (!option) return res.status(404).json({ message: "Solution option not found" });
-      if (!await hasProjectAccess(userId, option.projectId)) {
+      if (option.projectId && !await hasProjectAccess(userId, option.projectId)) {
         return res.status(403).json({ message: "Access denied" });
       }
       const updates = insertSolutionOptionSchema.partial().parse(req.body);
@@ -827,7 +827,7 @@ Provide a well-structured response with markdown formatting for readability.
       const userId = req.user.claims.sub;
       const option = await storage.getSolutionOption(optionId);
       if (!option) return res.status(404).json({ message: "Solution option not found" });
-      if (!await hasProjectAccess(userId, option.projectId)) {
+      if (option.projectId && !await hasProjectAccess(userId, option.projectId)) {
         return res.status(403).json({ message: "Access denied" });
       }
       await storage.deleteSolutionOption(optionId);
@@ -876,7 +876,7 @@ Provide a well-structured response with markdown formatting for readability.
       const userId = req.user.claims.sub;
       const okr = await storage.getOKR(okrId);
       if (!okr) return res.status(404).json({ message: "OKR not found" });
-      if (!await hasProjectAccess(userId, okr.projectId)) {
+      if (okr.projectId && !await hasProjectAccess(userId, okr.projectId)) {
         return res.status(403).json({ message: "Access denied" });
       }
       const updates = insertOKRSchema.partial().parse(req.body);
@@ -894,7 +894,7 @@ Provide a well-structured response with markdown formatting for readability.
       const userId = req.user.claims.sub;
       const okr = await storage.getOKR(okrId);
       if (!okr) return res.status(404).json({ message: "OKR not found" });
-      if (!await hasProjectAccess(userId, okr.projectId)) {
+      if (okr.projectId && !await hasProjectAccess(userId, okr.projectId)) {
         return res.status(403).json({ message: "Access denied" });
       }
       await storage.deleteOKR(okrId);
@@ -1760,7 +1760,8 @@ Provide a well-structured response with markdown formatting for readability.
         title: masterVision.title,
         description: masterVision.description || null,
         visionStatement: masterVision.visionStatement || "",
-        priority: masterVision.priority || "high",
+        priority: typeof masterVision.priority === 'number' ? masterVision.priority : 1,
+        createdBy: userId,
       });
       
       // Combine all items from archive
