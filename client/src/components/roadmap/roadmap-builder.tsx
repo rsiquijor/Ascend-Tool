@@ -380,8 +380,8 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
                 size="sm"
               >
                 <Calendar className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                <span className="hidden sm:inline">Build Roadmap</span>
-                <span className="sm:hidden">Build</span>
+                <span className="hidden sm:inline">Build Roadmap with AI</span>
+                <span className="sm:hidden">AI Build</span>
               </Button>
               <Button 
                 onClick={() => setViewMode(viewMode === "list" ? "gantt" : "list")}
