@@ -553,17 +553,22 @@ Provide a well-structured response with markdown formatting for readability.
   // Assessment routes
   app.post('/api/assessments', isAuthenticated, async (req: any, res) => {
     try {
+      console.log("Creating assessment with body:", req.body);
       const userId = req.user.claims.sub;
       const { projectId } = req.body;
       if (projectId && !await hasProjectAccess(userId, projectId)) {
         return res.status(403).json({ message: "Access denied" });
       }
       const assessmentData = insertAssessmentSchema.parse({ ...req.body, createdBy: userId });
+      console.log("Parsed assessment data:", assessmentData);
       const assessment = await storage.createAssessment(assessmentData);
+      console.log("Assessment created:", assessment);
       res.status(201).json(assessment);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error creating assessment:", error);
-      res.status(400).json({ message: "Failed to create assessment" });
+      console.error("Error message:", error?.message);
+      console.error("Error issues:", error?.issues || error?.errors);
+      res.status(400).json({ message: "Failed to create assessment", error: error?.message });
     }
   });
 

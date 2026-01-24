@@ -30,12 +30,15 @@ export default function Assess() {
 
   const saveAssessmentMutation = useMutation({
     mutationFn: async (scores: AssessmentScores) => {
-      const response = await apiRequest("POST", `/api/assessments`, {
-        projectId,
-        peopleScore: scores.people,
-        processScore: scores.processes,
-        technologyScore: scores.technology,
-        overallScore: scores.overall
+      const response = await apiRequest(`/api/assessments`, {
+        method: "POST",
+        body: JSON.stringify({
+          projectId,
+          peopleScore: scores.people,
+          processScore: scores.processes,
+          technologyScore: scores.technology,
+          overallScore: scores.overall
+        })
       });
       return response.json();
     },
