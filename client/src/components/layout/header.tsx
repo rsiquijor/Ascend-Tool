@@ -172,7 +172,7 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
       const text = await file.text();
       const archiveData = JSON.parse(text);
       
-      if (!archiveData.vision || !archiveData.metadata) {
+      if (!archiveData.masterVision || !archiveData.metadata) {
         throw new Error("Invalid archive file format");
       }
 
@@ -186,7 +186,7 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
       
       toast({
         title: "Vision Restored",
-        description: `Successfully restored "${archiveData.vision.title}" with ${archiveData.goals?.length || 0} goals.`,
+        description: `Successfully restored "${archiveData.masterVision.title}" with ${archiveData.goals?.length || 0} goals.`,
       });
       
       // Reset file input

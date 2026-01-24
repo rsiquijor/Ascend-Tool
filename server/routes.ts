@@ -1734,9 +1734,9 @@ Provide a well-structured response with markdown formatting for readability.
   app.post('/api/restore-archive', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { vision, goals, metadata } = req.body;
+      const { masterVision, goals, objectives, metrics, projects: archivedProjects, metadata } = req.body;
       
-      if (!vision || !metadata) {
+      if (!masterVision || !metadata) {
         return res.status(400).json({ message: "Invalid archive format" });
       }
       
@@ -1757,38 +1757,45 @@ Provide a well-structured response with markdown formatting for readability.
       // Create the master vision
       const newVision = await storage.createMasterVision({
         projectId,
-        title: vision.title,
-        description: vision.description || null,
-        visionStatement: vision.visionStatement || "",
-        priority: vision.priority || "high",
+        title: masterVision.title,
+        description: masterVision.description || null,
+        visionStatement: masterVision.visionStatement || "",
+        priority: masterVision.priority || "high",
       });
       
-      // Create goals if they exist
-      if (goals && Array.isArray(goals)) {
+      // Combine all items from archive
+      const allItems = [
+        ...(goals || []),
+        ...(objectives || []),
+        ...(metrics || []),
+        ...(archivedProjects || []),
+      ];
+      
+      if (allItems.length > 0) {
         const goalIdMap = new Map<number, number>(); // old id -> new id
         
-        // First pass: create goals without parent references
-        for (const goal of goals) {
-          const newGoal = await storage.createVisionGoal({
+        // First pass: create all items without parent references
+        for (const item of allItems) {
+          const newItem = await storage.createVisionGoal({
             masterVisionId: newVision.id,
-            title: goal.title,
-            description: goal.description || null,
-            type: goal.type || "goal",
-            status: goal.status || "not_started",
-            priority: goal.priority || "medium",
-            targetDate: goal.targetDate ? new Date(goal.targetDate) : null,
+            title: item.title,
+            description: item.description || null,
+            type: item.type || "goal",
+            status: item.status || "not_started",
+            priority: item.priority || "medium",
+            targetDate: item.targetDate ? new Date(item.targetDate) : null,
             parentGoalId: null, // Set to null initially
           });
-          goalIdMap.set(goal.id, newGoal.id);
+          goalIdMap.set(item.id, newItem.id);
         }
         
         // Second pass: update parent references
-        for (const goal of goals) {
-          if (goal.parentGoalId && goalIdMap.has(goal.parentGoalId)) {
-            const newGoalId = goalIdMap.get(goal.id);
-            const newParentId = goalIdMap.get(goal.parentGoalId);
-            if (newGoalId && newParentId) {
-              await storage.updateVisionGoal(newGoalId, {
+        for (const item of allItems) {
+          if (item.parentGoalId && goalIdMap.has(item.parentGoalId)) {
+            const newItemId = goalIdMap.get(item.id);
+            const newParentId = goalIdMap.get(item.parentGoalId);
+            if (newItemId && newParentId) {
+              await storage.updateVisionGoal(newItemId, {
                 parentGoalId: newParentId,
               });
             }
