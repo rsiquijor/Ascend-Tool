@@ -222,7 +222,7 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
               trigger={
                 <Button className="bg-primary text-white hover:bg-blue-700" size="sm">
                   <Plus className="h-4 w-4 sm:mr-2" />
-                  <span className="hidden sm:inline">Create New Vision</span>
+                  <span className="hidden sm:inline">Create Master Vision</span>
                 </Button>
               }
             />

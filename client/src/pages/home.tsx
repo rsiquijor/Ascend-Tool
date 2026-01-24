@@ -106,9 +106,9 @@ export default function Home() {
         <CardHeader>
           <CardTitle className="flex items-center">
             <Activity className="h-5 w-5 mr-2" />
-            ASCEND Framework Steps:
+            ASCEND Framework Dashboard:
           </CardTitle>
-          <CardDescription>Six structured phases to help you drive towards a successful transformation journey and create real value.  </CardDescription>
+          <CardDescription>Six steps to guide your towards a successful transformation journey and create real value.  </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
