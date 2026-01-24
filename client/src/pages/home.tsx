@@ -24,7 +24,9 @@ import {
   BarChart3,
   UserCheck,
   Settings,
-  Cpu
+  Cpu,
+  Briefcase,
+  Award
 } from "lucide-react";
 import type { MasterVision, VisionGoal, Assessment } from "@shared/schema";
 
@@ -277,6 +279,94 @@ export default function Home() {
                   </Link>
                 </div>
               )}
+            </div>
+
+            {/* Projects */}
+            <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 dark:from-indigo-900/30 dark:to-indigo-800/30 rounded-xl p-6 border border-indigo-200 dark:border-indigo-700 min-h-[180px]">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center">
+                  <div className="w-10 h-10 bg-indigo-200 dark:bg-indigo-800 rounded-lg flex items-center justify-center mr-3">
+                    <Briefcase className="h-6 w-6 text-indigo-600 dark:text-indigo-300" />
+                  </div>
+                  <span className="text-lg font-semibold text-indigo-900 dark:text-indigo-100">Projects</span>
+                </div>
+                <Link href="/execute">
+                  <Badge variant="outline" className="cursor-pointer hover:bg-indigo-200 dark:hover:bg-indigo-800 px-3 py-1">View All</Badge>
+                </Link>
+              </div>
+              {(() => {
+                const projects = visionGoals?.filter(g => g.type === 'project') || [];
+                return projects.length > 0 ? (
+                  <div className="mt-4">
+                    <div className="flex items-baseline mb-3">
+                      <span className="text-4xl font-bold text-indigo-600 dark:text-indigo-300 mr-2">{projects.length}</span>
+                      <span className="text-base text-indigo-700 dark:text-indigo-400">active projects</span>
+                    </div>
+                    <div className="space-y-2">
+                      {projects.slice(0, 3).map(project => (
+                        <p key={project.id} className="text-base text-indigo-700 dark:text-indigo-400">• {project.title}</p>
+                      ))}
+                      {projects.length > 3 && (
+                        <p className="text-sm text-indigo-600 dark:text-indigo-500 font-medium">+{projects.length - 3} more projects</p>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-6">
+                    <p className="text-base text-indigo-600 dark:text-indigo-400 mb-4">No projects defined yet</p>
+                    <Link href="/strategize">
+                      <Button variant="outline" className="border-indigo-300 text-indigo-600 hover:bg-indigo-100">
+                        <Plus className="h-4 w-4 mr-2" />
+                        Add Projects
+                      </Button>
+                    </Link>
+                  </div>
+                );
+              })()}
+            </div>
+
+            {/* Results */}
+            <div className="bg-gradient-to-br from-teal-50 to-teal-100 dark:from-teal-900/30 dark:to-teal-800/30 rounded-xl p-6 border border-teal-200 dark:border-teal-700 min-h-[180px]">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center">
+                  <div className="w-10 h-10 bg-teal-200 dark:bg-teal-800 rounded-lg flex items-center justify-center mr-3">
+                    <Award className="h-6 w-6 text-teal-600 dark:text-teal-300" />
+                  </div>
+                  <span className="text-lg font-semibold text-teal-900 dark:text-teal-100">Results</span>
+                </div>
+                <Link href="/deliver">
+                  <Badge variant="outline" className="cursor-pointer hover:bg-teal-200 dark:hover:bg-teal-800 px-3 py-1">View All</Badge>
+                </Link>
+              </div>
+              {(() => {
+                const metrics = visionGoals?.filter(g => g.type === 'metric') || [];
+                return metrics.length > 0 ? (
+                  <div className="mt-4">
+                    <div className="flex items-baseline mb-3">
+                      <span className="text-4xl font-bold text-teal-600 dark:text-teal-300 mr-2">{metrics.length}</span>
+                      <span className="text-base text-teal-700 dark:text-teal-400">success metrics</span>
+                    </div>
+                    <div className="space-y-2">
+                      {metrics.slice(0, 3).map(metric => (
+                        <p key={metric.id} className="text-base text-teal-700 dark:text-teal-400">• {metric.title}</p>
+                      ))}
+                      {metrics.length > 3 && (
+                        <p className="text-sm text-teal-600 dark:text-teal-500 font-medium">+{metrics.length - 3} more metrics</p>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-6">
+                    <p className="text-base text-teal-600 dark:text-teal-400 mb-4">No results tracked yet</p>
+                    <Link href="/deliver">
+                      <Button variant="outline" className="border-teal-300 text-teal-600 hover:bg-teal-100">
+                        <Plus className="h-4 w-4 mr-2" />
+                        Track Results
+                      </Button>
+                    </Link>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </CardContent>
