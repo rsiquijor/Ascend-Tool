@@ -98,7 +98,7 @@ export default function Home() {
       {/* Header */}
       <div className="flex justify-between items-center font-extrabold">
         <div>
-          <p className="text-gray-600 dark:text-gray-300">Your vision’s lever. Your transformation’s fulcrum. Evolve.  Disrupt.  ASCEND.</p>
+          <p className="text-gray-600 dark:text-gray-300">A clear is the organization's North Star towards a result-based execution.</p>
         </div>
         <CreateVisionDialog 
           projectId={projectId}
