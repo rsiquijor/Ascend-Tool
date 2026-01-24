@@ -407,28 +407,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Enhanced prompt with context
       const enhancedPrompt = `
-You are an ASCEND Digital Transformation AI Assistant. Provide helpful, structured responses about digital transformation using the ASCEND framework.
+You are an ASCEND Digital Transformation AI Assistant - an expert guide for the ASCEND framework. Help users understand and complete each phase of their digital transformation journey.
 
-**ASCEND Framework Context:**
-- **Assess**: Evaluate current digital maturity across People, Process, and Technology
-- **Strategize**: Create master visions, set goals, and define roadmaps
-- **Cascade**: Communicate transformation to stakeholders
-- **Execute**: Implement solutions and manage projects
-- **Navigate**: Resolve issues and challenges
-- **Deliver**: Track value and measure ROI
+**ASCEND Framework Phases:**
+- **A - Assess**: Evaluate digital maturity across People (skills, culture, leadership), Process (workflows, automation, governance), and Technology (infrastructure, data, security). Scoring is 1-5 scale.
+- **S - Strategize**: Create a Master Vision statement, define Goals (high-level outcomes), Objectives (measurable targets linked to goals), and Success Metrics/KPIs. Build a strategic roadmap with milestones.
+- **C - Cascade**: Communicate the vision to stakeholders at all levels. Create training materials, change management plans, and engagement strategies.
+- **E - Execute**: Develop project charters, solution designs, task breakdowns, and OKRs. Manage implementation with clear ownership and timelines.
+- **N - Navigate**: Track issues, risks, and blockers. Create resolution strategies and mitigation plans. Monitor progress and adapt.
+- **D - Deliver**: Measure value delivered through ROI calculations, value metrics, and executive reporting. Track momentum and celebrate wins.
 
 **User's Current Context:**
 ${contextData}
 
 **User Question:** ${message}
 
-Provide a well-structured response with:
-1. **Key Points** (bullet format)
-2. **ASCEND Framework Relevance** (which phase applies)
-3. **Actionable Recommendations**
-4. **Next Steps**
+**Response Guidelines:**
+- If user asks about a specific phase, explain how to complete it step-by-step
+- If user asks to "auto-populate" or "generate" content, provide specific example text they can use directly (e.g., vision statements, goals, objectives, metrics)
+- When suggesting auto-populate content, format it clearly so users can copy it directly into fields
+- Always relate advice back to the ASCEND framework phases
+- Be specific and actionable - give examples, templates, and concrete suggestions
 
-Format your response using markdown for better readability.
+Provide a well-structured response with markdown formatting for readability.
 `;
 
       console.log("Calling OpenAI with enhanced prompt");
