@@ -8,7 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar, Plus, Edit, Trash2, Clock, DollarSign, Users, BarChart3, Upload, Target, Crosshair, FolderKanban, TrendingUp, ChevronDown, ChevronUp } from "lucide-react";
+import { Calendar, Plus, Edit, Trash2, Clock, DollarSign, Users, BarChart3, Upload, Target, Crosshair, FolderKanban, TrendingUp, ChevronDown, ChevronUp, Maximize2, X } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import type { MasterVision, VisionGoal } from "@shared/schema";
 import * as XLSX from "xlsx";
 import { CreateVisionGoalDialog } from "@/components/project/create-vision-goal-dialog";
@@ -30,6 +31,192 @@ interface RoadmapItem {
 
 interface RoadmapBuilderProps {
   projectId: number;
+}
+
+interface GanttChartContentProps {
+  roadmapItems: RoadmapItem[];
+  getDateRange: () => { start: Date; end: Date };
+  getMonthLabels: () => { label: string; position: number }[];
+  calculatePosition: (startDate: string, endDate: string, rangeStart: Date, rangeEnd: Date) => { left: number; width: number };
+  getPriorityColor: (priority: string) => string;
+  onFullscreen: () => void;
+  isFullscreen: boolean;
+}
+
+function GanttChartContent({ 
+  roadmapItems, 
+  getDateRange, 
+  getMonthLabels,
+  calculatePosition, 
+  getPriorityColor,
+  onFullscreen,
+  isFullscreen 
+}: GanttChartContentProps) {
+  const monthLabels = getMonthLabels();
+  
+  return (
+    <div className="space-y-4">
+      <div className={`bg-gradient-to-br from-slate-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 ${isFullscreen ? 'p-6' : 'p-4'} rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm`}>
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-purple-100 dark:bg-purple-900 rounded-lg">
+              <BarChart3 className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+            </div>
+            <div>
+              <h3 className="font-bold text-lg text-gray-800 dark:text-gray-200">Project Timeline</h3>
+              <p className="text-sm text-gray-500">{roadmapItems.length} initiatives | Total: ${roadmapItems.reduce((sum, item) => sum + item.estimatedCost, 0).toLocaleString()}</p>
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onFullscreen}
+            className="flex items-center gap-2"
+          >
+            {isFullscreen ? <X className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            {isFullscreen ? 'Close' : 'Full Screen'}
+          </Button>
+        </div>
+        
+        {roadmapItems.length === 0 ? (
+          <div className="text-center text-gray-500 py-12 bg-white dark:bg-gray-800 rounded-lg border-2 border-dashed border-gray-300">
+            <BarChart3 className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+            <p className="font-medium">No initiatives to display</p>
+            <p className="mt-2 text-sm">Click "Build Roadmap with AI" to generate from your goals</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <div className={`${isFullscreen ? 'min-w-[1200px]' : 'min-w-[900px]'}`}>
+              {/* Timeline Header with Month Labels */}
+              <div className="flex border-b-2 border-purple-200 dark:border-purple-800 mb-2 pb-2">
+                <div className={`${isFullscreen ? 'w-72' : 'w-56'} font-bold text-sm text-gray-700 dark:text-gray-300 p-2 flex items-center gap-2`}>
+                  <Clock className="h-4 w-4" />
+                  Initiative Details
+                </div>
+                <div className="flex-1 relative">
+                  {/* Month markers */}
+                  <div className="relative h-8">
+                    {monthLabels.map((month, idx) => (
+                      <div 
+                        key={idx}
+                        className="absolute text-xs font-semibold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/50 px-2 py-1 rounded-full"
+                        style={{ left: `${month.position}%`, transform: 'translateX(-50%)' }}
+                      >
+                        {month.label}
+                      </div>
+                    ))}
+                  </div>
+                  {/* Timeline grid lines */}
+                  <div className="h-2 bg-gradient-to-r from-purple-100 via-purple-50 to-purple-100 dark:from-purple-900/30 dark:via-purple-800/20 dark:to-purple-900/30 rounded-full relative">
+                    {monthLabels.map((month, idx) => (
+                      <div 
+                        key={idx}
+                        className="absolute h-full w-px bg-purple-300 dark:bg-purple-700"
+                        style={{ left: `${month.position}%` }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+              
+              {/* GANTT Bars */}
+              <div className="space-y-2">
+                {roadmapItems.map((item, index) => {
+                  const dateRange = getDateRange();
+                  const position = calculatePosition(item.startDate, item.endDate, dateRange.start, dateRange.end);
+                  const durationDays = Math.ceil((new Date(item.endDate).getTime() - new Date(item.startDate).getTime()) / (1000 * 60 * 60 * 24));
+                  
+                  return (
+                    <div 
+                      key={item.id} 
+                      className={`flex items-center ${index % 2 === 0 ? 'bg-white dark:bg-gray-800' : 'bg-gray-50 dark:bg-gray-850'} rounded-lg p-2 hover:shadow-md transition-shadow border border-gray-100 dark:border-gray-700`}
+                    >
+                      <div className={`${isFullscreen ? 'w-72' : 'w-56'} pr-4`}>
+                        <div className="flex items-start gap-2">
+                          <div className={`w-1 h-12 rounded-full flex-shrink-0 ${
+                            item.priority === 'high' ? 'bg-red-500' :
+                            item.priority === 'medium' ? 'bg-amber-500' : 'bg-emerald-500'
+                          }`} />
+                          <div className="flex-1 min-w-0">
+                            <div className="text-sm font-semibold text-gray-800 dark:text-gray-200 truncate">{item.title}</div>
+                            <div className="flex flex-wrap gap-1 mt-1">
+                              <Badge className={`text-xs ${getPriorityColor(item.priority)}`}>
+                                {item.priority}
+                              </Badge>
+                              <Badge variant="outline" className="text-xs bg-white dark:bg-gray-800">
+                                {item.category}
+                              </Badge>
+                            </div>
+                            <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
+                              <span className="flex items-center gap-1">
+                                <DollarSign className="h-3 w-3" />
+                                ${item.estimatedCost.toLocaleString()}
+                              </span>
+                              <span>•</span>
+                              <span>{durationDays} days</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex-1 relative h-10">
+                        {/* Background track */}
+                        <div className="absolute inset-0 bg-gray-100 dark:bg-gray-700/50 rounded-lg">
+                          {/* Month grid lines on track */}
+                          {monthLabels.map((month, idx) => (
+                            <div 
+                              key={idx}
+                              className="absolute h-full w-px bg-gray-200 dark:bg-gray-600"
+                              style={{ left: `${month.position}%` }}
+                            />
+                          ))}
+                        </div>
+                        {/* Progress bar */}
+                        <div
+                          className={`absolute h-full rounded-lg flex items-center px-3 text-white text-xs font-medium shadow-md transition-all hover:scale-[1.02] cursor-pointer ${
+                            item.priority === 'high' ? 'bg-gradient-to-r from-red-500 to-red-600' :
+                            item.priority === 'medium' ? 'bg-gradient-to-r from-amber-500 to-amber-600' : 
+                            'bg-gradient-to-r from-emerald-500 to-emerald-600'
+                          }`}
+                          style={{
+                            left: `${position.left}%`,
+                            width: `${Math.max(position.width, 5)}%`
+                          }}
+                          title={`${item.title}\n${item.startDate} to ${item.endDate}\n$${item.estimatedCost.toLocaleString()}`}
+                        >
+                          <span className="truncate drop-shadow-sm">
+                            {item.title}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              
+              {/* Legend */}
+              <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+                <div className="flex flex-wrap items-center gap-6 text-sm">
+                  <span className="font-semibold text-gray-600 dark:text-gray-400">Priority:</span>
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 bg-gradient-to-r from-red-500 to-red-600 rounded shadow-sm"></div>
+                    <span className="text-gray-700 dark:text-gray-300">High</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 bg-gradient-to-r from-amber-500 to-amber-600 rounded shadow-sm"></div>
+                    <span className="text-gray-700 dark:text-gray-300">Medium</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 bg-gradient-to-r from-emerald-500 to-emerald-600 rounded shadow-sm"></div>
+                    <span className="text-gray-700 dark:text-gray-300">Low</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
@@ -91,7 +278,29 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
   const [editingItem, setEditingItem] = useState<RoadmapItem | null>(null);
   const [showStrategicOverview, setShowStrategicOverview] = useState(true);
   const [editingVisionGoal, setEditingVisionGoal] = useState<VisionGoal | null>(null);
+  const [ganttFullscreen, setGanttFullscreen] = useState(false);
   const queryClient = useQueryClient();
+
+  // Generate month labels for timeline
+  const getMonthLabels = () => {
+    const { start, end } = getDateRange();
+    const months: { label: string; position: number }[] = [];
+    const totalDays = Math.max(1, (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+    
+    const current = new Date(start);
+    current.setDate(1);
+    
+    while (current <= end) {
+      const dayOffset = (current.getTime() - start.getTime()) / (1000 * 60 * 60 * 24);
+      const position = Math.max(0, (dayOffset / totalDays) * 100);
+      months.push({
+        label: current.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }),
+        position
+      });
+      current.setMonth(current.getMonth() + 1);
+    }
+    return months;
+  };
 
   // Categorize vision goals by type
   const goals = allGoals.filter(g => g.type === 'goal');
@@ -706,92 +915,41 @@ export default function RoadmapBuilder({ projectId }: RoadmapBuilderProps) {
           )}
 
           {viewMode === "gantt" && (
-            <div className="space-y-4">
-              <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
-                <h3 className="font-semibold mb-4">GANTT Chart View</h3>
-                {roadmapItems.length === 0 ? (
-                  <div className="text-center text-gray-500 py-8">
-                    <p>No initiatives to display.</p>
-                    <p className="mt-2 text-sm">Click "Upload Excel" to import initiatives or "Build Roadmap" to generate from your goals.</p>
-                  </div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <div className="min-w-[800px]">
-                      {/* Timeline Header */}
-                      <div className="flex border-b border-gray-200 dark:border-gray-700 mb-4">
-                        <div className="w-48 font-semibold text-sm p-2">Initiative</div>
-                        <div className="flex-1 relative">
-                          <div className="flex justify-between text-xs text-gray-500 mb-2 px-2">
-                            <span>{getDateRange().start.toLocaleDateString()}</span>
-                            <span>{getDateRange().end.toLocaleDateString()}</span>
-                          </div>
-                          <div className="h-6 bg-gray-100 dark:bg-gray-700 rounded"></div>
-                        </div>
-                      </div>
-                      
-                      {/* GANTT Bars */}
-                      <div className="space-y-3">
-                        {roadmapItems.map((item) => {
-                          const dateRange = getDateRange();
-                          const position = calculatePosition(item.startDate, item.endDate, dateRange.start, dateRange.end);
-                          
-                          return (
-                            <div key={item.id} className="flex items-center">
-                              <div className="w-48 pr-4">
-                                <div className="text-sm font-medium truncate">{item.title}</div>
-                                <div className="flex space-x-1 mt-1">
-                                  <Badge className={`text-xs ${getPriorityColor(item.priority)}`}>
-                                    {item.priority}
-                                  </Badge>
-                                  <Badge variant="outline" className="text-xs">
-                                    {item.category}
-                                  </Badge>
-                                </div>
-                              </div>
-                              <div className="flex-1 relative h-8">
-                                <div className="absolute inset-0 bg-gray-100 dark:bg-gray-700 rounded"></div>
-                                <div
-                                  className={`absolute h-full rounded flex items-center px-2 text-white text-xs font-medium ${
-                                    item.priority === 'high' ? 'bg-red-500' :
-                                    item.priority === 'medium' ? 'bg-yellow-500' : 'bg-green-500'
-                                  }`}
-                                  style={{
-                                    left: `${position.left}%`,
-                                    width: `${Math.max(position.width, 2)}%`
-                                  }}
-                                >
-                                  <span className="truncate">
-                                    {item.title} - ${item.estimatedCost.toLocaleString()}
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                      
-                      {/* Legend */}
-                      <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
-                        <div className="flex space-x-6 text-sm">
-                          <div className="flex items-center space-x-2">
-                            <div className="w-4 h-4 bg-red-500 rounded"></div>
-                            <span>High Priority</span>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <div className="w-4 h-4 bg-yellow-500 rounded"></div>
-                            <span>Medium Priority</span>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <div className="w-4 h-4 bg-green-500 rounded"></div>
-                            <span>Low Priority</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+            <>
+              <GanttChartContent 
+                roadmapItems={roadmapItems}
+                getDateRange={getDateRange}
+                getMonthLabels={getMonthLabels}
+                calculatePosition={calculatePosition}
+                getPriorityColor={getPriorityColor}
+                onFullscreen={() => setGanttFullscreen(true)}
+                isFullscreen={false}
+              />
+              
+              {/* Fullscreen GANTT Dialog */}
+              <Dialog open={ganttFullscreen} onOpenChange={setGanttFullscreen}>
+                <DialogContent className="max-w-[95vw] w-[95vw] max-h-[95vh] h-[95vh] overflow-auto">
+                  <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2">
+                      <BarChart3 className="h-5 w-5 text-purple-600" />
+                      GANTT Chart - Full View
+                    </DialogTitle>
+                    <DialogDescription>
+                      Interactive timeline view of all initiatives
+                    </DialogDescription>
+                  </DialogHeader>
+                  <GanttChartContent 
+                    roadmapItems={roadmapItems}
+                    getDateRange={getDateRange}
+                    getMonthLabels={getMonthLabels}
+                    calculatePosition={calculatePosition}
+                    getPriorityColor={getPriorityColor}
+                    onFullscreen={() => setGanttFullscreen(false)}
+                    isFullscreen={true}
+                  />
+                </DialogContent>
+              </Dialog>
+            </>
           )}
         </CardContent>
       </Card>
