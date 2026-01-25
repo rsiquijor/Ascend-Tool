@@ -13,7 +13,7 @@ import { CreateDocumentDialog } from "@/components/project/create-document-dialo
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import type { BusinessCase } from "@shared/schema";
+import type { BusinessCase, Project } from "@shared/schema";
 import { 
   Share2, 
   Users, 
@@ -34,16 +34,21 @@ import {
 } from "lucide-react";
 
 export default function Cascade() {
-  // For demo purposes, using project ID 2. In real app, this would come from route params
-  const projectId = 2;
   const [activeTab, setActiveTab] = useState("overview");
   const [showTrainingDialog, setShowTrainingDialog] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
+  // Fetch user's projects to get the current project ID
+  const { data: projects = [] } = useQuery<Project[]>({
+    queryKey: ['/api/projects'],
+  });
+  const projectId = projects[0]?.id || 0;
+  
   // Fetch business cases from API
   const { data: businessCases = [], isLoading: loadingCases } = useQuery<BusinessCase[]>({
     queryKey: ['/api/projects', projectId, 'business-cases'],
+    enabled: projectId > 0,
   });
   
   // AI Generate business cases mutation
