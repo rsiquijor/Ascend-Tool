@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -11,6 +11,8 @@ import { Label } from "@/components/ui/label";
 import { DocumentList } from "@/components/project/document-list";
 import { CreateDocumentDialog } from "@/components/project/create-document-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import type { BusinessCase } from "@shared/schema";
 import { 
   Share2, 
@@ -26,7 +28,9 @@ import {
   Plus,
   Download,
   Send,
-  Briefcase
+  Briefcase,
+  Sparkles,
+  Loader2
 } from "lucide-react";
 
 export default function Cascade() {
@@ -34,10 +38,34 @@ export default function Cascade() {
   const projectId = 2;
   const [activeTab, setActiveTab] = useState("overview");
   const [showTrainingDialog, setShowTrainingDialog] = useState(false);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   
   // Fetch business cases from API
   const { data: businessCases = [], isLoading: loadingCases } = useQuery<BusinessCase[]>({
     queryKey: ['/api/projects', projectId, 'business-cases'],
+  });
+  
+  // AI Generate business cases mutation
+  const generateMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest(`/api/projects/${projectId}/business-cases/generate`, { method: 'POST' });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/projects', projectId, 'business-cases'] });
+      toast({
+        title: "Business cases generated!",
+        description: `Successfully created ${data.cases?.length || 0} business cases based on your project goals.`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Generation failed",
+        description: error.message || "Could not generate business cases. Please try again.",
+        variant: "destructive",
+      });
+    },
   });
   
   const getApprovalBadgeStyle = (status: string | null) => {
@@ -331,10 +359,25 @@ export default function Cascade() {
                     Well-crafted business cases with clear business value
                   </CardDescription>
                 </div>
-                <Button className="bg-accent text-white hover:bg-orange-600">
-                  <Plus className="h-4 w-4 mr-2" />
-                  New Business Case
-                </Button>
+                <div className="flex gap-2">
+                  <Button 
+                    variant="outline"
+                    className="border-purple-300 text-purple-700 hover:bg-purple-50"
+                    onClick={() => generateMutation.mutate()}
+                    disabled={generateMutation.isPending}
+                  >
+                    {generateMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <Sparkles className="h-4 w-4 mr-2" />
+                    )}
+                    {generateMutation.isPending ? 'Generating...' : 'Auto-generate with AI'}
+                  </Button>
+                  <Button className="bg-accent text-white hover:bg-orange-600">
+                    <Plus className="h-4 w-4 mr-2" />
+                    New Business Case
+                  </Button>
+                </div>
               </div>
             </CardHeader>
             <CardContent>

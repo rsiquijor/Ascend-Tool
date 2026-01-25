@@ -170,3 +170,84 @@ Keep responses practical, actionable, and focused. Use simple everyday language 
     throw new Error("Failed to get AI response. Please try again.");
   }
 }
+
+export interface GeneratedBusinessCase {
+  title: string;
+  description: string;
+  currentSituation: string;
+  proposedSolution: string;
+  expectedBenefits: string;
+  investmentRequired: number;
+  expectedSavings: number;
+  roi: number;
+  paybackPeriod: number;
+  risks: string;
+  assumptions: string;
+}
+
+export async function generateBusinessCases(
+  projectName: string,
+  goals: Array<{ title: string; description: string | null }>,
+  objectives: Array<{ title: string; description: string | null }>
+): Promise<GeneratedBusinessCase[]> {
+  try {
+    const goalsText = goals.map(g => `- ${g.title}: ${g.description || 'No description'}`).join('\n');
+    const objectivesText = objectives.map(o => `- ${o.title}: ${o.description || 'No description'}`).join('\n');
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        {
+          role: "system",
+          content: `You are a business analyst expert specializing in digital transformation ROI analysis. Generate realistic business cases with financial projections.
+
+Output ONLY valid JSON array with this exact structure (no markdown, no code blocks):
+[
+  {
+    "title": "Business case title",
+    "description": "Brief description of the initiative",
+    "currentSituation": "Description of current pain points and challenges",
+    "proposedSolution": "Detailed solution approach",
+    "expectedBenefits": "Key benefits and outcomes",
+    "investmentRequired": 250000,
+    "expectedSavings": 180000,
+    "roi": 185,
+    "paybackPeriod": 18,
+    "risks": "Key risks to consider",
+    "assumptions": "Key assumptions for the projections"
+  }
+]
+
+Rules:
+- Generate 2-4 business cases based on the goals and objectives
+- Investment amounts should be realistic (50K-2M range)
+- ROI should be calculated as: ((expectedSavings * 3) - investmentRequired) / investmentRequired * 100
+- Payback period in months (6-36 range)
+- Make each business case specific and actionable`
+        },
+        {
+          role: "user",
+          content: `Generate business cases for the digital transformation project "${projectName}".
+
+Project Goals:
+${goalsText || 'No specific goals defined yet'}
+
+Project Objectives:
+${objectivesText || 'No specific objectives defined yet'}
+
+Create realistic business cases that align with these strategic initiatives.`
+        }
+      ],
+      max_tokens: 3000,
+      temperature: 0.7,
+    });
+
+    const content = response.choices[0].message.content || "[]";
+    const cleanedContent = content.replace(/```json\n?|\n?```/g, '').trim();
+    const businessCases = JSON.parse(cleanedContent) as GeneratedBusinessCase[];
+    return businessCases;
+  } catch (error) {
+    console.error("OpenAI business case generation error:", error);
+    throw new Error("Failed to generate business cases. Please try again.");
+  }
+}

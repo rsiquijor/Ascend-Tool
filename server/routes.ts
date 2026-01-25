@@ -19,7 +19,7 @@ import {
   insertKPISchema,
   insertWorkspaceCollaboratorSchema,
 } from "@shared/schema";
-import { getChatResponse, generateStrategyHierarchy } from "./openai";
+import { getChatResponse, generateStrategyHierarchy, generateBusinessCases } from "./openai";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -768,6 +768,60 @@ Provide a well-structured response with markdown formatting for readability.
     } catch (error) {
       console.error("Error fetching business cases:", error);
       res.status(500).json({ message: "Failed to fetch business cases" });
+    }
+  });
+
+  app.post('/api/projects/:id/business-cases/generate', isAuthenticated, async (req: any, res) => {
+    try {
+      const projectId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      if (!await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const project = await storage.getProject(projectId);
+      if (!project) {
+        return res.status(404).json({ message: "Project not found" });
+      }
+
+      const masterVisions = await storage.getProjectMasterVisions(projectId);
+      let allGoals: any[] = [];
+      for (const mv of masterVisions) {
+        const visionGoals = await storage.getMasterVisionGoals(mv.id);
+        allGoals = [...allGoals, ...visionGoals];
+      }
+      const goals = allGoals.filter((g: any) => g.type === 'goal');
+      const objectives = allGoals.filter((g: any) => g.type === 'objective');
+
+      console.log("Generating business cases with AI for project:", project.name);
+      const generatedCases = await generateBusinessCases(project.name, goals, objectives);
+      console.log("Generated cases:", generatedCases);
+
+      const createdCases = [];
+      for (const bc of generatedCases) {
+        const businessCase = await storage.createBusinessCase({
+          projectId,
+          title: bc.title,
+          description: bc.description,
+          currentSituation: bc.currentSituation,
+          proposedSolution: bc.proposedSolution,
+          expectedBenefits: bc.expectedBenefits,
+          investmentRequired: bc.investmentRequired.toString(),
+          expectedSavings: bc.expectedSavings.toString(),
+          roi: bc.roi.toString(),
+          paybackPeriod: bc.paybackPeriod,
+          risks: bc.risks,
+          assumptions: bc.assumptions,
+          approvalStatus: 'pending',
+          createdBy: userId,
+        });
+        createdCases.push(businessCase);
+      }
+
+      res.status(201).json({ message: "Business cases generated successfully", cases: createdCases });
+    } catch (error) {
+      console.error("Error generating business cases:", error);
+      res.status(500).json({ message: "Failed to generate business cases" });
     }
   });
 
