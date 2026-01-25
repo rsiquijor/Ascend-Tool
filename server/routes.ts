@@ -825,6 +825,29 @@ Provide a well-structured response with markdown formatting for readability.
     }
   });
 
+  app.put('/api/business-cases/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      
+      const existingCase = await storage.getBusinessCase(id);
+      if (!existingCase) {
+        return res.status(404).json({ message: "Business case not found" });
+      }
+      
+      if (existingCase.projectId && !await hasProjectAccess(userId, existingCase.projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const { id: _, createdAt, updatedAt, ...updateData } = req.body;
+      const updated = await storage.updateBusinessCase(id, updateData);
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating business case:", error);
+      res.status(500).json({ message: "Failed to update business case" });
+    }
+  });
+
   // Solution Option routes
   app.post('/api/solution-options', isAuthenticated, async (req: any, res) => {
     try {

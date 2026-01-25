@@ -13,6 +13,8 @@ import { CreateDocumentDialog } from "@/components/project/create-document-dialo
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { BusinessCase, Project } from "@shared/schema";
 import { 
   Share2, 
@@ -30,12 +32,23 @@ import {
   Send,
   Briefcase,
   Sparkles,
-  Loader2
+  Loader2,
+  Pencil
 } from "lucide-react";
 
 export default function Cascade() {
   const [activeTab, setActiveTab] = useState("overview");
   const [showTrainingDialog, setShowTrainingDialog] = useState(false);
+  const [editingCase, setEditingCase] = useState<BusinessCase | null>(null);
+  const [editFormData, setEditFormData] = useState({
+    title: '',
+    description: '',
+    investmentRequired: '',
+    expectedSavings: '',
+    roi: '',
+    paybackPeriod: '',
+    approvalStatus: 'pending',
+  });
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
@@ -72,6 +85,61 @@ export default function Cascade() {
       });
     },
   });
+  
+  const updateMutation = useMutation({
+    mutationFn: async (data: { id: number; updates: any }) => {
+      const response = await apiRequest(`/api/business-cases/${data.id}`, { 
+        method: 'PUT',
+        body: JSON.stringify(data.updates),
+        headers: { 'Content-Type': 'application/json' }
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/projects', projectId, 'business-cases'] });
+      setEditingCase(null);
+      toast({
+        title: "Business case updated",
+        description: "Your changes have been saved successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Update failed",
+        description: error.message || "Could not update business case.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  const openEditDialog = (bc: BusinessCase) => {
+    setEditingCase(bc);
+    setEditFormData({
+      title: bc.title,
+      description: bc.description || '',
+      investmentRequired: bc.investmentRequired || '',
+      expectedSavings: bc.expectedSavings || '',
+      roi: bc.roi || '',
+      paybackPeriod: bc.paybackPeriod?.toString() || '',
+      approvalStatus: bc.approvalStatus || 'pending',
+    });
+  };
+  
+  const handleEditSave = () => {
+    if (!editingCase) return;
+    updateMutation.mutate({
+      id: editingCase.id,
+      updates: {
+        title: editFormData.title,
+        description: editFormData.description,
+        investmentRequired: editFormData.investmentRequired,
+        expectedSavings: editFormData.expectedSavings,
+        roi: editFormData.roi,
+        paybackPeriod: editFormData.paybackPeriod ? parseInt(editFormData.paybackPeriod) : null,
+        approvalStatus: editFormData.approvalStatus,
+      }
+    });
+  };
   
   const getApprovalBadgeStyle = (status: string | null) => {
     switch (status) {
@@ -430,6 +498,10 @@ export default function Cascade() {
                         </div>
                       </div>
                       <div className="mt-4 flex space-x-2">
+                        <Button size="sm" variant="outline" onClick={() => openEditDialog(bc)}>
+                          <Pencil className="h-4 w-4 mr-2" />
+                          Edit
+                        </Button>
                         <Button size="sm" variant="outline">
                           <Download className="h-4 w-4 mr-2" />
                           Download
@@ -554,6 +626,120 @@ export default function Cascade() {
         dialogTitle="Upload Training Material"
         dialogDescription="Upload training videos, podcasts, presentations, or other materials to help stakeholders understand the digital transformation process."
       />
+      
+      {/* Edit Business Case Dialog */}
+      <Dialog open={!!editingCase} onOpenChange={(open) => !open && setEditingCase(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Edit Business Case</DialogTitle>
+            <DialogDescription>
+              Update the business case details and financial projections.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div>
+              <Label htmlFor="edit-title">Title</Label>
+              <Input
+                id="edit-title"
+                value={editFormData.title}
+                onChange={(e) => setEditFormData({...editFormData, title: e.target.value})}
+                placeholder="Business case title"
+              />
+            </div>
+            <div>
+              <Label htmlFor="edit-description">Description</Label>
+              <Textarea
+                id="edit-description"
+                value={editFormData.description}
+                onChange={(e) => setEditFormData({...editFormData, description: e.target.value})}
+                placeholder="Describe the business case..."
+                rows={3}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="edit-investment">Investment Required ($)</Label>
+                <Input
+                  id="edit-investment"
+                  type="number"
+                  value={editFormData.investmentRequired}
+                  onChange={(e) => setEditFormData({...editFormData, investmentRequired: e.target.value})}
+                  placeholder="e.g., 500000"
+                />
+              </div>
+              <div>
+                <Label htmlFor="edit-savings">Expected Annual Savings ($)</Label>
+                <Input
+                  id="edit-savings"
+                  type="number"
+                  value={editFormData.expectedSavings}
+                  onChange={(e) => setEditFormData({...editFormData, expectedSavings: e.target.value})}
+                  placeholder="e.g., 200000"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-4">
+              <div>
+                <Label htmlFor="edit-roi">ROI (%)</Label>
+                <Input
+                  id="edit-roi"
+                  type="number"
+                  step="0.01"
+                  value={editFormData.roi}
+                  onChange={(e) => setEditFormData({...editFormData, roi: e.target.value})}
+                  placeholder="e.g., 125"
+                />
+              </div>
+              <div>
+                <Label htmlFor="edit-payback">Payback Period (months)</Label>
+                <Input
+                  id="edit-payback"
+                  type="number"
+                  value={editFormData.paybackPeriod}
+                  onChange={(e) => setEditFormData({...editFormData, paybackPeriod: e.target.value})}
+                  placeholder="e.g., 18"
+                />
+              </div>
+              <div>
+                <Label htmlFor="edit-status">Approval Status</Label>
+                <Select
+                  value={editFormData.approvalStatus}
+                  onValueChange={(value) => setEditFormData({...editFormData, approvalStatus: value})}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pending">Pending</SelectItem>
+                    <SelectItem value="under_review">Under Review</SelectItem>
+                    <SelectItem value="approved">Approved</SelectItem>
+                    <SelectItem value="rejected">Rejected</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditingCase(null)}>
+              Cancel
+            </Button>
+            <Button 
+              onClick={handleEditSave}
+              disabled={updateMutation.isPending}
+              className="bg-purple-600 hover:bg-purple-700 text-white"
+            >
+              {updateMutation.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                'Save Changes'
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
