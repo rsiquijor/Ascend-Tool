@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -9,6 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { DocumentList } from "@/components/project/document-list";
 import { CreateDocumentDialog } from "@/components/project/create-document-dialog";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { BusinessCase } from "@shared/schema";
 import { 
   Share2, 
   Users, 
@@ -22,7 +25,8 @@ import {
   Target,
   Plus,
   Download,
-  Send
+  Send,
+  Briefcase
 } from "lucide-react";
 
 export default function Cascade() {
@@ -30,6 +34,29 @@ export default function Cascade() {
   const projectId = 2;
   const [activeTab, setActiveTab] = useState("overview");
   const [showTrainingDialog, setShowTrainingDialog] = useState(false);
+  
+  // Fetch business cases from API
+  const { data: businessCases = [], isLoading: loadingCases } = useQuery<BusinessCase[]>({
+    queryKey: ['/api/projects', projectId, 'business-cases'],
+  });
+  
+  const getApprovalBadgeStyle = (status: string | null) => {
+    switch (status) {
+      case 'approved': return 'bg-green-100 text-green-800';
+      case 'pending': return 'bg-yellow-100 text-yellow-800';
+      case 'rejected': return 'bg-red-100 text-red-800';
+      case 'under_review': return 'bg-blue-100 text-blue-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+  
+  const formatCurrency = (value: string | null | undefined) => {
+    if (!value) return '$0';
+    const num = parseFloat(value);
+    if (num >= 1000000) return `$${(num / 1000000).toFixed(1)}M`;
+    if (num >= 1000) return `$${(num / 1000).toFixed(0)}K`;
+    return `$${num.toFixed(0)}`;
+  };
 
   const communicationChannels = [
     {
@@ -312,75 +339,61 @@ export default function Cascade() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <div className="border rounded-lg p-4">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-semibold">Cloud Migration Initiative</h3>
-                    <Badge className="bg-success text-white">Approved</Badge>
+                {loadingCases ? (
+                  <div className="space-y-4">
+                    <Skeleton className="h-32 w-full" />
+                    <Skeleton className="h-32 w-full" />
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
-                    <div>
-                      <div className="text-gray-500">Investment</div>
-                      <div className="font-semibold text-lg">$450K</div>
-                    </div>
-                    <div>
-                      <div className="text-gray-500">Annual Savings</div>
-                      <div className="font-semibold text-lg text-success">$200K</div>
-                    </div>
-                    <div>
-                      <div className="text-gray-500">ROI</div>
-                      <div className="font-semibold text-lg text-success">240%</div>
-                    </div>
-                    <div>
-                      <div className="text-gray-500">Payback</div>
-                      <div className="font-semibold text-lg">18 months</div>
-                    </div>
+                ) : businessCases.length === 0 ? (
+                  <div className="text-center py-8 border-2 border-dashed rounded-lg">
+                    <Briefcase className="h-12 w-12 mx-auto text-gray-400 mb-3" />
+                    <p className="text-gray-500 font-medium">No business cases yet</p>
+                    <p className="text-sm text-gray-400 mt-1">Create your first business case to track ROI and investment</p>
                   </div>
-                  <div className="mt-4 flex space-x-2">
-                    <Button size="sm" variant="outline">
-                      <Download className="h-4 w-4 mr-2" />
-                      Download
-                    </Button>
-                    <Button size="sm" variant="outline">
-                      <Send className="h-4 w-4 mr-2" />
-                      Share
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="border rounded-lg p-4">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-semibold">Process Automation Platform</h3>
-                    <Badge variant="outline">Under Review</Badge>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
-                    <div>
-                      <div className="text-gray-500">Investment</div>
-                      <div className="font-semibold text-lg">$680K</div>
+                ) : (
+                  businessCases.map((bc) => (
+                    <div key={bc.id} className="border rounded-lg p-4 hover:border-purple-300 transition-colors">
+                      <div className="flex items-center justify-between mb-4">
+                        <h3 className="font-semibold">{bc.title}</h3>
+                        <Badge className={getApprovalBadgeStyle(bc.approvalStatus)}>
+                          {bc.approvalStatus === 'under_review' ? 'Under Review' : 
+                           bc.approvalStatus ? bc.approvalStatus.charAt(0).toUpperCase() + bc.approvalStatus.slice(1) : 'Pending'}
+                        </Badge>
+                      </div>
+                      {bc.description && (
+                        <p className="text-sm text-gray-600 mb-4">{bc.description}</p>
+                      )}
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+                        <div>
+                          <div className="text-gray-500">Investment</div>
+                          <div className="font-semibold text-lg">{formatCurrency(bc.investmentRequired)}</div>
+                        </div>
+                        <div>
+                          <div className="text-gray-500">Annual Savings</div>
+                          <div className="font-semibold text-lg text-green-600">{formatCurrency(bc.expectedSavings)}</div>
+                        </div>
+                        <div>
+                          <div className="text-gray-500">ROI</div>
+                          <div className="font-semibold text-lg text-green-600">{bc.roi ? `${bc.roi}%` : 'N/A'}</div>
+                        </div>
+                        <div>
+                          <div className="text-gray-500">Payback</div>
+                          <div className="font-semibold text-lg">{bc.paybackPeriod ? `${bc.paybackPeriod} months` : 'N/A'}</div>
+                        </div>
+                      </div>
+                      <div className="mt-4 flex space-x-2">
+                        <Button size="sm" variant="outline">
+                          <Download className="h-4 w-4 mr-2" />
+                          Download
+                        </Button>
+                        <Button size="sm" variant="outline">
+                          <Send className="h-4 w-4 mr-2" />
+                          Share
+                        </Button>
+                      </div>
                     </div>
-                    <div>
-                      <div className="text-gray-500">Annual Savings</div>
-                      <div className="font-semibold text-lg text-success">$280K</div>
-                    </div>
-                    <div>
-                      <div className="text-gray-500">ROI</div>
-                      <div className="font-semibold text-lg text-success">185%</div>
-                    </div>
-                    <div>
-                      <div className="text-gray-500">Payback</div>
-                      <div className="font-semibold text-lg">24 months</div>
-                    </div>
-                  </div>
-                  <div className="mt-4 flex space-x-2">
-                    <Button size="sm" variant="outline">
-                      <Download className="h-4 w-4 mr-2" />
-                      Download
-                    </Button>
-                    <Button size="sm" variant="outline">
-                      <Send className="h-4 w-4 mr-2" />
-                      Share
-                    </Button>
-                  </div>
-                </div>
+                  ))
+                )}
               </div>
             </CardContent>
           </Card>
