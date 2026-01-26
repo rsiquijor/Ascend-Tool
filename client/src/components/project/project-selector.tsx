@@ -71,38 +71,41 @@ export function ProjectSelector({ className }: ProjectSelectorProps) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {projectList.map((project: Project) => {
             const isSelected = selectedProject?.id === project.id;
             return (
               <div
                 key={project.id}
                 onClick={() => selectProject(project)}
-                className={`p-4 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md ${
+                className={`p-5 rounded-xl border-2 cursor-pointer transition-all hover:shadow-lg hover:scale-[1.02] ${
                   isSelected 
-                    ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/20' 
-                    : 'border-gray-200 dark:border-gray-700 hover:border-purple-300'
+                    ? 'border-purple-500 bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/30 dark:to-purple-800/20 shadow-md' 
+                    : 'border-gray-200 dark:border-gray-700 hover:border-purple-300 bg-white dark:bg-gray-800'
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-start justify-between">
+                    <Badge className={getPhaseColor(project.currentPhase || 'assess')}>
+                      {(project.currentPhase || 'assess').charAt(0).toUpperCase() + (project.currentPhase || 'assess').slice(1)}
+                    </Badge>
                     {isSelected && (
                       <CheckCircle2 className="h-5 w-5 text-purple-600 flex-shrink-0" />
                     )}
-                    <div>
-                      <h4 className={`font-semibold ${isSelected ? 'text-purple-700 dark:text-purple-300' : 'text-gray-800 dark:text-gray-200'}`}>
-                        {project.name}
-                      </h4>
-                      {project.description && (
-                        <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-1 mt-0.5">
-                          {project.description}
-                        </p>
-                      )}
-                    </div>
                   </div>
-                  <Badge className={getPhaseColor(project.currentPhase || 'assess')}>
-                    {(project.currentPhase || 'assess').charAt(0).toUpperCase() + (project.currentPhase || 'assess').slice(1)}
-                  </Badge>
+                  <div>
+                    <h4 className={`font-bold text-lg ${isSelected ? 'text-purple-700 dark:text-purple-300' : 'text-gray-800 dark:text-gray-200'}`}>
+                      {project.name}
+                    </h4>
+                    {project.description && (
+                      <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mt-1">
+                        {project.description}
+                      </p>
+                    )}
+                  </div>
+                  <div className="text-xs text-gray-400 dark:text-gray-500 mt-auto pt-2 border-t border-gray-100 dark:border-gray-700">
+                    {isSelected ? 'Currently Selected' : 'Click to select'}
+                  </div>
                 </div>
               </div>
             );
