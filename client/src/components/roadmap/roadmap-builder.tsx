@@ -283,9 +283,12 @@ function GanttChartContent({
                               <div className="space-y-1 ml-6">
                                 {childProjects.map((proj, projIndex) => {
                                   const projPosition = getTimelinePosition(proj, projIndex, 'project', childProjects.length);
-                                  // Show metrics at the end of the LAST project (they represent objective deliverables)
-                                  const isLastProject = projIndex === childProjects.length - 1;
-                                  const objectiveMetricsForProject = isLastProject ? getObjectiveMetrics(obj.id) : [];
+                                  // Distribute metrics across projects - each project gets its share of milestones
+                                  const allObjectiveMetrics = getObjectiveMetrics(obj.id);
+                                  const metricsPerProject = Math.ceil(allObjectiveMetrics.length / childProjects.length);
+                                  const startIdx = projIndex * metricsPerProject;
+                                  const endIdx = Math.min(startIdx + metricsPerProject, allObjectiveMetrics.length);
+                                  const projectMetrics = allObjectiveMetrics.slice(startIdx, endIdx);
                                   
                                   return (
                                     <div key={proj.id} className="flex items-center bg-white dark:bg-gray-800 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-lg p-2.5 border border-gray-200 dark:border-gray-700 transition-all shadow-sm hover:shadow-md">
@@ -299,10 +302,10 @@ function GanttChartContent({
                                               <Badge variant="outline" className={`text-xs py-0 ${(proj.priority || 'medium') === 'high' ? 'border-red-300 text-red-600' : (proj.priority || 'medium') === 'medium' ? 'border-yellow-300 text-yellow-600' : 'border-green-300 text-green-600'}`}>
                                                 {proj.priority || 'medium'}
                                               </Badge>
-                                              {isLastProject && objectiveMetricsForProject.length > 0 && (
+                                              {projectMetrics.length > 0 && (
                                                 <span className="text-xs text-amber-600 flex items-center gap-0.5">
                                                   <Star className="h-3 w-3 fill-amber-400" />
-                                                  delivers {objectiveMetricsForProject.length} milestones
+                                                  {projectMetrics.length} milestone{projectMetrics.length > 1 ? 's' : ''}
                                                 </span>
                                               )}
                                             </div>
@@ -319,22 +322,22 @@ function GanttChartContent({
                                           style={{ 
                                             left: `${projPosition.left}%`, 
                                             width: `${projPosition.width}%`,
-                                            borderTopRightRadius: objectiveMetricsForProject.length > 0 ? '0' : '0.375rem',
-                                            borderBottomRightRadius: objectiveMetricsForProject.length > 0 ? '0' : '0.375rem'
+                                            borderTopRightRadius: projectMetrics.length > 0 ? '0' : '0.375rem',
+                                            borderBottomRightRadius: projectMetrics.length > 0 ? '0' : '0.375rem'
                                           }}
                                         >
                                           <span className="truncate">{proj.title}</span>
                                         </div>
                                         
                                         {/* Milestone stars container at end of project - shows what project delivers */}
-                                        {objectiveMetricsForProject.length > 0 && (
+                                        {projectMetrics.length > 0 && (
                                           <div 
                                             className="absolute top-1 h-6 flex items-center bg-gradient-to-r from-purple-500 to-amber-400 rounded-r-md px-1.5 gap-0.5"
                                             style={{ 
                                               left: `${projPosition.left + projPosition.width}%`
                                             }}
                                           >
-                                            {objectiveMetricsForProject.map((metric) => (
+                                            {projectMetrics.map((metric) => (
                                               <div
                                                 key={metric.id}
                                                 className="group cursor-pointer"
