@@ -313,30 +313,41 @@ function GanttChartContent({
                                         {/* Background track */}
                                         <div className="absolute inset-y-2 inset-x-0 bg-gray-100 dark:bg-gray-700 rounded-full" />
                                         
-                                        {/* Project bar */}
+                                        {/* Project bar with milestone connection */}
                                         <div
-                                          className="absolute top-1 h-6 rounded-md flex items-center px-2 text-white text-xs font-medium shadow-md bg-gradient-to-r from-indigo-500 to-purple-500"
-                                          style={{ left: `${projPosition.left}%`, width: `${projPosition.width}%` }}
+                                          className="absolute top-1 h-6 rounded-l-md flex items-center px-2 text-white text-xs font-medium shadow-md bg-gradient-to-r from-indigo-500 to-purple-500"
+                                          style={{ 
+                                            left: `${projPosition.left}%`, 
+                                            width: `${projPosition.width}%`,
+                                            borderTopRightRadius: projectMetrics.length > 0 ? '0' : '0.375rem',
+                                            borderBottomRightRadius: projectMetrics.length > 0 ? '0' : '0.375rem'
+                                          }}
                                         >
                                           <span className="truncate">{proj.title}</span>
                                         </div>
                                         
-                                        {/* Milestone stars at end of project bar */}
-                                        {projectMetrics.map((metric, mIdx) => (
-                                          <div
-                                            key={metric.id}
-                                            className="absolute top-0 h-8 flex items-center justify-center group cursor-pointer"
-                                            style={{ left: `${projPosition.left + projPosition.width + (mIdx * 4)}%` }}
-                                            title={`${metric.title}${metric.targetValue ? ` (Target: ${metric.targetValue})` : ''}`}
+                                        {/* Milestone stars container at end of project - shows what project delivers */}
+                                        {projectMetrics.length > 0 && (
+                                          <div 
+                                            className="absolute top-1 h-6 flex items-center bg-gradient-to-r from-purple-500 to-amber-400 rounded-r-md px-1"
+                                            style={{ 
+                                              left: `${projPosition.left + projPosition.width}%`,
+                                              minWidth: `${Math.max(projectMetrics.length * 5, 8)}%`
+                                            }}
                                           >
-                                            <div className="relative">
-                                              <Star className="h-5 w-5 text-amber-500 fill-amber-400 drop-shadow-md group-hover:scale-125 transition-transform" />
-                                              <div className="absolute inset-0 animate-pulse opacity-50">
-                                                <Star className="h-5 w-5 text-amber-300 fill-amber-200" />
-                                              </div>
+                                            <div className="flex items-center gap-0.5">
+                                              {projectMetrics.map((metric, mIdx) => (
+                                                <div
+                                                  key={metric.id}
+                                                  className="group cursor-pointer relative"
+                                                  title={`Delivers: ${metric.title}${metric.targetValue ? ` (Target: ${metric.targetValue})` : ''}`}
+                                                >
+                                                  <Star className="h-4 w-4 text-white fill-amber-300 drop-shadow-sm group-hover:scale-125 transition-transform" />
+                                                </div>
+                                              ))}
                                             </div>
                                           </div>
-                                        ))}
+                                        )}
                                       </div>
                                     </div>
                                   );
