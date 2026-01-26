@@ -283,7 +283,9 @@ function GanttChartContent({
                               <div className="space-y-1 ml-6">
                                 {childProjects.map((proj, projIndex) => {
                                   const projPosition = getTimelinePosition(proj, projIndex, 'project', childProjects.length);
-                                  const projectMetrics = getChildMetrics(proj.id);
+                                  // Show metrics at the end of the LAST project (they represent objective deliverables)
+                                  const isLastProject = projIndex === childProjects.length - 1;
+                                  const objectiveMetricsForProject = isLastProject ? getObjectiveMetrics(obj.id) : [];
                                   
                                   return (
                                     <div key={proj.id} className="flex items-center bg-white dark:bg-gray-800 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-lg p-2.5 border border-gray-200 dark:border-gray-700 transition-all shadow-sm hover:shadow-md">
@@ -294,15 +296,13 @@ function GanttChartContent({
                                           <div className="flex-1 min-w-0">
                                             <div className="text-sm font-medium text-gray-800 dark:text-gray-200 truncate">{proj.title}</div>
                                             <div className="flex items-center gap-2 mt-0.5">
-                                              {(proj.priority || 'medium') && (
-                                                <Badge variant="outline" className={`text-xs py-0 ${(proj.priority || 'medium') === 'high' ? 'border-red-300 text-red-600' : (proj.priority || 'medium') === 'medium' ? 'border-yellow-300 text-yellow-600' : 'border-green-300 text-green-600'}`}>
-                                                  {proj.priority || 'medium'}
-                                                </Badge>
-                                              )}
-                                              {projectMetrics.length > 0 && (
+                                              <Badge variant="outline" className={`text-xs py-0 ${(proj.priority || 'medium') === 'high' ? 'border-red-300 text-red-600' : (proj.priority || 'medium') === 'medium' ? 'border-yellow-300 text-yellow-600' : 'border-green-300 text-green-600'}`}>
+                                                {proj.priority || 'medium'}
+                                              </Badge>
+                                              {isLastProject && objectiveMetricsForProject.length > 0 && (
                                                 <span className="text-xs text-amber-600 flex items-center gap-0.5">
                                                   <Star className="h-3 w-3 fill-amber-400" />
-                                                  {projectMetrics.length}
+                                                  delivers {objectiveMetricsForProject.length} milestones
                                                 </span>
                                               )}
                                             </div>
@@ -319,33 +319,30 @@ function GanttChartContent({
                                           style={{ 
                                             left: `${projPosition.left}%`, 
                                             width: `${projPosition.width}%`,
-                                            borderTopRightRadius: projectMetrics.length > 0 ? '0' : '0.375rem',
-                                            borderBottomRightRadius: projectMetrics.length > 0 ? '0' : '0.375rem'
+                                            borderTopRightRadius: objectiveMetricsForProject.length > 0 ? '0' : '0.375rem',
+                                            borderBottomRightRadius: objectiveMetricsForProject.length > 0 ? '0' : '0.375rem'
                                           }}
                                         >
                                           <span className="truncate">{proj.title}</span>
                                         </div>
                                         
                                         {/* Milestone stars container at end of project - shows what project delivers */}
-                                        {projectMetrics.length > 0 && (
+                                        {objectiveMetricsForProject.length > 0 && (
                                           <div 
-                                            className="absolute top-1 h-6 flex items-center bg-gradient-to-r from-purple-500 to-amber-400 rounded-r-md px-1"
+                                            className="absolute top-1 h-6 flex items-center bg-gradient-to-r from-purple-500 to-amber-400 rounded-r-md px-1.5 gap-0.5"
                                             style={{ 
-                                              left: `${projPosition.left + projPosition.width}%`,
-                                              minWidth: `${Math.max(projectMetrics.length * 5, 8)}%`
+                                              left: `${projPosition.left + projPosition.width}%`
                                             }}
                                           >
-                                            <div className="flex items-center gap-0.5">
-                                              {projectMetrics.map((metric, mIdx) => (
-                                                <div
-                                                  key={metric.id}
-                                                  className="group cursor-pointer relative"
-                                                  title={`Delivers: ${metric.title}${metric.targetValue ? ` (Target: ${metric.targetValue})` : ''}`}
-                                                >
-                                                  <Star className="h-4 w-4 text-white fill-amber-300 drop-shadow-sm group-hover:scale-125 transition-transform" />
-                                                </div>
-                                              ))}
-                                            </div>
+                                            {objectiveMetricsForProject.map((metric) => (
+                                              <div
+                                                key={metric.id}
+                                                className="group cursor-pointer"
+                                                title={`Delivers: ${metric.title}${metric.targetValue ? ` (Target: ${metric.targetValue})` : ''}`}
+                                              >
+                                                <Star className="h-4 w-4 text-white fill-amber-300 drop-shadow-sm group-hover:scale-125 transition-transform" />
+                                              </div>
+                                            ))}
                                           </div>
                                         )}
                                       </div>
@@ -353,8 +350,8 @@ function GanttChartContent({
                                   );
                                 })}
                                 
-                                {/* Orphan metrics under objective (not linked to projects) */}
-                                {getObjectiveMetrics(obj.id).filter(m => !childProjects.some(p => getChildMetrics(p.id).includes(m))).length > 0 && (
+                                {/* Show metrics as standalone row only if no projects exist under this objective */}
+                                {childProjects.length === 0 && getObjectiveMetrics(obj.id).length > 0 && (
                                   <div className="flex items-center bg-amber-50/50 dark:bg-amber-900/10 rounded-lg p-2.5 border border-amber-200 dark:border-amber-800 transition-all">
                                     <div className={`${isFullscreen ? 'w-[336px]' : 'w-[240px]'} pr-4`}>
                                       <div className="flex items-center gap-2">
@@ -374,9 +371,6 @@ function GanttChartContent({
                                         >
                                           <div className="relative">
                                             <Star className="h-6 w-6 text-amber-500 fill-amber-400 drop-shadow-lg group-hover:scale-125 transition-transform" />
-                                            <div className="absolute inset-0 animate-pulse opacity-40">
-                                              <Star className="h-6 w-6 text-amber-300 fill-amber-200" />
-                                            </div>
                                           </div>
                                         </div>
                                       ))}
