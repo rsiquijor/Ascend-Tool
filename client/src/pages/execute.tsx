@@ -87,7 +87,7 @@ export default function Execute() {
         </TabsContent>
 
         <TabsContent value="solution-design">
-          <SolutionDesign />
+          <SolutionDesign projectId={selectedProject?.id} />
         </TabsContent>
 
         <TabsContent value="project-charter">

@@ -825,6 +825,42 @@ Provide a well-structured response with markdown formatting for readability.
     }
   });
 
+  app.post('/api/projects/:id/solutions/generate', isAuthenticated, async (req: any, res) => {
+    try {
+      const projectId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      if (!await hasProjectAccess(userId, projectId)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const project = await storage.getProject(projectId);
+      if (!project) {
+        return res.status(404).json({ message: "Project not found" });
+      }
+
+      const masterVisions = await storage.getProjectMasterVisions(projectId);
+      let allGoals: any[] = [];
+      let allObjectives: any[] = [];
+      for (const mv of masterVisions) {
+        const goals = await storage.getMasterVisionGoals(mv.id);
+        allGoals.push(...goals.filter(g => g.type === 'goal'));
+        allObjectives.push(...goals.filter(g => g.type === 'objective'));
+      }
+
+      const { generateSolutions } = await import('./openai');
+      const solutions = await generateSolutions({
+        projectName: project.name,
+        goals: allGoals.map(g => g.title),
+        objectives: allObjectives.map(o => o.title)
+      });
+
+      res.json({ solutions });
+    } catch (error) {
+      console.error("Error generating solutions:", error);
+      res.status(500).json({ message: "Failed to generate solutions" });
+    }
+  });
+
   app.put('/api/business-cases/:id', isAuthenticated, async (req: any, res) => {
     try {
       const id = parseInt(req.params.id);

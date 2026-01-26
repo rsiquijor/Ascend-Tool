@@ -7,7 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Lightbulb, DollarSign, TrendingUp, Settings, Plus, Star, CheckCircle } from "lucide-react";
+import { Lightbulb, DollarSign, TrendingUp, Settings, Plus, Star, CheckCircle, Sparkles, Loader2 } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface SolutionOption {
   id: string;
@@ -23,9 +25,15 @@ interface SolutionOption {
   recommendation: "recommended" | "alternative" | "not-recommended";
 }
 
-export default function SolutionDesign() {
+interface SolutionDesignProps {
+  projectId?: number;
+}
+
+export default function SolutionDesign({ projectId }: SolutionDesignProps) {
   const [activeTab, setActiveTab] = useState("options");
   const [showAddForm, setShowAddForm] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const { toast } = useToast();
 
   const [solutionOptions, setSolutionOptions] = useState<SolutionOption[]>([
     {
@@ -152,6 +160,45 @@ export default function SolutionDesign() {
     }).format(amount);
   };
 
+  const handleGenerateSolutions = async () => {
+    if (!projectId) {
+      toast({
+        title: "No Project Selected",
+        description: "Please select a project first to generate solutions.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsGenerating(true);
+    try {
+      const response = await apiRequest(`/api/projects/${projectId}/solutions/generate`, {
+        method: 'POST',
+      }) as unknown as { solutions: SolutionOption[] };
+      
+      if (response.solutions && response.solutions.length > 0) {
+        const newSolutions: SolutionOption[] = response.solutions.map((sol: any, idx: number) => ({
+          id: `gen-${Date.now()}-${idx}`,
+          ...sol
+        }));
+        setSolutionOptions(prev => [...newSolutions, ...prev]);
+        toast({
+          title: "Solutions Generated",
+          description: `Successfully generated ${newSolutions.length} solution options using AI.`,
+        });
+      }
+    } catch (error) {
+      console.error("Error generating solutions:", error);
+      toast({
+        title: "Generation Failed",
+        description: "Failed to generate solutions. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <Card>
@@ -166,10 +213,29 @@ export default function SolutionDesign() {
                 Compare vetted solutions across functions, TCO, integration, and scalability
               </CardDescription>
             </div>
-            <Button onClick={() => setShowAddForm(true)} className="bg-accent text-white hover:bg-orange-600">
-              <Plus className="h-4 w-4 mr-2" />
-              Add Solution
-            </Button>
+            <div className="flex gap-2">
+              <Button 
+                onClick={handleGenerateSolutions} 
+                disabled={isGenerating}
+                className="bg-purple-600 text-white hover:bg-purple-700"
+              >
+                {isGenerating ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Generating...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="h-4 w-4 mr-2" />
+                    Auto-generate Solutions
+                  </>
+                )}
+              </Button>
+              <Button onClick={() => setShowAddForm(true)} className="bg-accent text-white hover:bg-orange-600">
+                <Plus className="h-4 w-4 mr-2" />
+                Add Solution
+              </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent>

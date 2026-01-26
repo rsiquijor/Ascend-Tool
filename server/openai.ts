@@ -251,3 +251,72 @@ Create realistic business cases that align with these strategic initiatives.`
     throw new Error("Failed to generate business cases. Please try again.");
   }
 }
+
+export interface GeneratedSolution {
+  name: string;
+  description: string;
+  tco: number;
+  roi: number;
+  integrationLevel: "low" | "medium" | "high";
+  scalability: "limited" | "good" | "excellent";
+  features: string[];
+  pros: string[];
+  cons: string[];
+  recommendation: "recommended" | "alternative" | "not-recommended";
+}
+
+export async function generateSolutions(projectContext: { projectName: string; goals: string[]; objectives: string[] }): Promise<GeneratedSolution[]> {
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        {
+          role: "system",
+          content: `You are a digital transformation solution architect. Generate 3 solution options for the given project context.
+
+Output ONLY valid JSON array with this exact structure (no markdown, no code blocks):
+[
+  {
+    "name": "Solution name",
+    "description": "Brief description of the solution approach",
+    "tco": 500000,
+    "roi": 200,
+    "integrationLevel": "high",
+    "scalability": "excellent",
+    "features": ["Feature 1", "Feature 2", "Feature 3", "Feature 4"],
+    "pros": ["Advantage 1", "Advantage 2", "Advantage 3"],
+    "cons": ["Disadvantage 1", "Disadvantage 2"],
+    "recommendation": "recommended"
+  }
+]
+
+Guidelines:
+- Generate exactly 3 solutions with varying approaches (cloud, hybrid, on-premise or different technology stacks)
+- TCO should be realistic 3-year costs ranging from $200,000 to $1,000,000
+- ROI should be percentage ranging from 100% to 350%
+- integrationLevel: "low", "medium", or "high"
+- scalability: "limited", "good", or "excellent"
+- recommendation: One should be "recommended", one "alternative", one "not-recommended"
+- Make solutions relevant to digital transformation and the project goals`
+        },
+        {
+          role: "user",
+          content: `Generate solution options for:
+Project: ${projectContext.projectName}
+Goals: ${projectContext.goals.join(", ") || "Digital transformation initiative"}
+Objectives: ${projectContext.objectives.join(", ") || "Improve efficiency and automation"}`
+        }
+      ],
+      max_tokens: 3000,
+      temperature: 0.7,
+    });
+
+    const content = response.choices[0].message.content || "[]";
+    const cleanedContent = content.replace(/```json\n?|\n?```/g, '').trim();
+    const solutions = JSON.parse(cleanedContent) as GeneratedSolution[];
+    return solutions;
+  } catch (error) {
+    console.error("OpenAI solution generation error:", error);
+    throw new Error("Failed to generate solutions. Please try again.");
+  }
+}
