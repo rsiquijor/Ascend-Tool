@@ -1,10 +1,9 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useSelectedProject } from "@/hooks/useSelectedProject";
 import { CreateVisionDialog } from "./create-vision-dialog";
 import { Button } from "@/components/ui/button";
-import { Plus, Building } from "lucide-react";
+import { Plus, Building, CheckCircle2 } from "lucide-react";
 import type { Project } from "@shared/schema";
 
 interface ProjectSelectorProps {
@@ -13,6 +12,7 @@ interface ProjectSelectorProps {
 
 export function ProjectSelector({ className }: ProjectSelectorProps) {
   const { selectedProject, selectProject, projects, hasProjects } = useSelectedProject();
+  const projectList = (projects || []) as Project[];
 
   const getPhaseColor = (phase: string) => {
     switch (phase) {
@@ -39,12 +39,14 @@ export function ProjectSelector({ className }: ProjectSelectorProps) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <CreateVisionDialog>
-            <Button className="w-full">
-              <Plus className="h-4 w-4 mr-2" />
-              Create Your First Project
-            </Button>
-          </CreateVisionDialog>
+          <CreateVisionDialog 
+            trigger={
+              <Button className="w-full">
+                <Plus className="h-4 w-4 mr-2" />
+                Create Your First Project
+              </Button>
+            }
+          />
         </CardContent>
       </Card>
     );
@@ -56,63 +58,56 @@ export function ProjectSelector({ className }: ProjectSelectorProps) {
         <CardTitle className="flex items-center justify-between">
           <div className="flex items-center">
             <Building className="h-5 w-5 mr-2" />
-            Current Project
+            All Projects ({projectList.length})
           </div>
-          <CreateVisionDialog>
-            <Button variant="outline" size="sm">
-              <Plus className="h-4 w-4 mr-1" />
-              New
-            </Button>
-          </CreateVisionDialog>
+          <CreateVisionDialog 
+            trigger={
+              <Button variant="outline" size="sm">
+                <Plus className="h-4 w-4 mr-1" />
+                New
+              </Button>
+            }
+          />
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <Select
-          value={selectedProject?.id?.toString() || ""}
-          onValueChange={(value) => {
-            const project = projects.find((p: Project) => p.id.toString() === value);
-            if (project) {
-              selectProject(project);
-            }
-          }}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="Select a project..." />
-          </SelectTrigger>
-          <SelectContent>
-            {projects.map((project: Project) => (
-              <SelectItem key={project.id} value={project.id.toString()}>
-                <div className="flex items-center justify-between w-full">
-                  <span className="truncate">{project.name}</span>
-                  <Badge 
-                    className={`ml-2 text-xs ${getPhaseColor(project.currentPhase || 'assess')}`}
-                    variant="outline"
-                  >
+      <CardContent>
+        <div className="space-y-3">
+          {projectList.map((project: Project) => {
+            const isSelected = selectedProject?.id === project.id;
+            return (
+              <div
+                key={project.id}
+                onClick={() => selectProject(project)}
+                className={`p-4 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md ${
+                  isSelected 
+                    ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/20' 
+                    : 'border-gray-200 dark:border-gray-700 hover:border-purple-300'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    {isSelected && (
+                      <CheckCircle2 className="h-5 w-5 text-purple-600 flex-shrink-0" />
+                    )}
+                    <div>
+                      <h4 className={`font-semibold ${isSelected ? 'text-purple-700 dark:text-purple-300' : 'text-gray-800 dark:text-gray-200'}`}>
+                        {project.name}
+                      </h4>
+                      {project.description && (
+                        <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-1 mt-0.5">
+                          {project.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <Badge className={getPhaseColor(project.currentPhase || 'assess')}>
                     {(project.currentPhase || 'assess').charAt(0).toUpperCase() + (project.currentPhase || 'assess').slice(1)}
                   </Badge>
                 </div>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        {selectedProject && (
-          <div className="space-y-2">
-            <div className="text-sm text-gray-600 dark:text-gray-300">
-              {selectedProject.description}
-            </div>
-            <div className="flex items-center space-x-2">
-              <Badge className={getPhaseColor(selectedProject.currentPhase || 'assess')}>
-                Current Phase: {(selectedProject.currentPhase || 'assess').charAt(0).toUpperCase() + (selectedProject.currentPhase || 'assess').slice(1)}
-              </Badge>
-              {selectedProject.organizationId && (
-                <Badge variant="outline">
-                  Org: {selectedProject.organizationId}
-                </Badge>
-              )}
-            </div>
-          </div>
-        )}
+              </div>
+            );
+          })}
+        </div>
       </CardContent>
     </Card>
   );
